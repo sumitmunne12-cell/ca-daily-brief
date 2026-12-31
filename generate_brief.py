@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 """
-ca-daily-brief pipeline — Comprehensive 30-Minute Executive Edition.
+ca-daily-brief pipeline — Daily Executive Edition.
 
 Fetches:
-- 8 live market benchmarks + 7-day sparklines (Yahoo Finance public JSON, zero API key)
-- 20 verified official, financial-press, tax, and Google News RSS feeds
+- 8 live market benchmarks (Yahoo Finance public chart JSON, zero API key)
+- 20 verified official, financial-press, tax, and Google News RSS feeds (parallel)
 
-Generates a ~5,000–6,500 word (~25–30 min read) daily CA monograph in two focused
-passes so all 7 pillars, Deep-Dive Spotlight, Quick Hits Radar, and 7-Day Calendar
-receive full institutional depth without truncation:
+Generates a ~3,800–4,500 word (~18–22 min read) daily briefing in two focused
+passes so all 7 pillars, Deep-Dive Spotlight, Quick Hits Radar, and Upcoming Calendar
+receive calm, analytical depth with deterministic [S#] citations:
 - Part A: At a Glance (7 rows), Deep-Dive Spotlight, Pillars 1–4
-- Part B: Pillars 5–7, Quick Hits Radar (12–15 rapid items), 7-Day Compliance Calendar
+- Part B: Pillars 5–7, Quick Hits Radar (10–14 rapid items), Upcoming Calendar
 
-Uses Google's direct Gemini API (GEMINI_API_KEY) by default (free-tier friendly,
-auto-upgrading to google_search grounding whenever billing enables it), with optional
-OpenRouter (OPENROUTER_API_KEY) fallback.
+Uses Google's direct Gemini API (GEMINI_API_KEY) by default (free-tier RSS-only;
+google_search grounding opt-in via ENABLE_SEARCH_GROUNDING=true), with automatic
+fallback to OpenRouter (OPENROUTER_API_KEY) if configured.
 """
 
 from __future__ import annotations
@@ -25,11 +25,14 @@ import json
 import os
 import re
 import sys
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
 import feedparser
 import requests
@@ -48,10 +51,17 @@ INDEX_JSON_PATH = DATA_DIR / "index.json"
 LATEST_JS_PATH = DATA_DIR / "latest.js"
 
 MAX_ARCHIVE_DAYS = 60
-RSS_TIMEOUT_SECONDS = 20
-API_TIMEOUT_SECONDS = 240
-MAX_API_RETRIES = 4
-MAX_SOURCES_STORED = 80
+RSS_TIMEOUT_SECONDS = 15
+RSS_MAX_WORKERS = 8
+RSS_SUMMARY_MAX_CHARS = 1200
+BODY_FETCH_TIMEOUT_SECONDS = 10
+BODY_FETCH_MAX_WORKERS = 6
+BODY_FETCH_PER_FEED = 5
+BODY_MAX_CHARS = 2500
+BODY_MAX_BYTES = 350_000
+API_TIMEOUT_SECONDS = 90
+MAX_API_RETRIES = 2
+MAX_UNCITED_OTHER_SOURCES = 40
 
 DEFAULT_GEMINI_MODEL = "gemini-3.8-flash"
 GEMINI_FREE_FALLBACK_MODELS = [
@@ -63,12 +73,55 @@ DEFAULT_OPENROUTER_MODEL = "google/gemini-3.8-flash"
 OPENROUTER_RESPONSES_URL = "https://openrouter.ai/api/v1/responses"
 GEMINI_API_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models"
 
+OFFICIAL_REGULATOR_DOMAINS = (
+    "rbi.org.in",
+    "sebi.gov.in",
+    "federalreserve.gov",
+)
+BODY_FETCH_DOMAINS = OFFICIAL_REGULATOR_DOMAINS + ("taxguru.in",)
+DIRECT_PRESS_DOMAINS = (
+    "taxguru.in",
+    "economictimes.indiatimes.com",
+    "livemint.com",
+)
+BINARY_URL_SUFFIXES = (
+    ".pdf", ".zip", ".rar", ".xls", ".xlsx", ".csv", ".doc", ".docx", ".ppt", ".pptx",
+)
+CHALLENGE_MARKERS = (
+    "verify you are human",
+    "cf-chl",
+    "captcha",
+    "access denied",
+    "just a moment...",
+    "enable javascript and cookies",
+)
+TRACKING_QUERY_PARAMS = {
+    "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content",
+    "utm_id", "fbclid", "gclid", "mc_cid", "mc_eid", "ref", "source",
+}
+DEDUP_STOPWORDS = {
+    "a", "an", "the", "and", "or", "but", "of", "in", "on", "to", "for", "by",
+    "with", "as", "at", "from", "into", "over", "under", "after", "before",
+    "amid", "about", "is", "are", "was", "were", "be", "been", "being", "has",
+    "have", "had", "may", "might", "will", "would", "can", "could", "its",
+    "their", "his", "her", "this", "that", "these", "those", "says", "said",
+    "new", "more", "how", "why", "what", "when", "where", "who", "india",
+    "indian", "heres", "here", "report", "news", "latest", "today",
+}
+
 HTTP_HEADERS = {
     "User-Agent": (
-        "Mozilla/5.0 (compatible; CA-Daily-Brief/2.0; "
+        "Mozilla/5.0 (compatible; CA-Daily-Brief/2.1; "
         "+https://github.com/sumitmunne12-cell/ca-daily-brief)"
     ),
     "Accept": "application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8",
+}
+ARTICLE_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (compatible; CA-Daily-Brief/2.1; "
+        "+https://github.com/sumitmunne12-cell/ca-daily-brief)"
+    ),
+    "Accept": "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8",
 }
 
 MARKET_SYMBOLS: list[dict[str, str]] = [
@@ -85,69 +138,80 @@ MARKET_SYMBOLS: list[dict[str, str]] = [
 # group="A" feeds Part A (Pillars 1-4 + Spotlight + Glance); group="B" feeds Part B (Pillars 5-7 + Radar + Calendar)
 RSS_FEEDS: list[dict[str, Any]] = [
     # Primary Official Regulatory Feeds
-    {"name": "RBI Press Releases", "url": "https://rbi.org.in/pressreleases_rss.xml", "region": "India", "group": "AB", "limit": 10},
-    {"name": "RBI Notifications", "url": "https://rbi.org.in/notifications_rss.xml", "region": "India", "group": "AB", "limit": 10},
-    {"name": "SEBI Circulars & Orders", "url": "https://www.sebi.gov.in/sebirss.xml", "region": "India", "group": "AB", "limit": 12},
-    {"name": "US Federal Reserve Press Releases", "url": "https://www.federalreserve.gov/feeds/press_all.xml", "region": "US", "group": "A", "limit": 10},
+    {"name": "RBI Press Releases", "publisher": "RBI", "pillar": "official", "url": "https://rbi.org.in/pressreleases_rss.xml", "region": "India", "group": "AB", "limit": 10},
+    {"name": "RBI Notifications", "publisher": "RBI", "pillar": "official", "url": "https://rbi.org.in/notifications_rss.xml", "region": "India", "group": "AB", "limit": 10},
+    {"name": "SEBI Circulars & Orders", "publisher": "SEBI", "pillar": "official", "url": "https://www.sebi.gov.in/sebirss.xml", "region": "India", "group": "AB", "limit": 12},
+    {"name": "US Federal Reserve Press Releases", "publisher": "Federal Reserve", "pillar": "official", "url": "https://www.federalreserve.gov/feeds/press_all.xml", "region": "US", "group": "A", "limit": 10},
     # Premier Indian Tax & Financial Press Direct RSS
-    {"name": "TaxGuru (Tax, GST, MCA, ITAT)", "url": "https://taxguru.in/feed/", "region": "India", "group": "AB", "limit": 20},
-    {"name": "Economic Times Economy", "url": "https://economictimes.indiatimes.com/news/economy/rssfeeds/1373380680.cms", "region": "India", "group": "A", "limit": 12},
-    {"name": "Economic Times Markets", "url": "https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms", "region": "India", "group": "A", "limit": 12},
-    {"name": "Mint Economy", "url": "https://www.livemint.com/rss/economy", "region": "India", "group": "A", "limit": 10},
-    {"name": "Mint Markets", "url": "https://www.livemint.com/rss/markets", "region": "India", "group": "A", "limit": 10},
+    {"name": "TaxGuru (Tax, GST, MCA, ITAT)", "publisher": "TaxGuru", "pillar": "direct_tax", "url": "https://taxguru.in/feed/", "region": "India", "group": "AB", "limit": 20},
+    {"name": "Economic Times Economy", "publisher": "Economic Times", "pillar": "macro", "url": "https://economictimes.indiatimes.com/news/economy/rssfeeds/1373380680.cms", "region": "India", "group": "A", "limit": 12},
+    {"name": "Economic Times Markets", "publisher": "Economic Times", "pillar": "markets", "url": "https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms", "region": "India", "group": "A", "limit": 12},
+    {"name": "Mint Economy", "publisher": "Mint", "pillar": "macro", "url": "https://www.livemint.com/rss/economy", "region": "India", "group": "A", "limit": 10},
+    {"name": "Mint Markets", "publisher": "Mint", "pillar": "markets", "url": "https://www.livemint.com/rss/markets", "region": "India", "group": "A", "limit": 10},
     # Focused Topic Feeds (Google News RSS — zero API key)
     {
         "name": "News: Global Macro (Fed, ECB, China, Gold, Oil)",
+        "pillar": "macro",
         "url": "https://news.google.com/rss/search?q=(Fed+OR+ECB+OR+BoJ+OR+%22US+Treasury%22+OR+Brent+OR+%22gold+price%22+OR+China+PMI)+when:2d&hl=en-IN&gl=IN&ceid=IN:en",
         "region": "Global", "group": "A", "limit": 12,
     },
     {
         "name": "News: FII/DII, Bonds, IPOs & Deals (M&A/PE)",
+        "pillar": "markets",
         "url": "https://news.google.com/rss/search?q=(%22FII%22+OR+%22DII%22+OR+IPO+OR+QIP+OR+%22M%26A%22+OR+%22private+equity%22)+India+when:2d&hl=en-IN&gl=IN&ceid=IN:en",
         "region": "India", "group": "A", "limit": 12,
     },
     {
         "name": "News: Direct Tax, CBDT, TDS & ITR",
+        "pillar": "direct_tax",
         "url": "https://news.google.com/rss/search?q=(CBDT+OR+%22Income+Tax%22+OR+TDS+OR+ITR+OR+%22Form+26AS%22+OR+%22Section+43B%22)+India+when:3d&hl=en-IN&gl=IN&ceid=IN:en",
         "region": "India", "group": "A", "limit": 12,
     },
     {
         "name": "News: Tax Litigation (ITAT, HC, SC, Transfer Pricing)",
+        "pillar": "direct_tax",
         "url": "https://news.google.com/rss/search?q=(ITAT+OR+%22High+Court%22+OR+%22Supreme+Court%22)+(%22income+tax%22+OR+%22transfer+pricing%22+OR+DTAA+OR+GST)+India+when:5d&hl=en-IN&gl=IN&ceid=IN:en",
         "region": "India", "group": "A", "limit": 12,
     },
     {
         "name": "News: Indirect Tax, GST, CBIC & GSTAT",
+        "pillar": "indirect_tax",
         "url": "https://news.google.com/rss/search?q=(GST+OR+CBIC+OR+GSTAT+OR+GSTR+OR+%22input+tax+credit%22+OR+customs+OR+DGFT)+India+when:3d&hl=en-IN&gl=IN&ceid=IN:en",
         "region": "India", "group": "A", "limit": 12,
     },
     {
         "name": "News: Corporate Law, MCA, Companies Act & ICAI",
+        "pillar": "corporate_law",
         "url": "https://news.google.com/rss/search?q=(MCA+OR+%22Companies+Act%22+OR+ICAI+OR+ROCs+OR+%22corporate+governance%22)+India+when:5d&hl=en-IN&gl=IN&ceid=IN:en",
         "region": "India", "group": "B", "limit": 12,
     },
     {
         "name": "News: IBC, IBBI, NCLT, NCLAT & Insolvency",
+        "pillar": "corporate_law",
         "url": "https://news.google.com/rss/search?q=(IBC+OR+IBBI+OR+NCLT+OR+NCLAT+OR+CIRP+OR+insolvency)+India+when:5d&hl=en-IN&gl=IN&ceid=IN:en",
         "region": "India", "group": "B", "limit": 10,
     },
     {
         "name": "News: FEMA, ODI, LRS, ECB & Cross-Border",
+        "pillar": "corporate_law",
         "url": "https://news.google.com/rss/search?q=(FEMA+OR+ECB+OR+LRS+OR+ODI+OR+%22Enforcement+Directorate%22)+RBI+India+when:7d&hl=en-IN&gl=IN&ceid=IN:en",
         "region": "India", "group": "B", "limit": 10,
     },
     {
         "name": "News: Ind AS, NFRA, Audit Standards & CARO",
+        "pillar": "accounting",
         "url": "https://news.google.com/rss/search?q=(%22Ind+AS%22+OR+NFRA+OR+CARO+OR+%22statutory+audit%22+OR+%22internal+audit%22)+India+when:7d&hl=en-IN&gl=IN&ceid=IN:en",
         "region": "India", "group": "B", "limit": 12,
     },
     {
         "name": "News: IFRS, IASB, FASB US GAAP, PCAOB & BRSR/ESG",
+        "pillar": "accounting",
         "url": "https://news.google.com/rss/search?q=(IFRS+OR+IASB+OR+FASB+OR+PCAOB+OR+BRSR+OR+%22sustainability+disclosure%22)+when:7d&hl=en-IN&gl=IN&ceid=IN:en",
         "region": "Global", "group": "B", "limit": 12,
     },
     {
         "name": "News: Real Estate, REITs, GCC Office, RERA & US CRE",
+        "pillar": "real_estate",
         "url": "https://news.google.com/rss/search?q=(REIT+OR+RERA+OR+%22GCC%22+office+OR+%22data+centre%22+OR+multifamily+OR+%22commercial+real+estate%22)+when:4d&hl=en-IN&gl=IN&ceid=IN:en",
         "region": "Global", "group": "B", "limit": 12,
     },
@@ -160,19 +224,110 @@ AUDIENCE & TONE:
 - Do NOT write "advise your clients", "client check", "CA Actionable", "audit committee briefing", or practice-management checklists. Focus purely on clear facts, underlying mechanics, earnings/valuation/tax implications, and second-order effects.
 
 NON-NEGOTIABLE ACCURACY & CITATION STANDARDS:
-1. Verify every figure, percentage, bps move, yield, FX rate, index close, circular/notification reference, case citation, and effective date strictly against the Verified Live Market Snapshot, official RSS feeds, and web search (when enabled).
-2. NEVER fabricate circular numbers, case names, ITAT/HC/GSTAT rulings, statutory dates, index closes, URLs, or financial figures. If a sub-detail is absent from the feed snippet, write "details in full release" — never guess from memory.
-3. Attach inline Markdown citations `[Publisher](EXACT_URL_FROM_FEED)` directly inside every analytical item's reference, every Spotlight subsection where a specific source is cited, and every Quick Hits Radar bullet. Copy URLs verbatim from the feed snapshot — prefer direct publisher URLs (rbi.org.in, sebi.gov.in, federalreserve.gov, taxguru.in, economictimes.indiatimes.com, livemint.com) over Google News redirect URLs whenever available.
-4. Keep every pillar headline on ONE single line with NO square brackets `[` `]` around the headline itself (square brackets are only for Markdown source links `[Source](url)`).
-5. Output ONLY clean Markdown using the EXACT section headings requested — no preamble, no meta-commentary, no trailing chat."""
+1. Verify every figure, percentage, bps move, yield, FX rate, index close, circular/notification reference, case citation, prior comparison, and effective date strictly against the Verified Live Market Snapshot, feed snippets/body text, and web search (when enabled).
+2. NEVER invent circular numbers, case names, ITAT/HC/GSTAT rulings, bps spreads, yields, percentages, dates, prior comparisons, URLs, or financial figures absent from the snippet/fetched text or live market snapshot. Write "details in full release" instead — never guess from memory.
+3. Each feed entry is tagged with a short source ID such as `[S1]`, `[S2]`. Cite `[S#]` directly beside every analytical item's reference, every Spotlight source reference, and every Quick Hits Radar bullet. Do NOT copy or invent raw URLs — Python resolves every `[S#]` deterministically to its exact publisher link.
+4. Standardize every reference format as `DD Mon YYYY · [S#]` (for example `31 Dec 2026 · [S4]`).
+5. Keep every pillar headline on ONE single line with NO square brackets `[` `]` around the headline itself (square brackets are strictly for `[S#]` source IDs).
+6. Output ONLY clean Markdown using the EXACT section headings requested — no preamble, no meta-commentary, no trailing chat."""
+
+
+def env_flag(name: str, default: bool = False) -> bool:
+    raw = os.getenv(name)
+    if raw is None:
+        return default
+    return raw.strip().lower() in {"1", "true", "yes", "on"}
 
 
 def strip_html(raw: str) -> str:
     if not raw:
         return ""
-    cleaned = re.sub(r"<[^>]+>", " ", raw)
+    cleaned = re.sub(r"<!--.*?-->", " ", raw, flags=re.DOTALL)
+    cleaned = re.sub(r"<(script|style|noscript)[^>]*>.*?</\1>", " ", cleaned, flags=re.IGNORECASE | re.DOTALL)
+    cleaned = re.sub(r"<[^>]+>", " ", cleaned)
     cleaned = html.unescape(cleaned)
     return re.sub(r"\s+", " ", cleaned).strip()
+
+
+def truncate_words(text: str, max_chars: int) -> str:
+    if len(text) <= max_chars:
+        return text
+    cut = text[: max_chars - 1].rsplit(" ", 1)[0].rstrip(" ,;:-")
+    return (cut or text[: max_chars - 1].rstrip()) + "…"
+
+
+def host_matches(url: str, domains: tuple[str, ...]) -> bool:
+    try:
+        host = (urlparse(url).hostname or "").lower().removeprefix("www.")
+    except Exception:
+        return False
+    return any(host == d or host.endswith("." + d) for d in domains)
+
+
+def is_google_news_url(url: str) -> bool:
+    return host_matches(url, ("news.google.com",))
+
+
+def clean_publisher_label(raw: str, url: str = "") -> str:
+    label = re.sub(r"\s+", " ", strip_html(raw)).strip()
+    label = label.replace("[", "(").replace("]", ")")
+    if label:
+        return label
+    if url:
+        try:
+            return (urlparse(url).hostname or "").lower().removeprefix("www.") or "Source"
+        except Exception:
+            pass
+    return "Source"
+
+
+def extract_entry_summary(entry: Any) -> str:
+    candidates: list[str] = []
+    content_list = entry.get("content")
+    if isinstance(content_list, list):
+        for block in content_list:
+            if isinstance(block, dict) and block.get("value"):
+                candidates.append(strip_html(str(block["value"])))
+    for field in ("description", "summary"):
+        val = entry.get(field)
+        if val:
+            candidates.append(strip_html(str(val)))
+    detail = entry.get("summary_detail")
+    if isinstance(detail, dict) and detail.get("value"):
+        candidates.append(strip_html(str(detail["value"])))
+    best = max((c for c in candidates if c), key=len, default="")
+    return truncate_words(best, RSS_SUMMARY_MAX_CHARS)
+
+
+def extract_entry_publisher(entry: Any, feed: dict[str, Any], raw_title: str) -> tuple[str, str]:
+    """Return (clean_title, publisher), capturing entry.source.title for Google News feeds."""
+    is_gnews = is_google_news_url(feed.get("url", "")) or is_google_news_url(str(entry.get("link", "")))
+    src_title = ""
+    source_obj = entry.get("source")
+    if isinstance(source_obj, dict):
+        src_title = str(source_obj.get("title") or "").strip()
+    elif source_obj is not None:
+        src_title = str(getattr(source_obj, "title", "") or "").strip()
+
+    publisher = clean_publisher_label(src_title, str(entry.get("link", ""))) if src_title else ""
+    title = raw_title.strip()
+
+    if is_gnews:
+        if not publisher and " - " in title:
+            maybe_title, maybe_pub = title.rsplit(" - ", 1)
+            if maybe_title.strip() and 2 <= len(maybe_pub.strip()) <= 64:
+                title = maybe_title.strip()
+                publisher = clean_publisher_label(maybe_pub)
+        elif publisher and title.endswith(f" - {publisher}"):
+            trimmed = title[: -(len(publisher) + 3)].strip()
+            if trimmed:
+                title = trimmed
+        if not publisher:
+            publisher = clean_publisher_label(feed.get("publisher") or feed["name"])
+    else:
+        publisher = clean_publisher_label(feed.get("publisher") or publisher or feed["name"], str(entry.get("link", "")))
+
+    return title, publisher
 
 
 def format_entry_date(entry: Any) -> str:
@@ -180,106 +335,498 @@ def format_entry_date(entry: Any) -> str:
     if parsed:
         try:
             dt = datetime(*parsed[:6], tzinfo=timezone.utc).astimezone(IST)
-            return dt.strftime("%Y-%m-%d %H:%M IST")
+            return dt.strftime("%d %b %Y")
         except Exception:
             pass
-    return str(entry.get("published") or entry.get("updated") or "Recent").strip()
+    raw = str(entry.get("published") or entry.get("updated") or "").strip()
+    if raw:
+        m = re.search(r"(\d{1,2})\s+([A-Za-z]{3})\w*\s+(\d{4})", raw)
+        if m:
+            return f"{int(m.group(1)):02d} {m.group(2).title()} {m.group(3)}"
+        return raw[:24]
+    return "Recent"
 
 
-def fetch_market_pulse() -> list[dict[str, Any]]:
+def entry_sort_ts(entry: Any) -> float:
+    parsed = entry.get("published_parsed") or entry.get("updated_parsed")
+    if parsed:
+        try:
+            return datetime(*parsed[:6], tzinfo=timezone.utc).timestamp()
+        except Exception:
+            pass
+    return 0.0
+
+
+class _ArticleParagraphExtractor(HTMLParser):
+    """Lightweight stdlib HTML paragraph extractor preferring <article>/<main>."""
+
+    SKIP_TAGS = {"script", "style", "noscript", "nav", "header", "footer", "aside", "form", "svg"}
+    FOCUS_TAGS = {"article", "main"}
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self._skip_depth = 0
+        self._focus_depth = 0
+        self._in_p = False
+        self._buf: list[str] = []
+        self.focus_paragraphs: list[str] = []
+        self.all_paragraphs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        if t in self.SKIP_TAGS:
+            self._skip_depth += 1
+            return
+        if t in self.FOCUS_TAGS:
+            self._focus_depth += 1
+        elif t == "p" and self._skip_depth == 0:
+            self._in_p = True
+            self._buf = []
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        if t in self.SKIP_TAGS and self._skip_depth > 0:
+            self._skip_depth -= 1
+            return
+        if t in self.FOCUS_TAGS and self._focus_depth > 0:
+            self._focus_depth -= 1
+        elif t == "p" and self._in_p:
+            self._in_p = False
+            text = re.sub(r"\s+", " ", "".join(self._buf)).strip()
+            if len(text) >= 40:
+                self.all_paragraphs.append(text)
+                if self._focus_depth > 0:
+                    self.focus_paragraphs.append(text)
+            self._buf = []
+
+    def handle_data(self, data: str) -> None:
+        if self._in_p and self._skip_depth == 0:
+            self._buf.append(data)
+
+    def extract(self) -> str:
+        chosen = self.focus_paragraphs if len(" ".join(self.focus_paragraphs)) >= 180 else self.all_paragraphs
+        seen: set[str] = set()
+        out: list[str] = []
+        for para in chosen:
+            low = para.lower()
+            if low in seen:
+                continue
+            if any(noise in low for noise in ("all rights reserved", "copyright ©", "cookie policy", "subscribe to our")):
+                continue
+            seen.add(low)
+            out.append(para)
+        return truncate_words(" ".join(out), BODY_MAX_CHARS)
+
+
+def fetch_article_body(url: str) -> str:
+    """Best-effort paragraph fetch for public non-paywalled direct feeds only."""
+    if not url.startswith(("http://", "https://")) or not host_matches(url, BODY_FETCH_DOMAINS):
+        return ""
+    path_lower = urlparse(url).path.lower()
+    if path_lower.endswith(BINARY_URL_SUFFIXES):
+        return ""
+    try:
+        with requests.get(url, headers=ARTICLE_HEADERS, timeout=BODY_FETCH_TIMEOUT_SECONDS, stream=True) as resp:
+            if resp.status_code != 200:
+                return ""
+            ctype = (resp.headers.get("Content-Type") or "").lower()
+            if ctype and "html" not in ctype and "xml" not in ctype:
+                return ""
+            raw_chunks: list[bytes] = []
+            total = 0
+            for chunk in resp.iter_content(chunk_size=16_384):
+                if not chunk:
+                    continue
+                raw_chunks.append(chunk)
+                total += len(chunk)
+                if total >= BODY_MAX_BYTES:
+                    break
+            raw_bytes = b"".join(raw_chunks)
+            encoding = resp.encoding or "utf-8"
+            page_html = raw_bytes.decode(encoding, errors="replace")
+        low = page_html[:20000].lower()
+        if any(marker in low for marker in CHALLENGE_MARKERS):
+            return ""
+        parser = _ArticleParagraphExtractor()
+        parser.feed(page_html)
+        parser.close()
+        return parser.extract()
+    except Exception:
+        return ""
+
+
+def canonicalize_url(url: str) -> str:
+    u = (url or "").strip()
+    if not u.startswith(("http://", "https://")):
+        return ""
+    try:
+        parsed = urlparse(u)
+        scheme = parsed.scheme.lower()
+        netloc = (parsed.netloc or "").lower().removeprefix("www.")
+        path = re.sub(r"/{2,}", "/", parsed.path or "/")
+        if len(path) > 1:
+            path = path.rstrip("/")
+        filtered_q = [
+            (k, v)
+            for k, v in parse_qsl(parsed.query, keep_blank_values=False)
+            if k.lower() not in TRACKING_QUERY_PARAMS
+        ]
+        query = urlencode(sorted(filtered_q))
+        return urlunparse((scheme, netloc, path, "", query, ""))
+    except Exception:
+        return u
+
+
+def title_tokens(title: str) -> set[str]:
+    clean = re.sub(r"[^a-z0-9\s]", " ", (title or "").lower())
+    return {tok for tok in clean.split() if len(tok) >= 2 and tok not in DEDUP_STOPWORDS}
+
+
+def is_duplicate_story(a: dict[str, Any], b: dict[str, Any]) -> bool:
+    if a["canonical_url"] and a["canonical_url"] == b["canonical_url"]:
+        return True
+    ta_norm = re.sub(r"[^a-z0-9]+", " ", a["title"].lower()).strip()
+    tb_norm = re.sub(r"[^a-z0-9]+", " ", b["title"].lower()).strip()
+    if ta_norm and ta_norm == tb_norm:
+        return True
+    toks_a, toks_b = a["tokens"], b["tokens"]
+    if not toks_a or not toks_b:
+        return False
+    min_len = min(len(toks_a), len(toks_b))
+    overlap = len(toks_a & toks_b)
+    if min_len >= 4:
+        jaccard = overlap / len(toks_a | toks_b)
+        if jaccard >= 0.65:
+            return True
+    if min_len >= 5 and (overlap / min_len) >= 0.85 and abs(len(toks_a) - len(toks_b)) <= 3:
+        return True
+    return False
+
+
+def source_priority(item: dict[str, Any]) -> int:
+    url = item.get("link", "")
+    if host_matches(url, OFFICIAL_REGULATOR_DOMAINS):
+        return 3
+    if host_matches(url, DIRECT_PRESS_DOMAINS):
+        return 2
+    if is_google_news_url(url):
+        return 0
+    return 1
+
+
+def dedup_feed_items(raw_items: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], int]:
+    """Deduplicate overlapping stories across feeds before assigning [S#] IDs."""
+    # Sort so official/direct feeds win duplicate ties before Google News redirects.
+    ordered = sorted(
+        raw_items,
+        key=lambda x: (-source_priority(x), -len(x.get("summary", "")), -float(x.get("sort_ts", 0.0))),
+    )
+    kept: list[dict[str, Any]] = []
+    removed = 0
+
+    for item in ordered:
+        candidate = {
+            **item,
+            "canonical_url": canonicalize_url(item.get("link", "")),
+            "tokens": title_tokens(item.get("title", "")),
+        }
+        matched = next((existing for existing in kept if is_duplicate_story(existing, candidate)), None)
+        if matched is not None:
+            removed += 1
+            matched["groups"] = "".join(sorted(set(matched["groups"] + candidate["groups"])))
+            matched["feed_names"].update(candidate["feed_names"])
+            if len(candidate.get("summary", "")) > len(matched.get("summary", "")):
+                matched["summary"] = candidate["summary"]
+            if candidate.get("sort_ts", 0.0) > matched.get("sort_ts", 0.0) and candidate.get("published") != "Recent":
+                matched["published"] = candidate["published"]
+                matched["sort_ts"] = candidate["sort_ts"]
+            continue
+        kept.append(candidate)
+
+    # Restore feed order so official releases appear first, then press, then topic feeds.
+    kept.sort(key=lambda x: (int(x.get("feed_idx", 999)), int(x.get("entry_idx", 999))))
+    for item in kept:
+        item.pop("canonical_url", None)
+        item.pop("tokens", None)
+    return kept, removed
+
+
+def _safe_zoneinfo(tz_name: str | None) -> Any:
+    if tz_name:
+        try:
+            from zoneinfo import ZoneInfo
+
+            return ZoneInfo(tz_name)
+        except Exception:
+            pass
+    return IST
+
+
+def _valid_positive_float(val: Any) -> float | None:
+    try:
+        num = float(val)
+        if num > 0 and num == num:
+            return num
+    except (TypeError, ValueError):
+        pass
+    return None
+
+
+def parse_yahoo_chart_payload(payload: dict[str, Any], item: dict[str, str]) -> dict[str, Any] | None:
+    """Parse Yahoo Finance chart JSON, deduplicating same-day/stale trailing bars."""
+    result = ((payload.get("chart") or {}).get("result") or [None])[0]
+    if not result:
+        return None
+    meta = result.get("meta") or {}
+    tz = _safe_zoneinfo(meta.get("exchangeTimezoneName"))
+    timestamps = result.get("timestamp") or []
+    closes_raw = (((result.get("indicators") or {}).get("quote") or [{}])[0]).get("close") or []
+
+    by_date: dict[str, tuple[int, float]] = {}
+    for ts, close in zip(timestamps, closes_raw):
+        if ts is None or close is None:
+            continue
+        try:
+            ts_int = int(ts)
+            c_val = float(close)
+        except (TypeError, ValueError):
+            continue
+        if c_val != c_val:
+            continue
+        date_key = datetime.fromtimestamp(ts_int, tz=timezone.utc).astimezone(tz).strftime("%Y-%m-%d")
+        # Keep the latest bar per trading day so duplicate intraday/close bars collapse cleanly.
+        if date_key not in by_date or ts_int >= by_date[date_key][0]:
+            by_date[date_key] = (ts_int, c_val)
+
+    dedup_bars = [(d, by_date[d][0], by_date[d][1]) for d in sorted(by_date.keys())]
+    if not dedup_bars:
+        return None
+
+    reg_price = _valid_positive_float(meta.get("regularMarketPrice"))
+    price_raw = reg_price if reg_price is not None else dedup_bars[-1][2]
+
+    reg_time_raw = meta.get("regularMarketTime")
+    try:
+        quote_ts = int(reg_time_raw) if reg_time_raw is not None else dedup_bars[-1][1]
+    except (TypeError, ValueError):
+        quote_ts = dedup_bars[-1][1]
+
+    quote_date = datetime.fromtimestamp(quote_ts, tz=timezone.utc).astimezone(tz).strftime("%Y-%m-%d")
+    as_of_ist = datetime.fromtimestamp(quote_ts, tz=timezone.utc).astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
+
+    # Prefer explicit previous-close metadata; only trust chartPreviousClose for range=1d
+    # (on range=10d, chartPreviousClose is the close from 10 days earlier, not yesterday).
+    prev_raw = (
+        _valid_positive_float(meta.get("regularMarketPreviousClose"))
+        or _valid_positive_float(meta.get("previousClose"))
+        or (_valid_positive_float(meta.get("chartPreviousClose")) if str(meta.get("range", "")) == "1d" else None)
+    )
+    if prev_raw is None:
+        prior_bars = [b for b in dedup_bars if b[0] < quote_date]
+        if prior_bars:
+            prev_raw = prior_bars[-1][2]
+        elif len(dedup_bars) >= 2:
+            prev_raw = dedup_bars[-2][2]
+        else:
+            prev_raw = price_raw
+
+    chg_raw = price_raw - prev_raw
+    chg_pct = round((chg_raw / prev_raw) * 100, 2) if prev_raw else 0.0
+
+    window_vals = [b[2] for b in dedup_bars[-7:]] + [price_raw]
+    return {
+        "id": item["id"],
+        "label": item["label"],
+        "symbol": item["symbol"],
+        "price": round(price_raw, 2),
+        "change": round(chg_raw, 2),
+        "change_pct": chg_pct,
+        "prefix": item["prefix"],
+        "suffix": item["suffix"],
+        "range_low": round(min(window_vals), 2),
+        "range_high": round(max(window_vals), 2),
+        "as_of": as_of_ist,
+        "as_of_ts": quote_ts,
+    }
+
+
+def fetch_market_pulse() -> tuple[list[dict[str, Any]], str]:
     pulse: list[dict[str, Any]] = []
-    headers = {"User-Agent": "Mozilla/5.0 (compatible; CA-Daily-Brief/2.0)"}
+    latest_ts = 0
+    headers = {"User-Agent": "Mozilla/5.0 (compatible; CA-Daily-Brief/2.1)"}
 
     for item in MARKET_SYMBOLS:
         url = f"https://query1.finance.yahoo.com/v8/finance/chart/{item['symbol']}?range=10d&interval=1d"
         try:
             resp = requests.get(url, headers=headers, timeout=12)
             resp.raise_for_status()
-            payload = resp.json()
-            result = ((payload.get("chart") or {}).get("result") or [None])[0]
-            if not result:
+            parsed = parse_yahoo_chart_payload(resp.json(), item)
+            if not parsed:
                 continue
-            closes_raw = (((result.get("indicators") or {}).get("quote") or [{}])[0]).get("close") or []
-            closes = [round(float(c), 2) for c in closes_raw if c is not None]
-            if not closes:
-                continue
-            meta = result.get("meta") or {}
-            price = round(float(meta.get("regularMarketPrice") or closes[-1]), 2)
-            prev = closes[-2] if len(closes) >= 2 else price
-            chg = round(price - prev, 2)
-            chg_pct = round((chg / prev) * 100, 2) if prev else 0.0
-            series = closes[-7:]
-            if series and abs(series[-1] - price) > 0.001:
-                series[-1] = price
-
-            pulse.append(
-                {
-                    "id": item["id"],
-                    "label": item["label"],
-                    "symbol": item["symbol"],
-                    "price": price,
-                    "change": chg,
-                    "change_pct": chg_pct,
-                    "prefix": item["prefix"],
-                    "suffix": item["suffix"],
-                    "series": series,
-                }
+            latest_ts = max(latest_ts, int(parsed.pop("as_of_ts", 0)))
+            pulse.append(parsed)
+            print(
+                f"[INFO] Market pulse {item['label']}: {parsed['price']} "
+                f"({parsed['change_pct']:+.2f}%) as of {parsed['as_of']}"
             )
-            print(f"[INFO] Market pulse {item['label']}: {price} ({chg_pct:+.2f}%)")
         except Exception as exc:
             print(f"[WARN] Market pulse failed for {item['label']}: {exc}", file=sys.stderr)
 
-    return pulse
+    market_as_of = (
+        datetime.fromtimestamp(latest_ts, tz=timezone.utc).astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
+        if latest_ts
+        else ""
+    )
+    return pulse, market_as_of
 
 
-def fetch_rss_feeds() -> tuple[list[dict[str, Any]], list[dict[str, str]]]:
+_GNEWS_SEM = threading.Semaphore(2)
+
+
+def _fetch_single_feed(feed_idx: int, feed: dict[str, Any]) -> dict[str, Any]:
+    items: list[dict[str, Any]] = []
+    error_msg = ""
+    limit = int(feed.get("limit", 12))
+    is_gnews = is_google_news_url(feed["url"])
+    try:
+        resp = None
+        for attempt in range(2):
+            if is_gnews:
+                with _GNEWS_SEM:
+                    time.sleep(0.25 if attempt == 0 else 2.0)
+                    resp = requests.get(feed["url"], headers=HTTP_HEADERS, timeout=RSS_TIMEOUT_SECONDS)
+            else:
+                resp = requests.get(feed["url"], headers=HTTP_HEADERS, timeout=RSS_TIMEOUT_SECONDS)
+            if resp.status_code == 429 and attempt == 0:
+                continue
+            break
+        assert resp is not None
+        resp.raise_for_status()
+        parsed = feedparser.parse(resp.content)
+        for entry_idx, entry in enumerate(parsed.entries[:limit]):
+            raw_title = strip_html(str(entry.get("title", "")))
+            if not raw_title:
+                continue
+            title, publisher = extract_entry_publisher(entry, feed, raw_title)
+            link = str(entry.get("link", "")).strip()
+            summary = extract_entry_summary(entry)
+            items.append(
+                {
+                    "feed_idx": feed_idx,
+                    "entry_idx": entry_idx,
+                    "feed_name": feed["name"],
+                    "feed_names": {feed["name"]},
+                    "region": feed["region"],
+                    "pillar": feed.get("pillar", ""),
+                    "groups": str(feed.get("group", "AB")),
+                    "publisher": publisher,
+                    "title": title,
+                    "published": format_entry_date(entry),
+                    "sort_ts": entry_sort_ts(entry),
+                    "link": link,
+                    "summary": summary,
+                    "is_official": host_matches(link, OFFICIAL_REGULATOR_DOMAINS) or feed.get("pillar") == "official",
+                }
+            )
+    except Exception as exc:
+        error_msg = f"{type(exc).__name__}: {exc}"
+    return {
+        "feed_idx": feed_idx,
+        "feed": feed,
+        "items": items,
+        "error": error_msg,
+    }
+
+
+def fetch_rss_feeds() -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]], dict[str, Any]]:
+    """Fetch all RSS feeds in parallel, deduplicate, enrich official bodies, assign [S#] IDs."""
+    results_by_idx: dict[int, dict[str, Any]] = {}
+    with ThreadPoolExecutor(max_workers=RSS_MAX_WORKERS) as pool:
+        futures = {pool.submit(_fetch_single_feed, idx, feed): idx for idx, feed in enumerate(RSS_FEEDS)}
+        for fut in as_completed(futures):
+            res = fut.result()
+            results_by_idx[res["feed_idx"]] = res
+
+    raw_items: list[dict[str, Any]] = []
+    failed_feeds: list[str] = []
+    pillar_counts: dict[str, int] = {}
     feed_sections: list[dict[str, Any]] = []
-    per_feed_sources: list[list[dict[str, str]]] = []
 
-    for feed in RSS_FEEDS:
-        items: list[dict[str, str]] = []
-        feed_links: list[dict[str, str]] = []
-        error_msg = ""
-        limit = int(feed.get("limit", 12))
-        try:
-            resp = requests.get(feed["url"], headers=HTTP_HEADERS, timeout=RSS_TIMEOUT_SECONDS)
-            resp.raise_for_status()
-            parsed = feedparser.parse(resp.content)
-            for entry in parsed.entries[:limit]:
-                title = strip_html(str(entry.get("title", "")))
-                link = str(entry.get("link", "")).strip()
-                summary = strip_html(str(entry.get("summary", "") or entry.get("description", "")))
-                if len(summary) > 220:
-                    summary = summary[:217].rstrip() + "..."
-                if not title:
-                    continue
-                items.append(
-                    {
-                        "title": title,
-                        "published": format_entry_date(entry),
-                        "link": link,
-                        "summary": summary,
-                    }
-                )
-                if link.startswith(("http://", "https://")):
-                    feed_links.append({"title": f"{feed['name']}: {title}", "url": link})
-        except Exception as exc:
-            error_msg = f"{type(exc).__name__}: {exc}"
-            print(f"[WARN] Failed {feed['name']}: {error_msg}", file=sys.stderr)
+    for idx, feed in enumerate(RSS_FEEDS):
+        res = results_by_idx[idx]
+        count = len(res["items"])
+        pillar = str(feed.get("pillar", "other"))
+        pillar_counts[pillar] = pillar_counts.get(pillar, 0) + count
+        if res["error"]:
+            failed_feeds.append(feed["name"])
+            print(f"[WARN] Failed {feed['name']}: {res['error']}", file=sys.stderr)
+        print(f"[INFO] {feed['name']}: {count} items" + (" (err)" if res["error"] else ""))
+        raw_items.extend(res["items"])
+        feed_sections.append({**feed, "items": [], "error": res["error"]})
 
-        print(f"[INFO] {feed['name']}: {len(items)} items" + (" (err)" if error_msg else ""))
-        feed_sections.append({**feed, "items": items, "error": error_msg})
-        per_feed_sources.append(feed_links)
+    for pillar, total in pillar_counts.items():
+        if total == 0:
+            print(f"[WARN] Pillar feed group '{pillar}' returned 0 items!", file=sys.stderr)
 
-    # Round-robin across all feeds so every pillar is evenly represented in Verified Sources
-    balanced_sources: list[dict[str, str]] = []
-    max_len = max((len(fl) for fl in per_feed_sources), default=0)
-    for idx in range(max_len):
-        for fl in per_feed_sources:
-            if idx < len(fl):
-                balanced_sources.append(fl[idx])
+    deduped_items, removed_dupes = dedup_feed_items(raw_items)
+    print(f"[INFO] Deduplicated feeds: {len(raw_items)} raw -> {len(deduped_items)} unique ({removed_dupes} removed)")
 
-    return feed_sections, balanced_sources
+    # Best-effort body enrichment for top public non-paywalled direct items only.
+    per_feed_body_count: dict[int, int] = {}
+    body_targets: list[dict[str, Any]] = []
+    for item in deduped_items:
+        url = item.get("link", "")
+        fidx = int(item.get("feed_idx", -1))
+        if not host_matches(url, BODY_FETCH_DOMAINS):
+            continue
+        if per_feed_body_count.get(fidx, 0) >= BODY_FETCH_PER_FEED:
+            continue
+        per_feed_body_count[fidx] = per_feed_body_count.get(fidx, 0) + 1
+        body_targets.append(item)
+
+    bodies_enriched = 0
+    if body_targets:
+        with ThreadPoolExecutor(max_workers=BODY_FETCH_MAX_WORKERS) as pool:
+            body_futs = {pool.submit(fetch_article_body, it["link"]): it for it in body_targets}
+            for fut in as_completed(body_futs):
+                it = body_futs[fut]
+                body_text = fut.result()
+                if body_text and len(body_text) > len(it.get("summary", "")) and len(body_text) >= 160:
+                    it["summary"] = body_text
+                    bodies_enriched += 1
+        print(f"[INFO] Enriched {bodies_enriched}/{len(body_targets)} public direct articles with body text")
+
+    # Assign deterministic [S#] IDs after dedup & body enrichment.
+    source_registry: dict[str, dict[str, Any]] = {}
+    next_id = 1
+    for item in deduped_items:
+        link = item.get("link", "")
+        sid = ""
+        if link.startswith(("http://", "https://")):
+            sid = f"S{next_id}"
+            next_id += 1
+            source_registry[sid] = {
+                "id": sid,
+                "title": item["title"],
+                "publisher": item["publisher"],
+                "url": link,
+                "published": item["published"],
+                "is_official": bool(item.get("is_official")),
+                "feed_name": item["feed_name"],
+            }
+        item["source_id"] = sid
+        feed_sections[int(item["feed_idx"])]["items"].append(item)
+
+    feed_health = {
+        "feeds_ok": len(RSS_FEEDS) - len(failed_feeds),
+        "feeds_total": len(RSS_FEEDS),
+        "failed_feeds": failed_feeds,
+        "raw_items": len(raw_items),
+        "unique_items": len(deduped_items),
+        "dupes_removed": removed_dupes,
+        "bodies_enriched": bodies_enriched,
+    }
+    return feed_sections, source_registry, feed_health
 
 
 def format_feeds_block(feed_sections: list[dict[str, Any]], group_letter: str) -> str:
@@ -287,16 +834,32 @@ def format_feeds_block(feed_sections: list[dict[str, Any]], group_letter: str) -
     for section in feed_sections:
         if group_letter not in str(section.get("group", "")):
             continue
+        section_items = [it for it in section["items"] if group_letter in str(it.get("groups", section.get("group", "")))]
         lines.append(f"### {section['name']} ({section['region']})")
         if section["error"]:
             lines.append(f"- [Feed unavailable: {section['error']}]")
-        if not section["items"]:
-            lines.append("- No items returned.")
+        if not section_items:
+            lines.append("- No unique items returned.")
         else:
-            for item in section["items"]:
-                summary_part = f" — {item['summary']}" if item["summary"] else ""
-                url_part = f" | URL: {item['link']}" if item.get("link") else ""
-                lines.append(f"- [{item['published']}] {item['title']}{summary_part}{url_part}")
+            for item in section_items:
+                sid = f"[{item['source_id']}] " if item.get("source_id") else ""
+                snippet = item.get("summary") or "No snippet available."
+                lines.append(f"- {sid}{item['publisher']} | {item['published']} | {item['title']} | {snippet}")
+        lines.append("")
+    # Also include items merged from another group into this group (if any).
+    merged_extras = [
+        it
+        for sec in feed_sections
+        if group_letter not in str(sec.get("group", ""))
+        for it in sec["items"]
+        if group_letter in str(it.get("groups", ""))
+    ]
+    if merged_extras:
+        lines.append("### Cross-Referenced Releases")
+        for item in merged_extras:
+            sid = f"[{item['source_id']}] " if item.get("source_id") else ""
+            snippet = item.get("summary") or "No snippet available."
+            lines.append(f"- {sid}{item['publisher']} | {item['published']} | {item['title']} | {snippet}")
         lines.append("")
     return "\n".join(lines).strip()
 
@@ -304,11 +867,16 @@ def format_feeds_block(feed_sections: list[dict[str, Any]], group_letter: str) -
 def format_market_block(market_pulse: list[dict[str, Any]]) -> str:
     if not market_pulse:
         return "- Live market snapshot unavailable; use only verified feed data."
-    return "\n".join(
-        f"- {m['label']}: {m['prefix']}{m['price']:,.2f}{m['suffix']} "
-        f"({m['change_pct']:+.2f}% 1D, 7d range: {min(m['series']):,.2f}–{max(m['series']):,.2f})"
-        for m in market_pulse
-    )
+    lines: list[str] = []
+    for m in market_pulse:
+        lo = m.get("range_low", m["price"])
+        hi = m.get("range_high", m["price"])
+        as_of = f" · {m['as_of']}" if m.get("as_of") else ""
+        lines.append(
+            f"- {m['label']}: {m['prefix']}{m['price']:,.2f}{m['suffix']} "
+            f"({m['change_pct']:+.2f}% 1D, 7d range: {lo:,.2f}–{hi:,.2f}{as_of})"
+        )
+    return "\n".join(lines)
 
 
 def build_part_a_prompt(
@@ -326,14 +894,14 @@ def build_part_a_prompt(
     feeds_block = format_feeds_block(feed_sections, "A")
     market_block = format_market_block(market_pulse)
 
-    return f"""Author **PART 1 of 2** of the comprehensive **Daily Brief** for **{date_label}** ({now_ist.strftime('%H:%M IST')}).
-Target length for Part 1 alone: **2,400–3,000 words** of calm, analytical, zero-filler financial intelligence.
+    return f"""Author **PART 1 of 2** of the **Daily Brief** for **{date_label}** ({now_ist.strftime('%H:%M IST')}).
+Target length for Part 1: **2,000–2,400 tight, fully sourced words** of calm, analytical, zero-filler financial intelligence.
 **Coverage window:** {window}.
 
 ## Verified Live Market Snapshot (use exact verified figures)
 {market_block}
 
-## Feed Snapshot (Part A: Regulators, TaxGuru, ET, Mint, Macro, Markets, Deals, Direct Tax, Litigation & GST)
+## Feed Snapshot (Part A — cite ONLY using `[S#]` IDs shown below; never write raw URLs)
 {feeds_block}
 
 ## REQUIRED EXACT MARKDOWN STRUCTURE FOR PART 1
@@ -344,63 +912,108 @@ A Markdown table with EXACT columns:
 Include **EXACTLY 7 rows** — one headline row for each pillar: Macroeconomics, Markets & Deals, Direct Tax & Litigation, Indirect Tax & GST, Corporate Law & SEBI, Accounting & ESG, Real Estate & Infra.
 
 ## Deep-Dive Spotlight: [Specific Compelling Title]
-Write **500–650 words** on the single highest-impact development of the day with these EXACT three `###` subsections (NO playbook or action checklist):
+Write **450–550 words** on the single highest-impact development of the day with these EXACT three `###` subsections (NO playbook or action checklist; cite `[S#]` beside factual claims):
 ### What Happened & Key Numbers
 ### How It Transmits
 ### Second-Order Effects & What to Watch
 
-Now write Pillars 1 through 4. Include **4 deeply analyzed items per pillar** (16 full analytical items in Part 1).
+Now write Pillars 1 through 4. Include **2–4 deeply analyzed items per pillar** — use fewer items rather than padding or inventing when feeds are thin.
 
 ## 1. Macroeconomics (India & Global)
 ## 2. Markets, FII/DII & Corporate Deals
 ## 3. Direct Tax & Litigation
 ## 4. Indirect Tax, GST & Customs
 
-**MANDATORY ITEM FORMAT (keep headline on ONE single line, copy exact feed URL verbatim into `[Source](url)`):**
-- **Short Specific Headline (Date · [Source](EXACT_FEED_URL)):**
-  - **Numbers & Context:** Exact figures, bps/percentage changes, thresholds, prior comparisons, effective dates. If a detail is absent from the feed snippet, write "details in full release" — never guess from memory.
+**MANDATORY ITEM FORMAT (keep headline on ONE single line; standardized `DD Mon YYYY · [S#]` reference):**
+- **Short Specific Headline (DD Mon YYYY · [S#]):**
+  - **Numbers & Context:** Exact figures, bps/percentage changes, thresholds, prior comparisons, effective dates strictly from the snippet/body text or market snapshot. If a detail is absent, write "details in full release" — never guess from memory.
   - **Why It Matters:** Analytical financial-statement, earnings, valuation, tax, policy, or second-order market implications."""
+
+
+def extract_part_a_summary(part_a_md: str) -> str:
+    """Extract all Part A item headlines + key numeric facts/claims for Part B coherence."""
+    lines = part_a_md.replace("\r\n", "\n").split("\n")
+    spotlight = extract_spotlight_title(part_a_md)
+    headlines: list[str] = []
+    numeric_facts: list[str] = []
+    seen_facts: set[str] = set()
+    numeric_pat = re.compile(
+        r"(?:\d+(?:\.\d+)?\s*(?:%|bps|bp|crore|cr|lakh|billion|bn|million|mn|trillion|tn|x|years?|yr)\b|"
+        r"[₹$€£]\s*\d|\b(?:10Y|2Y|G-Sec|yield|repo|CPI|GDP|WPI|PMI|Sensex|Nifty|S&P|DXY|Brent|INR)\b[^.;\n]{0,45}\d)",
+        re.IGNORECASE,
+    )
+
+    current_pillar = ""
+    for raw in lines:
+        s = raw.strip()
+        if s.startswith("## "):
+            current_pillar = s[3:].strip()
+            continue
+        if re.match(r"^[-*]\s+\*\*", raw) and not raw.startswith("  "):
+            clean_h = re.sub(r"\s*·?\s*\[S\d+\]", "", s[2:])
+            clean_h = re.sub(r"\s+", " ", clean_h).strip().rstrip(":")
+            prefix = f"[{current_pillar}] " if current_pillar else ""
+            headlines.append(f"- {prefix}{clean_h}")
+            continue
+        if numeric_pat.search(s):
+            compact = re.sub(r"^[-*]\s+", "", s)
+            compact = re.sub(r"\*\*Numbers & Context:\*\*\s*", "", compact)
+            compact = re.sub(r"\*\*Why It Matters:\*\*\s*", "", compact)
+            compact = re.sub(r"\s*\[S\d+\]", "", compact)
+            compact = truncate_words(compact, 210)
+            if compact not in seen_facts and len(numeric_facts) < 28:
+                seen_facts.add(compact)
+                numeric_facts.append(f"- {compact}")
+
+    parts: list[str] = []
+    if spotlight:
+        parts.append(f"Spotlight topic (do NOT repeat): {spotlight}")
+    if headlines:
+        parts.append("Part A headlines (do NOT repeat in Pillars 5–7 or Quick Hits Radar):\n" + "\n".join(headlines))
+    if numeric_facts:
+        parts.append("Part A numeric facts & claims (stay 100% consistent; never contradict yields, FX, spreads, or dates):\n" + "\n".join(numeric_facts))
+    return "\n\n".join(parts) if parts else part_a_md[:2500]
 
 
 def build_part_b_prompt(
     now_ist: datetime,
     feed_sections: list[dict[str, Any]],
     market_pulse: list[dict[str, Any]],
-    part_a_excerpt: str,
+    part_a_summary: str,
 ) -> str:
     date_label = now_ist.strftime("%A, %d %B %Y")
     feeds_block = format_feeds_block(feed_sections, "B")
     market_block = format_market_block(market_pulse)
 
-    return f"""Author **PART 2 of 2** of the comprehensive **Daily Brief** for **{date_label}**.
-Target length for Part 2 alone: **2,100–2,700 words** of calm, analytical, zero-filler financial intelligence.
-Do NOT repeat At a Glance, Spotlight, or Pillars 1–4.
+    return f"""Author **PART 2 of 2** of the **Daily Brief** for **{date_label}**.
+Target length for Part 2: **1,800–2,100 tight, fully sourced words** of calm, analytical, zero-filler financial intelligence.
+Do NOT repeat At a Glance, Spotlight, or Pillars 1–4. Do NOT contradict any figure from Part A below.
 
-Already covered in Part 1 (for awareness / non-duplication):
-{part_a_excerpt[:900]}
+## Already Covered in Part 1 (for coherence & non-duplication)
+{part_a_summary}
 
 ## Verified Live Market Snapshot
 {market_block}
 
-## Feed Snapshot (Part B: Regulators, TaxGuru, MCA, ICAI, IBC/NCLT, FEMA, Ind AS/NFRA, IFRS/FASB/ESG, Real Estate)
+## Feed Snapshot (Part B — cite ONLY using `[S#]` IDs shown below; never write raw URLs)
 {feeds_block}
 
 ## REQUIRED EXACT MARKDOWN STRUCTURE FOR PART 2
 
-Write Pillars 5 through 7 with **4 deeply analyzed items per pillar** (12 full analytical items in Part 2). If a specific sub-area has no 24h announcement, include an imminent rule, consultation paper, or watchlist item honestly — never pad or invent.
+Write Pillars 5 through 7 with **2–4 deeply analyzed items per pillar** — use fewer items rather than padding or inventing when feeds are thin.
 
 ## 5. Corporate Law, SEBI, IBC & FEMA
 ## 6. Accounting, Audit & ESG Reporting
 ## 7. Real Estate, REITs & Infrastructure
 
-**MANDATORY ITEM FORMAT (keep headline on ONE single line, copy exact feed URL verbatim into `[Source](url)`):**
-- **Short Specific Headline (Date · [Source](EXACT_FEED_URL)):**
-  - **Numbers & Context:** Exact figures, effective dates, rules, thresholds, prior comparisons. If a detail is absent from the feed snippet, write "details in full release" — never guess from memory.
+**MANDATORY ITEM FORMAT (keep headline on ONE single line; standardized `DD Mon YYYY · [S#]` reference):**
+- **Short Specific Headline (DD Mon YYYY · [S#]):**
+  - **Numbers & Context:** Exact figures, effective dates, rules, thresholds, prior comparisons strictly from the snippet/body text or market snapshot. If a detail is absent, write "details in full release" — never guess from memory.
   - **Why It Matters:** Governance, disclosure, Ind AS / US GAAP / IFRS / BRSR, covenant, valuation, or broader market/sector implications.
 
 ## Quick Hits Radar
-Include **12–15 rapid 1-line bullet alerts** covering notable headlines across India & global finance/tax/law/markets that did not get a full item above. Format each line strictly as:
-- **Category:** Concise factual headline and key context ([Source](EXACT_FEED_URL), Date).
+Include **10–14 rapid 1-line bullet alerts** covering notable headlines from the feeds that were NOT already covered in Spotlight or Pillars 1–7. Format each line strictly as:
+- **Category:** Concise factual headline and key context (DD Mon YYYY · [S#]).
 
 ## Upcoming Dates & Macro Calendar
 A Markdown table with EXACT columns:
@@ -429,10 +1042,10 @@ def post_with_retry(
                     or "limit: 0" in body_preview.lower()
                 ):
                     raise RuntimeError(f"HTTP 429 QUOTA_EXHAUSTED: {body_preview}")
-                wait = min(60, (2 ** attempt) * 3)
+                wait = min(20, (2 ** attempt) * 2)
                 retry_after = resp.headers.get("Retry-After")
                 if retry_after and retry_after.isdigit():
-                    wait = max(wait, min(60, int(retry_after)))
+                    wait = max(wait, min(20, int(retry_after)))
                 print(
                     f"[WARN] {provider_name} HTTP {resp.status_code} "
                     f"(attempt {attempt}/{max_retries}); retry in {wait}s...",
@@ -449,7 +1062,7 @@ def post_with_retry(
         except requests.RequestException as exc:
             last_error = exc
             if attempt < max_retries:
-                wait = min(60, (2 ** attempt) * 3)
+                wait = min(20, (2 ** attempt) * 2)
                 print(f"[WARN] {provider_name} error ({exc}); retry in {wait}s...", file=sys.stderr)
                 time.sleep(wait)
                 continue
@@ -466,10 +1079,19 @@ def normalize_sources(raw_sources: list[dict[str, str]]) -> list[dict[str, str]]
         if not url.startswith(("http://", "https://")) or url in seen:
             continue
         seen.add(url)
-        title = (src.get("title") or "").strip()
+        title = re.sub(r"\s+", " ", (src.get("title") or "").strip())
+        publisher = clean_publisher_label(src.get("publisher") or "", url)
         if not title:
-            title = urlparse(url).netloc.replace("www.", "") or url
-        cleaned.append({"title": title[:160], "url": url})
+            title = publisher
+        cleaned.append(
+            {
+                "id": str(src.get("id") or ""),
+                "title": title,
+                "publisher": publisher,
+                "url": url,
+                "group": str(src.get("group") or "other"),
+            }
+        )
     return cleaned
 
 
@@ -486,7 +1108,8 @@ def _extract_gemini_response(data: dict[str, Any]) -> tuple[str, list[dict[str, 
     for chunk in (candidates[0].get("groundingMetadata") or {}).get("groundingChunks") or []:
         web = chunk.get("web") or {}
         if web.get("uri"):
-            sources.append({"title": web.get("title") or "", "url": web["uri"]})
+            uri = str(web["uri"]).strip()
+            sources.append({"title": str(web.get("title") or ""), "publisher": clean_publisher_label("", uri), "url": uri})
     return markdown, normalize_sources(sources)
 
 
@@ -496,88 +1119,93 @@ def call_gemini_pass(
     model: str,
     *,
     pass_label: str,
-    try_search: bool = True,
+    try_search: bool = False,
 ) -> tuple[str, list[dict[str, str]], str, bool]:
-    """Run one Gemini pass; returns (markdown, sources, model_label, search_available)."""
+    """Run one Gemini pass; returns (markdown, sources, model_label, search_used_or_available)."""
     headers = {"Content-Type": "application/json", "x-goog-api-key": api_key}
     candidate_models = [model] + [m for m in GEMINI_FREE_FALLBACK_MODELS if m != model]
 
-    attempts: list[tuple[str, bool]] = []
-    if try_search:
-        for m in candidate_models:
-            attempts.append((m, True))
-    for m in candidate_models:
-        attempts.append((m, False))
-
-    search_blocked = not try_search
+    modes: list[bool] = [True, False] if try_search else [False]
     last_err: Exception | None = None
+    search_available = try_search
 
-    for idx, (m, use_search) in enumerate(attempts, start=1):
-        url = f"{GEMINI_API_BASE_URL}/{m}:generateContent"
-        prompt_text = (
-            prompt
-            if use_search
-            else (
-                prompt
-                + "\n\nNOTE: Live web-search tool is disabled for this free-tier call. "
-                "Rely strictly on the Verified Live Market Snapshot and RSS feeds above. "
-                "Do NOT invent any missing figures or citations — state 'Not in today's feed snapshot — verify on official portal' when needed."
-            )
-        )
-        payload: dict[str, Any] = {
-            "systemInstruction": {"parts": [{"text": SYSTEM_INSTRUCTION}]},
-            "contents": [{"role": "user", "parts": [{"text": prompt_text}]}],
-            "generationConfig": {"temperature": 0.25, "maxOutputTokens": 16384},
-        }
-        if use_search:
-            payload["tools"] = [{"google_search": {}}]
-
-        mode = "google_search" if use_search else "rss-free-tier"
-        print(f"[INFO] [{pass_label}] Attempt {idx}/{len(attempts)}: model={m} mode={mode}")
-        try:
-            data = post_with_retry(
-                url,
-                headers=headers,
-                payload=payload,
-                provider_name=f"Gemini-{pass_label}({m}/{mode})",
-                max_retries=1 if use_search else 3,
-            )
-            text, sources = _extract_gemini_response(data)
-            return text, sources, f"{m} ({mode})", use_search
-        except RuntimeError as exc:
-            last_err = exc
-            if use_search and "QUOTA_EXHAUSTED" in str(exc):
-                search_blocked = True
-                # Skip remaining search attempts quickly once billing block detected
-                if "check your plan and billing" in str(exc).lower():
-                    print(f"[INFO] [{pass_label}] Search grounding blocked on free tier; switching to RSS synthesis.", file=sys.stderr)
-                    continue
-            print(f"[WARN] [{pass_label}] {m}/{mode} failed: {str(exc)[:220]}", file=sys.stderr)
+    for use_search in modes:
+        if use_search and not search_available:
             continue
+        for m in candidate_models:
+            url = f"{GEMINI_API_BASE_URL}/{m}:generateContent"
+            prompt_text = (
+                prompt
+                if use_search
+                else (
+                    prompt
+                    + "\n\nNOTE: Live web-search tool is disabled for this call. "
+                    "Rely strictly on the Verified Live Market Snapshot and feed snapshot above. "
+                    "Do NOT invent any missing figures or citations — write 'details in full release' when needed."
+                )
+            )
+            payload: dict[str, Any] = {
+                "systemInstruction": {"parts": [{"text": SYSTEM_INSTRUCTION}]},
+                "contents": [{"role": "user", "parts": [{"text": prompt_text}]}],
+                "generationConfig": {"temperature": 0.25, "maxOutputTokens": 16384},
+            }
+            if use_search:
+                payload["tools"] = [{"google_search": {}}]
+
+            mode = "google_search" if use_search else "rss-only"
+            print(f"[INFO] [{pass_label}] Calling model={m} mode={mode}")
+            try:
+                data = post_with_retry(
+                    url,
+                    headers=headers,
+                    payload=payload,
+                    provider_name=f"Gemini-{pass_label}({m}/{mode})",
+                    max_retries=1 if use_search else MAX_API_RETRIES,
+                )
+                text, sources = _extract_gemini_response(data)
+                return text, sources, f"{m} ({mode})", use_search
+            except RuntimeError as exc:
+                last_err = exc
+                if use_search and "QUOTA_EXHAUSTED" in str(exc):
+                    search_available = False
+                    print(
+                        f"[INFO] [{pass_label}] Search grounding quota/billing blocked; falling back to RSS-only.",
+                        file=sys.stderr,
+                    )
+                    break
+                print(f"[WARN] [{pass_label}] {m}/{mode} failed: {str(exc)[:220]}", file=sys.stderr)
+                continue
 
     raise RuntimeError(f"[{pass_label}] All Gemini attempts failed: {last_err}")
 
 
-def call_openrouter_pass(prompt: str, api_key: str, model: str) -> tuple[str, list[dict[str, str]], str]:
+def call_openrouter_pass(
+    prompt: str,
+    api_key: str,
+    model: str,
+    *,
+    use_search: bool = False,
+) -> tuple[str, list[dict[str, str]], str]:
     headers = {
         "Authorization": f"Bearer {api_key}",
         "Content-Type": "application/json",
         "HTTP-Referer": "https://github.com/sumitmunne12-cell/ca-daily-brief",
         "X-Title": "CA Daily Brief",
     }
-    payload = {
+    payload: dict[str, Any] = {
         "model": model,
         "instructions": SYSTEM_INSTRUCTION,
         "input": prompt,
         "temperature": 0.25,
         "max_output_tokens": 16384,
-        "tools": [
+    }
+    if use_search:
+        payload["tools"] = [
             {
                 "type": "openrouter:web_search",
                 "parameters": {"engine": "native", "max_results": 10, "max_total_results": 25},
             }
-        ],
-    }
+        ]
     data = post_with_retry(OPENROUTER_RESPONSES_URL, headers=headers, payload=payload, provider_name="OpenRouter")
     chunks: list[str] = []
     sources: list[dict[str, str]] = []
@@ -591,11 +1219,13 @@ def call_openrouter_pass(prompt: str, api_key: str, model: str) -> tuple[str, li
                 chunks.append(block["text"])
             for ann in block.get("annotations") or []:
                 if ann.get("type") == "url_citation" and ann.get("url"):
-                    sources.append({"title": str(ann.get("title") or ""), "url": str(ann["url"])})
+                    uri = str(ann["url"]).strip()
+                    sources.append({"title": str(ann.get("title") or ""), "publisher": clean_publisher_label("", uri), "url": uri})
     text = "\n".join(chunks).strip()
     if not text:
         raise RuntimeError("OpenRouter returned empty output.")
-    return text, normalize_sources(sources), str(data.get("model") or model)
+    mode_label = "openrouter_web_search" if use_search else "rss-only"
+    return text, normalize_sources(sources), f"{data.get('model') or model} ({mode_label})"
 
 
 def resolve_provider() -> tuple[str, str, str]:
@@ -620,15 +1250,137 @@ def resolve_provider() -> tuple[str, str, str]:
     raise RuntimeError("Set GEMINI_API_KEY or OPENROUTER_API_KEY.")
 
 
-def strip_unverified_links(markdown: str, allowed_urls: set[str]) -> str:
-    """Anti-hallucination guardrail: downgrade any inline [text](url) whose URL was not actually fetched."""
-    def _replace(match: re.Match[str]) -> str:
-        label, url = match.group(1), match.group(2).strip()
-        if url in allowed_urls:
-            return match.group(0)
-        return label
+def replace_markdown_links(markdown: str, replacer: Any) -> str:
+    """Scan [label](url) supporting balanced nested parentheses in URLs and labels."""
+    out: list[str] = []
+    i = 0
+    n = len(markdown)
+    while i < n:
+        if markdown[i] == "[":
+            # Find matching ']' (handle simple non-nested label text).
+            close_b = markdown.find("]", i + 1)
+            if close_b != -1 and close_b + 1 < n and markdown[close_b + 1] == "(":
+                url_start = close_b + 2
+                j = url_start
+                depth = 1
+                while j < n and depth > 0:
+                    ch = markdown[j]
+                    if ch == "(":
+                        depth += 1
+                    elif ch == ")":
+                        depth -= 1
+                        if depth == 0:
+                            break
+                    elif ch.isspace() and depth == 1:
+                        break
+                    j += 1
+                if depth == 0 and j > url_start:
+                    label = markdown[i + 1 : close_b]
+                    url = markdown[url_start:j].strip()
+                    if url.startswith(("http://", "https://")):
+                        out.append(replacer(label, url))
+                        i = j + 1
+                        continue
+        out.append(markdown[i])
+        i += 1
+    return "".join(out)
 
-    return re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", _replace, markdown)
+
+def resolve_citation_tags(
+    markdown: str,
+    source_registry: dict[str, dict[str, Any]],
+) -> tuple[str, set[str], int]:
+    """Deterministically resolve [S#] IDs to [Publisher](exact_url); strip unknown IDs."""
+    # Expand comma/semicolon grouped tags like [S1, S2] -> [S1], [S2].
+    text = re.sub(
+        r"\[(S\d+(?:\s*[,;]\s*S\d+)+)\](?!\()",
+        lambda m: ", ".join(f"[{tok.strip()}]" for tok in re.split(r"[,;]", m.group(1)) if tok.strip()),
+        markdown,
+    )
+    cited_ids: set[str] = set()
+    unknown_count = 0
+
+    def _swap(match: re.Match[str]) -> str:
+        nonlocal unknown_count
+        sid = match.group(1)
+        entry = source_registry.get(sid)
+        if not entry:
+            unknown_count += 1
+            return ""
+        cited_ids.add(sid)
+        pub = clean_publisher_label(entry.get("publisher") or "", entry["url"])
+        return f"[{pub}]({entry['url']})"
+
+    # Only resolve standalone [S#] tags, never existing markdown link labels followed by '('.
+    resolved = re.sub(r"\[(S\d+)\](?!\()", _swap, text)
+    if unknown_count:
+        # Clean orphaned punctuation/spacing left after stripping unknown [S#] tags.
+        resolved = re.sub(r"\s*·\s*(?=\))", "", resolved)
+        resolved = re.sub(r"\(\s*·\s*", "(", resolved)
+        resolved = re.sub(r",\s*,+", ",", resolved)
+        resolved = re.sub(r"\(\s*\)", "", resolved)
+        resolved = re.sub(r"[ \t]{2,}", " ", resolved)
+        resolved = re.sub(r"[ \t]+([.,;:)])", r"\1", resolved)
+    return resolved, cited_ids, unknown_count
+
+
+def strip_unverified_links(markdown: str, allowed_urls: set[str]) -> str:
+    """Secondary safety net: downgrade any inline [text](url) whose URL was not fetched/grounded."""
+    return replace_markdown_links(
+        markdown,
+        lambda label, url: f"[{label}]({url})" if url in allowed_urls else label,
+    )
+
+
+def build_stored_sources(
+    source_registry: dict[str, dict[str, Any]],
+    cited_ids: set[str],
+    cited_urls: set[str],
+    web_sources: list[dict[str, str]],
+) -> list[dict[str, str]]:
+    """Store ALL cited sources + ALL official releases, capping only extra uncited headlines."""
+    cited: list[dict[str, str]] = []
+    official: list[dict[str, str]] = []
+    other: list[dict[str, str]] = []
+    seen_urls: set[str] = set()
+
+    for sid, entry in source_registry.items():
+        url = entry["url"]
+        if url in seen_urls:
+            continue
+        seen_urls.add(url)
+        obj = {
+            "id": sid,
+            "title": entry["title"],
+            "publisher": entry["publisher"],
+            "url": url,
+        }
+        if sid in cited_ids or url in cited_urls:
+            cited.append({**obj, "group": "cited"})
+        elif entry.get("is_official"):
+            official.append({**obj, "group": "official"})
+        else:
+            other.append({**obj, "group": "other"})
+
+    for wsrc in web_sources:
+        url = wsrc["url"]
+        if url in seen_urls:
+            continue
+        seen_urls.add(url)
+        grp = "cited" if url in cited_urls else "other"
+        obj = {
+            "id": "",
+            "title": wsrc["title"],
+            "publisher": wsrc.get("publisher") or clean_publisher_label("", url),
+            "url": url,
+            "group": grp,
+        }
+        if grp == "cited":
+            cited.append(obj)
+        else:
+            other.append(obj)
+
+    return cited + official + other[:MAX_UNCITED_OTHER_SOURCES]
 
 
 def sanitize_markdown(markdown: str) -> str:
@@ -639,8 +1391,13 @@ def sanitize_markdown(markdown: str) -> str:
         text,
         flags=re.MULTILINE,
     )
-    # Strip literal [Title] wrapper only when NOT followed by (http...)
-    text = re.sub(r"^(-\s+\*\*)\[([^\]]+)\](?!\()([^*\n]*\*\*:?)", r"\1\2\3", text, flags=re.MULTILINE)
+    # Strip literal [Title] wrapper only when NOT followed by (http...) or an [S#] tag
+    text = re.sub(
+        r"^(-\s+\*\*)\[(?!S\d+\])([^\]]+)\](?!\()([^*\n]*\*\*:?)",
+        r"\1\2\3",
+        text,
+        flags=re.MULTILINE,
+    )
     return text.strip()
 
 
@@ -718,10 +1475,29 @@ def save_issue_split(new_issue: dict[str, Any], now_ist: datetime) -> list[dict[
 
 
 def parse_args() -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="Generate the 30-minute CA Daily Brief monograph.")
+    p = argparse.ArgumentParser(description="Generate the Daily Brief edition.")
     p.add_argument("--dry-run", action="store_true", help="Test market quotes & all 20 RSS feeds without calling AI.")
-    p.add_argument("--keep-sample", action="store_true", help="Preserve sample entries.")
     return p.parse_args()
+
+
+def _run_openrouter(
+    prompt_a: str,
+    now_ist: datetime,
+    feed_sections: list[dict[str, Any]],
+    market_pulse: list[dict[str, Any]],
+    api_key: str,
+    model: str,
+    use_search: bool,
+) -> tuple[str, str, list[dict[str, str]], str, str]:
+    part_a_md, src_a, model_a = call_openrouter_pass(prompt_a, api_key, model, use_search=use_search)
+    print(f"[INFO] Part A done ({count_words(part_a_md):,} words via {model_a})")
+    part_a_summary = extract_part_a_summary(part_a_md)
+    prompt_b = build_part_b_prompt(now_ist, feed_sections, market_pulse, part_a_summary)
+    part_b_md, src_b, model_b = call_openrouter_pass(prompt_b, api_key, model, use_search=use_search)
+    print(f"[INFO] Part B done ({count_words(part_b_md):,} words via {model_b})")
+    resolved_model = model_a if model_a == model_b else f"{model_a} + {model_b}"
+    search_mode = "openrouter_web_search" if use_search else "rss-only"
+    return part_a_md, part_b_md, src_a + src_b, resolved_model, search_mode
 
 
 def main() -> int:
@@ -730,51 +1506,106 @@ def main() -> int:
     date_key = now_ist.strftime("%Y-%m-%d")
     date_label = now_ist.strftime("%A, %d %B %Y")
     generated_at = now_ist.strftime("%d %b %Y, %I:%M %p IST")
+    enable_search = env_flag("ENABLE_SEARCH_GROUNDING", default=False)
 
-    print(f"[INFO] Starting CA Daily Brief 30-min edition for {date_key} ({generated_at})")
-    market_pulse = fetch_market_pulse()
-    feed_sections, rss_sources = fetch_rss_feeds()
+    print(f"[INFO] Starting CA Daily Brief for {date_key} ({generated_at}) | search_grounding={enable_search}")
+    market_pulse, market_as_of = fetch_market_pulse()
+    feed_sections, source_registry, feed_health = fetch_rss_feeds()
     prompt_a = build_part_a_prompt(now_ist, feed_sections, market_pulse)
     prompt_b = build_part_b_prompt(now_ist, feed_sections, market_pulse, "")
 
     if args.dry_run:
+        gnews_pubs = sorted(
+            {
+                s["publisher"]
+                for s in source_registry.values()
+                if is_google_news_url(s["url"])
+            }
+        )
         print(
-            f"[INFO] Dry run OK | Market quotes: {len(market_pulse)} | RSS feeds: {len(feed_sections)} "
-            f"| Total links: {len(rss_sources)} | Part A: {len(prompt_a):,} chars | Part B: {len(prompt_b):,} chars"
+            f"[INFO] Dry run OK | Market quotes: {len(market_pulse)} (as of {market_as_of or 'n/a'}) "
+            f"| Feeds: {feed_health['feeds_ok']}/{feed_health['feeds_total']} "
+            f"| Failed: {feed_health['failed_feeds'] or 'none'} "
+            f"| Dedup: {feed_health['raw_items']} -> {feed_health['unique_items']} "
+            f"({feed_health['dupes_removed']} removed, {feed_health['bodies_enriched']} bodies enriched) "
+            f"| Source IDs: {len(source_registry)} "
+            f"| GNews publishers ({len(gnews_pubs)}): {', '.join(gnews_pubs[:10])}"
+            f"{'...' if len(gnews_pubs) > 10 else ''} "
+            f"| Part A: {len(prompt_a):,} chars | Part B: {len(prompt_b):,} chars"
         )
         return 0
 
     provider, api_key, model = resolve_provider()
-    print(f"[INFO] Generating 2-pass monograph via provider={provider} model={model}...")
+    openrouter_key = os.getenv("OPENROUTER_API_KEY", "").strip()
+    openrouter_model = os.getenv("OPENROUTER_MODEL", DEFAULT_OPENROUTER_MODEL).strip() or DEFAULT_OPENROUTER_MODEL
+    print(f"[INFO] Generating 2-pass briefing via provider={provider} model={model} search={enable_search}...")
 
     if provider == "gemini":
-        part_a_md, src_a, model_a, search_ok = call_gemini_pass(prompt_a, api_key, model, pass_label="PartA", try_search=True)
-        print(f"[INFO] Part A done ({count_words(part_a_md):,} words via {model_a})")
-        prompt_b = build_part_b_prompt(now_ist, feed_sections, market_pulse, part_a_md)
-        # Brief pause to respect free-tier RPM
-        time.sleep(4)
-        part_b_md, src_b, model_b, _ = call_gemini_pass(prompt_b, api_key, model, pass_label="PartB", try_search=search_ok)
-        print(f"[INFO] Part B done ({count_words(part_b_md):,} words via {model_b})")
-        web_sources = src_a + src_b
-        resolved_model = model_a if model_a == model_b else f"{model_a} + {model_b}"
+        try:
+            part_a_md, src_a, model_a, search_ok = call_gemini_pass(
+                prompt_a, api_key, model, pass_label="PartA", try_search=enable_search
+            )
+            print(f"[INFO] Part A done ({count_words(part_a_md):,} words via {model_a})")
+            part_a_summary = extract_part_a_summary(part_a_md)
+            prompt_b = build_part_b_prompt(now_ist, feed_sections, market_pulse, part_a_summary)
+            time.sleep(3)
+            part_b_md, src_b, model_b, search_b = call_gemini_pass(
+                prompt_b, api_key, model, pass_label="PartB", try_search=search_ok
+            )
+            print(f"[INFO] Part B done ({count_words(part_b_md):,} words via {model_b})")
+            web_sources = src_a + src_b
+            resolved_model = model_a if model_a == model_b else f"{model_a} + {model_b}"
+            search_mode = "google_search" if (search_ok or search_b) else "rss-only"
+        except RuntimeError as gemini_err:
+            if not openrouter_key:
+                raise
+            print(
+                f"[WARN] Gemini failed across all models ({str(gemini_err)[:220]}); "
+                f"falling back to OpenRouter ({openrouter_model})...",
+                file=sys.stderr,
+            )
+            provider = "openrouter"
+            part_a_md, part_b_md, web_sources, resolved_model, search_mode = _run_openrouter(
+                prompt_a, now_ist, feed_sections, market_pulse, openrouter_key, openrouter_model, enable_search
+            )
     else:
-        part_a_md, src_a, model_a = call_openrouter_pass(prompt_a, api_key, model)
-        prompt_b = build_part_b_prompt(now_ist, feed_sections, market_pulse, part_a_md)
-        part_b_md, src_b, _ = call_openrouter_pass(prompt_b, api_key, model)
-        web_sources = src_a + src_b
-        resolved_model = model_a
+        part_a_md, part_b_md, web_sources, resolved_model, search_mode = _run_openrouter(
+            prompt_a, now_ist, feed_sections, market_pulse, api_key, model, enable_search
+        )
 
     markdown = sanitize_markdown(f"{part_a_md}\n\n{part_b_md}")
-    allowed_urls = {s["url"] for s in normalize_sources(web_sources + rss_sources)}
-    # Also include every raw fetched URL (beyond MAX_SOURCES_STORED) for inline verification
-    for sec in feed_sections:
-        for it in sec.get("items", []):
-            if it.get("link", "").startswith(("http://", "https://")):
-                allowed_urls.add(it["link"])
+    markdown, cited_ids, unknown_tags = resolve_citation_tags(markdown, source_registry)
+    if unknown_tags:
+        print(f"[WARN] Stripped {unknown_tags} unknown [S#] citation tag(s).", file=sys.stderr)
+
+    allowed_urls = {entry["url"] for entry in source_registry.values()} | {s["url"] for s in web_sources}
     markdown = strip_unverified_links(markdown, allowed_urls)
-    inline_link_count = len(re.findall(r"\]\(https?://", markdown))
-    combined_sources = normalize_sources(web_sources + rss_sources)[:MAX_SOURCES_STORED]
+
+    cited_urls: set[str] = set()
+    counted_links: list[str] = []
+
+    def _collect_link(label: str, url: str) -> str:
+        cited_urls.add(url)
+        counted_links.append(url)
+        return f"[{label}]({url})"
+
+    replace_markdown_links(markdown, _collect_link)
+    inline_link_count = len(counted_links)
+
+    combined_sources = build_stored_sources(source_registry, cited_ids, cited_urls, web_sources)
     word_count = count_words(markdown)
+
+    meta_info: dict[str, Any] = {
+        "feeds_ok": feed_health["feeds_ok"],
+        "feeds_total": feed_health["feeds_total"],
+        "failed_feeds": feed_health["failed_feeds"],
+        "search_mode": search_mode,
+        "inline_citations": inline_link_count,
+        "model": resolved_model,
+        "market_as_of": market_as_of,
+        "raw_items": feed_health["raw_items"],
+        "unique_items": feed_health["unique_items"],
+    }
 
     new_issue: dict[str, Any] = {
         "date_key": date_key,
@@ -786,6 +1617,7 @@ def main() -> int:
         "provider": provider,
         "is_sample": False,
         "spotlight_title": extract_spotlight_title(markdown),
+        "meta": meta_info,
         "market_pulse": market_pulse,
         "markdown": markdown,
         "sources": combined_sources,
@@ -794,7 +1626,8 @@ def main() -> int:
     saved_index = save_issue_split(new_issue, now_ist)
     print(
         f"[INFO] Saved data/issues/{date_key}.json ({word_count:,} words, "
-        f"{inline_link_count} verified inline citations, {len(combined_sources)} sources). "
+        f"{inline_link_count} verified inline citations, {len(combined_sources)} sources, "
+        f"{feed_health['feeds_ok']}/{feed_health['feeds_total']} feeds). "
         f"Archive count: {len(saved_index)}."
     )
     return 0

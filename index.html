@@ -4,11 +4,17 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#FCFCFB" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#101216" media="(prefers-color-scheme: dark)" />
     <script>
       try {
         var saved = localStorage.getItem("color-scheme");
         if (saved === "light" || saved === "dark") {
           document.querySelector('meta[name="color-scheme"]').content = saved;
+          var tc = saved === "dark" ? "#101216" : "#FCFCFB";
+          document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
+            m.content = tc;
+          });
         }
       } catch (e) {}
     </script>
@@ -17,8 +23,6 @@
       name="description"
       content="Daily briefing on Indian & global macroeconomics, markets, deals, tax & litigation, corporate regulation, accounting standards, and real estate."
     />
-    <meta name="theme-color" content="#FCFCFB" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#101216" media="(prefers-color-scheme: dark)" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -45,8 +49,34 @@
         <a href="#top" class="wordmark">Daily Brief</a>
 
         <div class="controls" role="group" aria-label="Controls">
-          <label class="visually-hidden" for="archive-select">Archive date</label>
-          <select id="archive-select" class="ctrl-select" title="Archive (last 60 days)"></select>
+          <div class="archive-nav" role="group" aria-label="Browse editions">
+            <button
+              id="archive-prev"
+              type="button"
+              class="ctrl-btn archive-step"
+              aria-label="Previous day (older edition)"
+              title="Previous day (older)"
+              disabled
+            >
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M12.5 5 7.5 10l5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            <label class="visually-hidden" for="archive-select">Archive date</label>
+            <select id="archive-select" class="ctrl-select" title="Archive (last 60 days)"></select>
+            <button
+              id="archive-next"
+              type="button"
+              class="ctrl-btn archive-step"
+              aria-label="Next day (newer edition)"
+              title="Next day (newer)"
+              disabled
+            >
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M7.5 5l5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </div>
 
           <button
             id="search-toggle"
@@ -172,12 +202,12 @@
           <span>Sources</span>
           <span id="sources-count" class="sources-count">0</span>
         </summary>
-        <ol id="sources-list" class="sources-list"></ol>
+        <div id="sources-list" class="sources-groups"></div>
       </details>
 
       <footer class="site-footer">
         <p>
-          Published automatically each day at 1:00 PM IST from official regulatory feeds, market quotes, and financial press RSS. Verify primary notifications before relying on specific figures or rulings.
+          Published automatically each day around 12:47 PM IST from official regulatory feeds, market quotes, and financial press RSS. Verify primary notifications before relying on specific figures or rulings.
         </p>
         <p class="footer-meta" id="footer-model"></p>
       </footer>

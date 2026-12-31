@@ -5,7 +5,9 @@
     siteHeader: document.getElementById("site-header"),
     navWrap: document.getElementById("pillar-nav-wrap"),
     progress: document.getElementById("reading-progress"),
+    archivePrev: document.getElementById("archive-prev"),
     archiveSelect: document.getElementById("archive-select"),
+    archiveNext: document.getElementById("archive-next"),
     searchToggle: document.getElementById("search-toggle"),
     searchBar: document.getElementById("search-bar"),
     searchInput: document.getElementById("search-input"),
@@ -36,9 +38,12 @@
   }
   let activeIssue = null;
   let observer = null;
+  let scrollEndHandler = null;
 
   /* ---------------- Theme ---------------- */
   const colorMeta = document.querySelector('meta[name="color-scheme"]');
+  const themeColorLightMeta = document.querySelector('meta[name="theme-color"][media*="light"]');
+  const themeColorDarkMeta = document.querySelector('meta[name="theme-color"][media*="dark"]');
   const darkMQ = window.matchMedia("(prefers-color-scheme: dark)");
 
   function getStoredScheme() {
@@ -49,9 +54,26 @@
       return null;
     }
   }
-  function applyScheme(v) {
-    if (colorMeta) colorMeta.content = v === "light" || v === "dark" ? v : "light dark";
+  function syncThemeColor(v) {
+    const lightHex = "#FCFCFB";
+    const darkHex = "#101216";
+    if (v === "dark") {
+      if (themeColorLightMeta) themeColorLightMeta.content = darkHex;
+      if (themeColorDarkMeta) themeColorDarkMeta.content = darkHex;
+    } else if (v === "light") {
+      if (themeColorLightMeta) themeColorLightMeta.content = lightHex;
+      if (themeColorDarkMeta) themeColorDarkMeta.content = lightHex;
+    } else {
+      if (themeColorLightMeta) themeColorLightMeta.content = lightHex;
+      if (themeColorDarkMeta) themeColorDarkMeta.content = darkHex;
+    }
   }
+  function applyScheme(v) {
+    const norm = v === "light" || v === "dark" ? v : null;
+    if (colorMeta) colorMeta.content = norm || "light dark";
+    syncThemeColor(norm);
+  }
+  applyScheme(getStoredScheme());
 
   el.themeToggle.addEventListener("click", () => {
     const rendered = getStoredScheme() || (darkMQ.matches ? "dark" : "light");
@@ -117,9 +139,46 @@
     return String(text || "").replace(/\*\*/g, "").replace(/\*/g, "").trim();
   }
 
+  function replaceMarkdownLinks(raw, replacer) {
+    const s = String(raw || "");
+    let out = "";
+    let i = 0;
+    while (i < s.length) {
+      if (s[i] === "[") {
+        const closeB = s.indexOf("]", i + 1);
+        if (closeB !== -1 && closeB + 1 < s.length && s[closeB + 1] === "(") {
+          const urlStart = closeB + 2;
+          let j = urlStart;
+          let depth = 1;
+          while (j < s.length && depth > 0) {
+            const ch = s[j];
+            if (ch === "(") depth += 1;
+            else if (ch === ")") {
+              depth -= 1;
+              if (depth === 0) break;
+            } else if (/\s/.test(ch) && depth === 1) {
+              break;
+            }
+            j += 1;
+          }
+          if (depth === 0 && j > urlStart) {
+            const label = s.slice(i + 1, closeB);
+            const url = s.slice(urlStart, j).trim();
+            out += replacer(label, url);
+            i = j + 1;
+            continue;
+          }
+        }
+      }
+      out += s[i];
+      i += 1;
+    }
+    return out;
+  }
+
   function renderInline(raw) {
     const links = [];
-    let t = String(raw || "").replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, url) => {
+    let t = replaceMarkdownLinks(raw, (label, url) => {
       const safe = sanitizeUrl(url);
       const token = `\u0000L${links.length}\u0000`;
       const attrs = safe === "#" ? "" : ' target="_blank" rel="noopener noreferrer"';
@@ -173,27 +232,85 @@
     return String(text || "").replace(/^\[+|\]+$/g, "").replace(/\s+/g, " ").trim();
   }
 
-  function parseItemHeading(text) {
-    const clean = text.trim().replace(/:$/, "").trim();
-    const m = clean.match(/^\*\*(.+?)\*\*(?:\s*\((.+)\))?:?$/);
-    if (m) {
-      let title = m[1].trim().replace(/:$/, "").trim();
-      let ref = (m[2] || "").trim();
-      if (!ref) {
-        // Match trailing (Date · [Source](url)) without breaking nested markdown links
-        const inner = title.match(/^(.*?)\s*\(([^()]+(?:\([^()]*\)[^()]*)*)\)\s*$/);
-        if (inner && inner[2].length >= 3) {
-          title = inner[1].trim();
-          ref = inner[2].trim();
+  function extractTrailingParens(str) {
+    const s = String(str || "").trim();
+    if (!s.endsWith(")")) return null;
+    let depth = 0;
+    for (let i = s.length - 1; i >= 0; i -= 1) {
+      if (s[i] === ")") depth += 1;
+      else if (s[i] === "(") {
+        depth -= 1;
+        if (depth === 0) {
+          return {
+            before: s.slice(0, i).trim(),
+            inner: s.slice(i + 1, -1).trim(),
+          };
         }
       }
-      return { title: cleanBrackets(title), ref: ref.replace(/\s+/g, " ").trim() };
     }
-    const plain = clean.replace(/\*\*/g, "").trim();
-    const inner = plain.match(/^(.*?)\s*\(([^()]+(?:\([^()]*\)[^()]*)*)\)\s*:?$/);
-    return inner && inner[2].length >= 3
-      ? { title: cleanBrackets(inner[1]), ref: inner[2].replace(/\s+/g, " ").trim() }
-      : { title: cleanBrackets(plain), ref: "" };
+    return null;
+  }
+
+  function looksLikeRef(text) {
+    return /\]\(https?:\/\//i.test(text) || /\[S\d+\]/.test(text) || /·|\b\d{1,2}\s+[A-Za-z]{3}\s+\d{4}\b|\b\d{4}-\d{2}-\d{2}\b/.test(text);
+  }
+
+  function parseItemHeading(text) {
+    const clean = String(text || "").trim().replace(/:$/, "").trim();
+    let title = clean;
+    let ref = "";
+
+    // Case 1: **Title** (Date · [Source](url))
+    if (clean.startsWith("**")) {
+      const closeBold = clean.indexOf("**", 2);
+      if (closeBold !== -1) {
+        const afterBold = clean.slice(closeBold + 2).trim().replace(/:$/, "").trim();
+        const innerBold = clean.slice(2, closeBold).trim().replace(/:$/, "").trim();
+        if (afterBold) {
+          const paren = extractTrailingParens(afterBold);
+          if (paren && !paren.before) {
+            title = innerBold;
+            ref = paren.inner;
+          } else {
+            title = `${innerBold} ${afterBold}`.trim();
+          }
+        } else {
+          title = innerBold;
+        }
+      }
+    } else {
+      title = clean.replace(/\*\*/g, "").trim();
+    }
+
+    // Case 2: **Title (Date · [Source](url))** (or trailing ref nested inside bold title)
+    if (!ref) {
+      const paren = extractTrailingParens(title);
+      if (paren && paren.before && paren.inner.length >= 3 && looksLikeRef(paren.inner)) {
+        title = paren.before;
+        ref = paren.inner;
+      }
+    }
+
+    // Fallback: if a raw Markdown link still sits at the end of title without outer parens, move it into ref
+    if (!ref && /\]\(https?:\/\//i.test(title)) {
+      const linkChunks = [];
+      const stripped = replaceMarkdownLinks(title, (label, url) => {
+        linkChunks.push(`[${label}](${url})`);
+        return "";
+      })
+        .replace(/[·,\s]+$/, "")
+        .replace(/\(\s*\)$/, "")
+        .trim();
+      if (stripped && linkChunks.length) {
+        title = stripped;
+        ref = linkChunks.join(" · ");
+      }
+    }
+
+    return {
+      title: cleanBrackets(title.replace(/\*\*/g, "")),
+      ref: ref.replace(/\s+/g, " ").trim(),
+    };
   }
 
   function formatShortDate(issue) {
@@ -396,7 +513,7 @@
           .filter(Boolean)
           .join("");
 
-        return `<article class="entry"><div class="entry-ref">${renderInline(ref || "")}</div><div class="entry-body"><h3 class="entry-title">${escapeHtml(keepAcronyms(hTitle))}</h3>${facets}</div></article>`;
+        return `<article class="entry"><h3 class="entry-title">${escapeHtml(keepAcronyms(hTitle))}</h3><div class="entry-ref">${renderInline(ref || "")}</div><div class="entry-facets">${facets}</div></article>`;
       })
       .join("");
 
@@ -473,20 +590,26 @@
     el.pillarNav.innerHTML = items
       .map((n, i) => `<a href="#${n.id}"${i === 0 ? ' aria-current="true"' : ""}>${escapeHtml(n.label)}</a>`)
       .join("");
-    if (observer) observer.disconnect();
+    if (observer) {
+      observer.disconnect();
+      observer = null;
+    }
+    if (scrollEndHandler) {
+      document.removeEventListener("scrollend", scrollEndHandler);
+      scrollEndHandler = null;
+    }
     const links = Array.from(el.pillarNav.querySelectorAll("a"));
     const secs = items.map((n) => document.getElementById(n.id)).filter(Boolean);
 
     if (window.CSS && CSS.supports("scroll-target-group", "auto")) {
-      const sync = () => {
+      scrollEndHandler = () => {
         const cur = el.pillarNav.querySelector("a:target-current");
         if (!cur) return;
         links.forEach((l) => l.setAttribute("aria-current", l === cur ? "true" : "false"));
         if (mobileMQ.matches && cur.scrollIntoView) cur.scrollIntoView({ behavior: "auto", inline: "nearest", block: "nearest" });
       };
-      sync();
-      document.removeEventListener("scrollend", sync);
-      document.addEventListener("scrollend", sync, { passive: true });
+      scrollEndHandler();
+      document.addEventListener("scrollend", scrollEndHandler, { passive: true });
       return;
     }
 
@@ -509,6 +632,25 @@
     secs.forEach((s) => observer.observe(s));
   }
 
+  function initScrollFades() {
+    if (window.CSS && CSS.supports("animation-timeline", "scroll()")) return;
+    [el.tickerRow, el.pillarNav].forEach((scroller) => {
+      if (!scroller) return;
+      const update = () => {
+        const maxScroll = scroller.scrollWidth - scroller.clientWidth;
+        if (maxScroll <= 2) {
+          scroller.classList.remove("more-start", "more-end");
+          return;
+        }
+        scroller.classList.toggle("more-start", scroller.scrollLeft > 2);
+        scroller.classList.toggle("more-end", scroller.scrollLeft < maxScroll - 2);
+      };
+      scroller.addEventListener("scroll", update, { passive: true });
+      window.addEventListener("resize", update, { passive: true });
+      update();
+    });
+  }
+
   /* ---------------- Search ---------------- */
   function clearMarks(root) {
     root.querySelectorAll("mark.search-hit").forEach((m) => {
@@ -523,8 +665,12 @@
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode(node) {
         if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
-        const tag = node.parentElement?.tagName || "";
-        return tag === "SCRIPT" || tag === "STYLE" || tag === "MARK" ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+        const parent = node.parentElement;
+        if (!parent) return NodeFilter.FILTER_REJECT;
+        const tag = parent.tagName || "";
+        if (tag === "SCRIPT" || tag === "STYLE" || tag === "MARK") return NodeFilter.FILTER_REJECT;
+        if (parent.closest(".is-filtered-out, .section-is-hidden")) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
       },
     });
     const nodes = [];
@@ -557,20 +703,21 @@
     const q = el.searchInput.value.trim().toLowerCase();
     clearMarks(el.article);
     const secs = el.article.querySelectorAll(".brief-section");
-    const entries = el.article.querySelectorAll(".entry");
+    const rowSel = ".entry, .ledger-row:not(.ledger-head), .radar-row, .cal-row:not(.cal-head)";
+    const rows = el.article.querySelectorAll(rowSel);
     if (!q) {
       secs.forEach((s) => s.classList.remove("section-is-hidden"));
-      entries.forEach((e) => e.classList.remove("is-filtered-out"));
+      rows.forEach((r) => r.classList.remove("is-filtered-out"));
       el.searchCount.textContent = "";
       return;
     }
     secs.forEach((sec) => {
-      const se = Array.from(sec.querySelectorAll(".entry"));
-      if (se.length) {
+      const sr = Array.from(sec.querySelectorAll(rowSel));
+      if (sr.length) {
         let vis = 0;
-        se.forEach((e) => {
-          const hit = e.textContent.toLowerCase().includes(q);
-          e.classList.toggle("is-filtered-out", !hit);
+        sr.forEach((r) => {
+          const hit = r.textContent.toLowerCase().includes(q);
+          r.classList.toggle("is-filtered-out", !hit);
           if (hit) vis += 1;
         });
         sec.classList.toggle("section-is-hidden", vis === 0);
@@ -621,6 +768,17 @@
   });
 
   /* ---------------- Sources & Issue ---------------- */
+  function formatSourceItem(s) {
+    let dom = "";
+    try {
+      dom = new URL(s.url).hostname.replace(/^www\./, "");
+    } catch {}
+    const pub = String(s.publisher || "").trim();
+    const metaLabel = pub && pub.toLowerCase() !== "news.google.com" ? pub : dom;
+    const title = s.title || metaLabel || dom;
+    return `<li><a href="${escapeHtml(sanitizeUrl(s.url))}" target="_blank" rel="noopener noreferrer">${escapeHtml(title)}</a>${metaLabel ? `<span class="source-domain">(${escapeHtml(metaLabel)})</span>` : ""}</li>`;
+  }
+
   function renderSources(sources) {
     const valid = Array.isArray(sources) ? sources.filter((s) => s?.url && /^https?:\/\//i.test(s.url)) : [];
     if (!valid.length) {
@@ -628,16 +786,46 @@
       return;
     }
     el.sourcesCount.textContent = String(valid.length);
-    el.sourcesList.innerHTML = valid
-      .map((s) => {
-        let dom = "";
-        try {
-          dom = new URL(s.url).hostname.replace(/^www\./, "");
-        } catch {}
-        return `<li><a href="${escapeHtml(sanitizeUrl(s.url))}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.title || dom)}</a>${dom ? `<span class="source-domain">(${escapeHtml(dom)})</span>` : ""}</li>`;
-      })
+    const hasGroups = valid.some((s) => s.group);
+    if (!hasGroups) {
+      el.sourcesList.innerHTML = `<ol class="sources-list">${valid.map(formatSourceItem).join("")}</ol>`;
+      el.sourcesDrawer.hidden = false;
+      return;
+    }
+    const buckets = [
+      { key: "cited", label: "Cited in This Edition", items: valid.filter((s) => s.group === "cited") },
+      { key: "official", label: "Official Releases", items: valid.filter((s) => s.group === "official") },
+      { key: "other", label: "Other Headlines", items: valid.filter((s) => s.group !== "cited" && s.group !== "official") },
+    ].filter((b) => b.items.length > 0);
+    el.sourcesList.innerHTML = buckets
+      .map(
+        (b) =>
+          `<div class="sources-group"><h3 class="sources-group-title">${escapeHtml(b.label)} (${b.items.length})</h3><ol class="sources-list">${b.items.map(formatSourceItem).join("")}</ol></div>`
+      )
       .join("");
     el.sourcesDrawer.hidden = false;
+  }
+
+  function formatFooterMeta(issue) {
+    const meta = issue?.meta;
+    if (meta && typeof meta === "object") {
+      const parts = [];
+      if (Number.isFinite(Number(meta.feeds_ok)) && Number.isFinite(Number(meta.feeds_total))) {
+        parts.push(`${meta.feeds_ok}/${meta.feeds_total} feeds`);
+      }
+      if (meta.search_mode) {
+        const mode = String(meta.search_mode);
+        parts.push(mode === "rss-only" ? "RSS-only" : "Web-grounded");
+      }
+      const cited = Number(meta.inline_citations ?? issue.inline_citations);
+      if (Number.isFinite(cited) && cited > 0) {
+        parts.push(`${cited} cited link${cited === 1 ? "" : "s"}`);
+      }
+      const modelShort = String(meta.model || issue.model || "").replace(/\s*\([^)]*\)/g, "").trim();
+      if (modelShort) parts.push(modelShort);
+      if (parts.length) return parts.join(" · ");
+    }
+    return `${issue.model || "Automated"} · ${issue.date_key || ""}`;
   }
 
   function renderIssue(issue) {
@@ -654,13 +842,20 @@
     el.metaWords.textContent = `${words.toLocaleString("en-IN")} words`;
     el.metaUpdated.textContent = issue.generated_at ? `Updated ${issue.generated_at}` : "";
     el.sampleBadge.hidden = !issue.is_sample;
-    el.footerModel.textContent = `${issue.model || "Automated"} · ${issue.date_key || ""}`;
+    el.footerModel.textContent = formatFooterMeta(issue);
 
     renderTicker(issue);
     renderBrief(issue.markdown);
     renderSources(issue.sources);
     applySearch();
     syncOffsets();
+    initScrollFades();
+  }
+
+  function updateArchiveButtons(selected) {
+    const idx = indexEntries.findIndex((x) => x.date_key === selected);
+    if (el.archivePrev) el.archivePrev.disabled = idx === -1 || idx >= indexEntries.length - 1;
+    if (el.archiveNext) el.archiveNext.disabled = idx <= 0;
   }
 
   function populateArchive(selected) {
@@ -671,6 +866,7 @@
       opt.textContent = "No editions";
       el.archiveSelect.appendChild(opt);
       el.archiveSelect.disabled = true;
+      updateArchiveButtons("");
       return;
     }
     el.archiveSelect.disabled = false;
@@ -681,10 +877,13 @@
       if (opt.value === selected) opt.selected = true;
       el.archiveSelect.appendChild(opt);
     });
+    updateArchiveButtons(el.archiveSelect.value);
   }
 
   function loadIssueByDate(dateKey, updateUrl) {
     if (!dateKey) return;
+    if (el.archiveSelect.value !== dateKey) el.archiveSelect.value = dateKey;
+    updateArchiveButtons(dateKey);
     if (issueCache.has(dateKey)) {
       renderIssue(issueCache.get(dateKey));
       if (updateUrl && /^https?:$/.test(window.location.protocol)) {
@@ -724,26 +923,48 @@
   el.archiveSelect.addEventListener("change", () => {
     loadIssueByDate(el.archiveSelect.value, true);
   });
+  if (el.archivePrev) {
+    el.archivePrev.addEventListener("click", () => {
+      const idx = indexEntries.findIndex((x) => x.date_key === el.archiveSelect.value);
+      if (idx !== -1 && idx + 1 < indexEntries.length) {
+        loadIssueByDate(indexEntries[idx + 1].date_key, true);
+      }
+    });
+  }
+  if (el.archiveNext) {
+    el.archiveNext.addEventListener("click", () => {
+      const idx = indexEntries.findIndex((x) => x.date_key === el.archiveSelect.value);
+      if (idx > 0) {
+        loadIssueByDate(indexEntries[idx - 1].date_key, true);
+      }
+    });
+  }
 
-  function init() {
-    indexEntries.sort((a, b) => String(b.date_key || "").localeCompare(String(a.date_key || "")));
-    const requestedDate = new URLSearchParams(window.location.search).get("date");
+  function renderFallbackLocal(requestedDate) {
     const latest = window.CA_BRIEF_LATEST || null;
-
     if (latest) {
-      populateArchive(requestedDate || latest.date_key);
+      populateArchive(requestedDate && indexEntries.some((x) => x.date_key === requestedDate) ? requestedDate : latest.date_key);
       renderIssue(latest);
     } else if (indexEntries.length) {
       populateArchive(requestedDate || indexEntries[0].date_key);
     } else {
       renderIssue(null);
     }
+  }
 
+  function init() {
+    indexEntries.sort((a, b) => String(b.date_key || "").localeCompare(String(a.date_key || "")));
+    const requestedDate = new URLSearchParams(window.location.search).get("date");
+
+    // On HTTP(S), fetch data/index.json first to prevent a flash of stale latest.js.
     if (/^https?:$/.test(window.location.protocol)) {
       fetch("data/index.json", { cache: "no-store" })
         .then((r) => (r.ok ? r.json() : null))
         .then((freshIndex) => {
-          if (!Array.isArray(freshIndex) || !freshIndex.length) return;
+          if (!Array.isArray(freshIndex) || !freshIndex.length) {
+            renderFallbackLocal(requestedDate);
+            return;
+          }
           freshIndex.sort((a, b) => String(b.date_key || "").localeCompare(String(a.date_key || "")));
           indexEntries = freshIndex;
 
@@ -753,19 +974,20 @@
               : freshIndex[0].date_key;
           populateArchive(targetKey);
 
+          const cached = issueCache.get(targetKey);
           const targetMeta = freshIndex.find((x) => x.date_key === targetKey);
-          const alreadyFresh =
-            activeIssue &&
-            activeIssue.date_key === targetKey &&
-            (!targetMeta || targetMeta.generated_at === activeIssue.generated_at);
-
-          if (!alreadyFresh) {
+          if (cached && (!targetMeta || targetMeta.generated_at === cached.generated_at)) {
+            renderIssue(cached);
+          } else {
             issueCache.delete(targetKey);
             loadIssueByDate(targetKey, false);
           }
         })
-        .catch(() => {});
+        .catch(() => renderFallbackLocal(requestedDate));
+      return;
     }
+
+    renderFallbackLocal(requestedDate);
   }
 
   init();
