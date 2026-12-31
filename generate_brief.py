@@ -46,6 +46,11 @@ API_TIMEOUT_SECONDS = 180
 MAX_API_RETRIES = 4
 
 DEFAULT_GEMINI_MODEL = "gemini-3.8-flash"
+GEMINI_FREE_FALLBACK_MODELS = [
+    "gemini-3.5-flash-lite",
+    "gemini-2.5-flash",
+    "gemini-2.5-flash-lite",
+]
 DEFAULT_OPENROUTER_MODEL = "google/gemini-3.8-flash"
 
 OPENROUTER_RESPONSES_URL = "https://openrouter.ai/api/v1/responses"
@@ -79,6 +84,32 @@ RSS_FEEDS: list[dict[str, str]] = [
         "name": "US Federal Reserve Press Releases",
         "url": "https://www.federalreserve.gov/feeds/press_all.xml",
         "region": "US",
+    },
+    # Free public news RSS feeds (used as primary web coverage when search grounding is unavailable on free tier)
+    {
+        "name": "News: India Macro, RBI & Yields",
+        "url": "https://news.google.com/rss/search?q=(RBI+OR+G-Sec+OR+%2210-year+yield%22+OR+rupee+OR+CPI+OR+GDP)+India+when:2d&hl=en-IN&gl=IN&ceid=IN:en",
+        "region": "India",
+    },
+    {
+        "name": "News: Indian Equity Markets & FII/DII",
+        "url": "https://news.google.com/rss/search?q=(Nifty+OR+Sensex+OR+%22FII%22+OR+%22DII%22+OR+%22quarterly+earnings%22)+India+when:2d&hl=en-IN&gl=IN&ceid=IN:en",
+        "region": "India",
+    },
+    {
+        "name": "News: CBDT, GST, ICAI, MCA & Tax Rulings",
+        "url": "https://news.google.com/rss/search?q=(CBDT+OR+GST+OR+ICAI+OR+MCA+OR+ITAT+OR+GSTAT+OR+SEBI)+India+when:3d&hl=en-IN&gl=IN&ceid=IN:en",
+        "region": "India",
+    },
+    {
+        "name": "News: Ind AS, IFRS, US GAAP & NFRA",
+        "url": "https://news.google.com/rss/search?q=(%22Ind+AS%22+OR+NFRA+OR+IFRS+OR+FASB+OR+ASU+OR+%22audit+standard%22)+when:7d&hl=en-IN&gl=IN&ceid=IN:en",
+        "region": "Global",
+    },
+    {
+        "name": "News: India & US Real Estate / REITs",
+        "url": "https://news.google.com/rss/search?q=(%22REIT%22+OR+RERA+OR+%22GCC%22+office+OR+%22multifamily%22+cap+rate)+when:4d&hl=en-IN&gl=IN&ceid=IN:en",
+        "region": "Global",
     },
 ]
 
@@ -255,12 +286,13 @@ def post_with_retry(
     headers: dict[str, str],
     payload: dict[str, Any],
     provider_name: str,
+    max_retries: int = MAX_API_RETRIES,
 ) -> dict[str, Any]:
     """POST JSON with exponential backoff on transient 429/5xx/network errors."""
     retry_statuses = {429, 500, 502, 503, 504}
     last_error: Exception | None = None
 
-    for attempt in range(1, MAX_API_RETRIES + 1):
+    for attempt in range(1, max_retries + 1):
         try:
             resp = requests.post(
                 url,
@@ -269,17 +301,25 @@ def post_with_retry(
                 timeout=API_TIMEOUT_SECONDS,
             )
             if resp.status_code in retry_statuses:
+                body_preview = resp.text[:800]
+                # Hard quota / free-tier billing restriction: fail immediately so fallback can trigger
+                if resp.status_code == 429 and (
+                    "check your plan and billing" in body_preview.lower()
+                    or "limit: 0" in body_preview.lower()
+                ):
+                    raise RuntimeError(f"HTTP 429 QUOTA_EXHAUSTED: {body_preview}")
+
                 wait = min(60, (2 ** attempt) * 3)
                 retry_after = resp.headers.get("Retry-After")
                 if retry_after and retry_after.isdigit():
                     wait = max(wait, min(60, int(retry_after)))
                 print(
                     f"[WARN] {provider_name} returned HTTP {resp.status_code} "
-                    f"(attempt {attempt}/{MAX_API_RETRIES}); retrying in {wait}s...",
+                    f"(attempt {attempt}/{max_retries}); retrying in {wait}s...",
                     file=sys.stderr,
                 )
-                last_error = RuntimeError(f"HTTP {resp.status_code}: {resp.text[:500]}")
-                if attempt < MAX_API_RETRIES:
+                last_error = RuntimeError(f"HTTP {resp.status_code}: {body_preview}")
+                if attempt < max_retries:
                     time.sleep(wait)
                     continue
                 raise last_error
@@ -291,11 +331,11 @@ def post_with_retry(
             return resp.json()
         except requests.RequestException as exc:
             last_error = exc
-            if attempt < MAX_API_RETRIES:
+            if attempt < max_retries:
                 wait = min(60, (2 ** attempt) * 3)
                 print(
                     f"[WARN] {provider_name} request error ({exc}) "
-                    f"(attempt {attempt}/{MAX_API_RETRIES}); retrying in {wait}s...",
+                    f"(attempt {attempt}/{max_retries}); retrying in {wait}s...",
                     file=sys.stderr,
                 )
                 time.sleep(wait)
@@ -324,33 +364,8 @@ def normalize_sources(raw_sources: list[dict[str, str]]) -> list[dict[str, str]]
     return cleaned
 
 
-def call_gemini_api(prompt: str, api_key: str, model: str) -> tuple[str, list[dict[str, str]], str]:
-    """Call Google's direct Gemini API with Google Search grounding enabled."""
-    url = f"{GEMINI_API_BASE_URL}/{model}:generateContent"
-    headers = {
-        "Content-Type": "application/json",
-        "x-goog-api-key": api_key,
-    }
-    payload: dict[str, Any] = {
-        "systemInstruction": {
-            "parts": [{"text": SYSTEM_INSTRUCTION}],
-        },
-        "contents": [
-            {
-                "role": "user",
-                "parts": [{"text": prompt}],
-            }
-        ],
-        "tools": [
-            {"google_search": {}},
-        ],
-        "generationConfig": {
-            "temperature": 0.25,
-            "maxOutputTokens": 8192,
-        },
-    }
-
-    data = post_with_retry(url, headers=headers, payload=payload, provider_name="Gemini")
+def _extract_gemini_response(data: dict[str, Any]) -> tuple[str, list[dict[str, str]]]:
+    """Parse markdown text and optional Google Search grounding citations."""
     candidates = data.get("candidates") or []
     if not candidates:
         raise RuntimeError(f"Gemini returned no candidates: {json.dumps(data)[:600]}")
@@ -359,7 +374,6 @@ def call_gemini_api(prompt: str, api_key: str, model: str) -> tuple[str, list[di
     parts = (candidate.get("content") or {}).get("parts") or []
     text_chunks: list[str] = []
     for part in parts:
-        # Skip internal reasoning/thought chunks if returned by thinking models
         if part.get("thought") is True:
             continue
         if isinstance(part.get("text"), str):
@@ -378,7 +392,70 @@ def call_gemini_api(prompt: str, api_key: str, model: str) -> tuple[str, list[di
         if uri:
             sources.append({"title": title, "url": uri})
 
-    return markdown, normalize_sources(sources), model
+    return markdown, normalize_sources(sources)
+
+
+def call_gemini_api(prompt: str, api_key: str, model: str) -> tuple[str, list[dict[str, str]], str]:
+    """Call Google's Gemini API, gracefully falling back to free-tier RSS synthesis if search grounding requires billing."""
+    headers = {
+        "Content-Type": "application/json",
+        "x-goog-api-key": api_key,
+    }
+
+    # Build ordered attempt plan:
+    # 1. Requested model WITH google_search grounding (best when enabled on account)
+    # 2. Free-tier fallback models WITH google_search (works on 2.5 models if permitted)
+    # 3. Requested + fallback models WITHOUT google_search (100% free tier using live RSS + Google News feeds)
+    candidate_models = [model] + [m for m in GEMINI_FREE_FALLBACK_MODELS if m != model]
+    attempts: list[tuple[str, bool]] = [(model, True)]
+    for m in candidate_models[1:]:
+        attempts.append((m, True))
+    for m in candidate_models:
+        attempts.append((m, False))
+
+    last_err: Exception | None = None
+    for idx, (attempt_model, use_search) in enumerate(attempts, start=1):
+        url = f"{GEMINI_API_BASE_URL}/{attempt_model}:generateContent"
+        prompt_text = (
+            prompt
+            if use_search
+            else (
+                prompt
+                + "\n\nNOTE: Live web-search tool is disabled for this free-tier call. "
+                "Rely strictly on the official regulatory RSS feeds and live news RSS snapshots above. "
+                "Do NOT invent or extrapolate any figures, index levels, yields, or citations absent from those feeds — "
+                "explicitly state 'Not included in today's feed snapshot — verify on official portal' whenever a specific metric is missing."
+            )
+        )
+        payload: dict[str, Any] = {
+            "systemInstruction": {"parts": [{"text": SYSTEM_INSTRUCTION}]},
+            "contents": [{"role": "user", "parts": [{"text": prompt_text}]}],
+            "generationConfig": {"temperature": 0.25, "maxOutputTokens": 8192},
+        }
+        if use_search:
+            payload["tools"] = [{"google_search": {}}]
+
+        mode = "google_search" if use_search else "rss-only-free-tier"
+        print(f"[INFO] Attempt {idx}/{len(attempts)}: model={attempt_model} mode={mode}")
+        try:
+            data = post_with_retry(
+                url,
+                headers=headers,
+                payload=payload,
+                provider_name=f"Gemini({attempt_model}/{mode})",
+                max_retries=2 if use_search else MAX_API_RETRIES,
+            )
+            markdown, sources = _extract_gemini_response(data)
+            return markdown, sources, f"{attempt_model} ({mode})"
+        except RuntimeError as exc:
+            last_err = exc
+            print(
+                f"[WARN] Attempt {attempt_model}/{mode} failed: {str(exc)[:260]}",
+                file=sys.stderr,
+            )
+            continue
+
+    raise RuntimeError(f"All Gemini attempts failed. Last error: {last_err}")
 
 
 def call_openrouter_api(prompt: str, api_key: str, model: str) -> tuple[str, list[dict[str, str]], str]:
@@ -564,8 +641,8 @@ def main() -> int:
     else:
         markdown, web_sources, resolved_model = call_openrouter_api(prompt, api_key, model)
 
-    # Combine verified web grounding citations with official RSS source links
-    combined_sources = normalize_sources(web_sources + rss_sources[:12])
+    # Combine verified web grounding citations with official RSS + news RSS source links
+    combined_sources = normalize_sources(web_sources + rss_sources[:35])
     word_count = count_words(markdown)
 
     new_issue: dict[str, Any] = {
