@@ -430,7 +430,7 @@ def call_gemini_api(prompt: str, api_key: str, model: str) -> tuple[str, list[di
         payload: dict[str, Any] = {
             "systemInstruction": {"parts": [{"text": SYSTEM_INSTRUCTION}]},
             "contents": [{"role": "user", "parts": [{"text": prompt_text}]}],
-            "generationConfig": {"temperature": 0.25, "maxOutputTokens": 8192},
+            "generationConfig": {"temperature": 0.25, "maxOutputTokens": 16384},
         }
         if use_search:
             payload["tools"] = [{"google_search": {}}]
@@ -471,7 +471,7 @@ def call_openrouter_api(prompt: str, api_key: str, model: str) -> tuple[str, lis
         "instructions": SYSTEM_INSTRUCTION,
         "input": prompt,
         "temperature": 0.25,
-        "max_output_tokens": 8192,
+        "max_output_tokens": 16384,
         "tools": [
             {
                 "type": "openrouter:web_search",
