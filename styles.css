@@ -571,11 +571,21 @@ body {
 }
 .entry-ref {
   font-size: 0.79rem;
-  line-height: 1.46;
+  line-height: 1.48;
   color: var(--muted);
   padding-block-start: 3px;
   font-variant-numeric: tabular-nums;
   overflow-wrap: break-word;
+}
+.entry-ref a {
+  color: var(--accent);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-color: color-mix(in srgb, var(--accent) 32%, transparent);
+  text-underline-offset: 2px;
+}
+.entry-ref a:hover {
+  text-decoration-color: var(--accent);
 }
 .entry-body {
   min-inline-size: 0;

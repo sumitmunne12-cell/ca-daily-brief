@@ -43,8 +43,9 @@ except Exception:
 
 ROOT_DIR = Path(__file__).resolve().parent
 DATA_DIR = ROOT_DIR / "data"
-ISSUES_JSON_PATH = DATA_DIR / "issues.json"
-ISSUES_JS_PATH = DATA_DIR / "issues.js"
+ISSUES_DIR = DATA_DIR / "issues"
+INDEX_JSON_PATH = DATA_DIR / "index.json"
+LATEST_JS_PATH = DATA_DIR / "latest.js"
 
 MAX_ARCHIVE_DAYS = 60
 RSS_TIMEOUT_SECONDS = 20
@@ -158,11 +159,12 @@ AUDIENCE & TONE:
 - Write for a sharp, finance-literate / CA-qualified reader following markets, policy, law, and financial reporting — NOT a practicing audit partner chasing client filings.
 - Do NOT write "advise your clients", "client check", "CA Actionable", "audit committee briefing", or practice-management checklists. Focus purely on clear facts, underlying mechanics, earnings/valuation/tax implications, and second-order effects.
 
-NON-NEGOTIABLE ACCURACY STANDARDS:
+NON-NEGOTIABLE ACCURACY & CITATION STANDARDS:
 1. Verify every figure, percentage, bps move, yield, FX rate, index close, circular/notification reference, case citation, and effective date strictly against the Verified Live Market Snapshot, official RSS feeds, and web search (when enabled).
-2. NEVER fabricate circular numbers, case names, ITAT/HC/GSTAT rulings, statutory dates, index closes, or financial figures. If a metric is absent from the provided feeds, explicitly say "Not in today's feed snapshot — verify on official portal".
-3. Keep every pillar headline on ONE single line with NO square brackets `[` `]` around the headline.
-4. Output ONLY clean Markdown using the EXACT section headings requested — no preamble, no meta-commentary, no trailing chat."""
+2. NEVER fabricate circular numbers, case names, ITAT/HC/GSTAT rulings, statutory dates, index closes, URLs, or financial figures. If a sub-detail is absent from the feed snippet, write "details in full release" — never guess from memory.
+3. Attach inline Markdown citations `[Publisher](EXACT_URL_FROM_FEED)` directly inside every analytical item's reference, every Spotlight subsection where a specific source is cited, and every Quick Hits Radar bullet. Copy URLs verbatim from the feed snapshot — prefer direct publisher URLs (rbi.org.in, sebi.gov.in, federalreserve.gov, taxguru.in, economictimes.indiatimes.com, livemint.com) over Google News redirect URLs whenever available.
+4. Keep every pillar headline on ONE single line with NO square brackets `[` `]` around the headline itself (square brackets are only for Markdown source links `[Source](url)`).
+5. Output ONLY clean Markdown using the EXACT section headings requested — no preamble, no meta-commentary, no trailing chat."""
 
 
 def strip_html(raw: str) -> str:
@@ -293,7 +295,8 @@ def format_feeds_block(feed_sections: list[dict[str, Any]], group_letter: str) -
         else:
             for item in section["items"]:
                 summary_part = f" — {item['summary']}" if item["summary"] else ""
-                lines.append(f"- [{item['published']}] {item['title']}{summary_part}")
+                url_part = f" | URL: {item['link']}" if item.get("link") else ""
+                lines.append(f"- [{item['published']}] {item['title']}{summary_part}{url_part}")
         lines.append("")
     return "\n".join(lines).strip()
 
@@ -353,9 +356,9 @@ Now write Pillars 1 through 4. Include **4 deeply analyzed items per pillar** (1
 ## 3. Direct Tax & Litigation
 ## 4. Indirect Tax, GST & Customs
 
-**MANDATORY ITEM FORMAT (keep headline on ONE single line, NO square brackets `[` `]`, NO "CA Actionable" or client-advice bullets):**
-- **Short Specific Headline (Date / Circular, Court or Source Ref):**
-  - **Numbers & Context:** Exact figures, bps/percentage changes, thresholds, prior comparisons, effective dates.
+**MANDATORY ITEM FORMAT (keep headline on ONE single line, copy exact feed URL verbatim into `[Source](url)`):**
+- **Short Specific Headline (Date · [Source](EXACT_FEED_URL)):**
+  - **Numbers & Context:** Exact figures, bps/percentage changes, thresholds, prior comparisons, effective dates. If a detail is absent from the feed snippet, write "details in full release" — never guess from memory.
   - **Why It Matters:** Analytical financial-statement, earnings, valuation, tax, policy, or second-order market implications."""
 
 
@@ -390,14 +393,14 @@ Write Pillars 5 through 7 with **4 deeply analyzed items per pillar** (12 full a
 ## 6. Accounting, Audit & ESG Reporting
 ## 7. Real Estate, REITs & Infrastructure
 
-**MANDATORY ITEM FORMAT (keep headline on ONE single line, NO square brackets `[` `]`, NO "CA Actionable" or client-advice bullets):**
-- **Short Specific Headline (Date / Circular, Court or Source Ref):**
-  - **Numbers & Context:** Exact figures, effective dates, rules, thresholds, prior comparisons.
+**MANDATORY ITEM FORMAT (keep headline on ONE single line, copy exact feed URL verbatim into `[Source](url)`):**
+- **Short Specific Headline (Date · [Source](EXACT_FEED_URL)):**
+  - **Numbers & Context:** Exact figures, effective dates, rules, thresholds, prior comparisons. If a detail is absent from the feed snippet, write "details in full release" — never guess from memory.
   - **Why It Matters:** Governance, disclosure, Ind AS / US GAAP / IFRS / BRSR, covenant, valuation, or broader market/sector implications.
 
 ## Quick Hits Radar
 Include **12–15 rapid 1-line bullet alerts** covering notable headlines across India & global finance/tax/law/markets that did not get a full item above. Format each line strictly as:
-- **Category:** Concise factual headline and key context (Date / Source).
+- **Category:** Concise factual headline and key context ([Source](EXACT_FEED_URL), Date).
 
 ## Upcoming Dates & Macro Calendar
 A Markdown table with EXACT columns:
@@ -617,6 +620,17 @@ def resolve_provider() -> tuple[str, str, str]:
     raise RuntimeError("Set GEMINI_API_KEY or OPENROUTER_API_KEY.")
 
 
+def strip_unverified_links(markdown: str, allowed_urls: set[str]) -> str:
+    """Anti-hallucination guardrail: downgrade any inline [text](url) whose URL was not actually fetched."""
+    def _replace(match: re.Match[str]) -> str:
+        label, url = match.group(1), match.group(2).strip()
+        if url in allowed_urls:
+            return match.group(0)
+        return label
+
+    return re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", _replace, markdown)
+
+
 def sanitize_markdown(markdown: str) -> str:
     text = markdown.replace("\r\n", "\n")
     text = re.sub(
@@ -625,7 +639,8 @@ def sanitize_markdown(markdown: str) -> str:
         text,
         flags=re.MULTILINE,
     )
-    text = re.sub(r"^(-\s+\*\*)\[([^\]]+)\]([^*\n]*\*\*:?)", r"\1\2\3", text, flags=re.MULTILINE)
+    # Strip literal [Title] wrapper only when NOT followed by (http...)
+    text = re.sub(r"^(-\s+\*\*)\[([^\]]+)\](?!\()([^*\n]*\*\*:?)", r"\1\2\3", text, flags=re.MULTILINE)
     return text.strip()
 
 
@@ -640,37 +655,66 @@ def count_words(markdown: str) -> int:
     return len(re.findall(r"[A-Za-z0-9₹$€£]+(?:[-'/.,][A-Za-z0-9]+)*", text))
 
 
-def load_existing_issues() -> list[dict[str, Any]]:
-    if not ISSUES_JSON_PATH.exists():
+def load_index() -> list[dict[str, Any]]:
+    if not INDEX_JSON_PATH.exists():
         return []
     try:
-        data = json.loads(ISSUES_JSON_PATH.read_text(encoding="utf-8"))
+        data = json.loads(INDEX_JSON_PATH.read_text(encoding="utf-8"))
         if isinstance(data, list):
             return [i for i in data if isinstance(i, dict) and i.get("date_key")]
     except Exception as exc:
-        print(f"[WARN] Could not parse existing archive: {exc}", file=sys.stderr)
+        print(f"[WARN] Could not parse existing index.json: {exc}", file=sys.stderr)
     return []
 
 
-def save_archive(issues: list[dict[str, Any]], now_ist: datetime) -> list[dict[str, Any]]:
+def save_issue_split(new_issue: dict[str, Any], now_ist: datetime) -> list[dict[str, Any]]:
+    """
+    Per-day JSON architecture:
+    - data/issues/YYYY-MM-DD.json (one small file per day, append-only Git commits)
+    - data/index.json (tiny 60-day manifest for instant archive dropdown loading)
+    - data/latest.js (only today's single issue + index for fast offline file:// & 0-spinner load)
+    """
+    ISSUES_DIR.mkdir(parents=True, exist_ok=True)
     cutoff = (now_ist.date() - timedelta(days=MAX_ARCHIVE_DAYS - 1)).isoformat()
-    by_date: dict[str, dict[str, Any]] = {}
-    for issue in issues:
-        key = str(issue.get("date_key", "")).strip()
-        if not key or key < cutoff:
-            continue
-        by_date[key] = issue
-    sorted_issues = sorted(by_date.values(), key=lambda x: str(x["date_key"]), reverse=True)[:MAX_ARCHIVE_DAYS]
 
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    json_text = json.dumps(sorted_issues, ensure_ascii=False, indent=2) + "\n"
-    ISSUES_JSON_PATH.write_text(json_text, encoding="utf-8")
-    ISSUES_JS_PATH.write_text(
-        "// Auto-generated by generate_brief.py — do not edit manually.\n"
-        f"window.CA_BRIEF_ISSUES = {json_text.rstrip()};\n",
+    # Write today's standalone issue JSON
+    issue_path = ISSUES_DIR / f"{new_issue['date_key']}.json"
+    issue_json = json.dumps(new_issue, ensure_ascii=False, indent=2) + "\n"
+    issue_path.write_text(issue_json, encoding="utf-8")
+
+    # Prune old per-day files beyond rolling 60-day window
+    for existing_file in ISSUES_DIR.glob("*.json"):
+        if existing_file.stem < cutoff:
+            existing_file.unlink(missing_ok=True)
+
+    # Update tiny manifest index.json
+    index_entries = [
+        item for item in load_index()
+        if item.get("date_key", "") >= cutoff and item.get("date_key") != new_issue["date_key"]
+    ]
+    index_entries.append(
+        {
+            "date_key": new_issue["date_key"],
+            "date_label": new_issue["date_label"],
+            "generated_at": new_issue["generated_at"],
+            "word_count": new_issue["word_count"],
+            "spotlight_title": new_issue.get("spotlight_title", ""),
+            "is_sample": bool(new_issue.get("is_sample", False)),
+        }
+    )
+    index_entries.sort(key=lambda x: str(x["date_key"]), reverse=True)
+    index_entries = index_entries[:MAX_ARCHIVE_DAYS]
+
+    index_json = json.dumps(index_entries, ensure_ascii=False, indent=2) + "\n"
+    INDEX_JSON_PATH.write_text(index_json, encoding="utf-8")
+
+    LATEST_JS_PATH.write_text(
+        "// Auto-generated by generate_brief.py — single latest issue + tiny index.\n"
+        f"window.CA_BRIEF_INDEX = {index_json.rstrip()};\n"
+        f"window.CA_BRIEF_LATEST = {issue_json.rstrip()};\n",
         encoding="utf-8",
     )
-    return sorted_issues
+    return index_entries
 
 
 def parse_args() -> argparse.Namespace:
@@ -721,6 +765,14 @@ def main() -> int:
         resolved_model = model_a
 
     markdown = sanitize_markdown(f"{part_a_md}\n\n{part_b_md}")
+    allowed_urls = {s["url"] for s in normalize_sources(web_sources + rss_sources)}
+    # Also include every raw fetched URL (beyond MAX_SOURCES_STORED) for inline verification
+    for sec in feed_sections:
+        for it in sec.get("items", []):
+            if it.get("link", "").startswith(("http://", "https://")):
+                allowed_urls.add(it["link"])
+    markdown = strip_unverified_links(markdown, allowed_urls)
+    inline_link_count = len(re.findall(r"\]\(https?://", markdown))
     combined_sources = normalize_sources(web_sources + rss_sources)[:MAX_SOURCES_STORED]
     word_count = count_words(markdown)
 
@@ -729,6 +781,7 @@ def main() -> int:
         "date_label": date_label,
         "generated_at": generated_at,
         "word_count": word_count,
+        "inline_citations": inline_link_count,
         "model": resolved_model,
         "provider": provider,
         "is_sample": False,
@@ -738,14 +791,12 @@ def main() -> int:
         "sources": combined_sources,
     }
 
-    existing = load_existing_issues()
-    if not args.keep_sample:
-        existing = [i for i in existing if not i.get("is_sample")]
-    updated = [i for i in existing if i.get("date_key") != date_key]
-    updated.append(new_issue)
-
-    saved = save_archive(updated, now_ist)
-    print(f"[INFO] Saved {date_key} ({word_count:,} words, {len(combined_sources)} sources). Archive: {len(saved)}.")
+    saved_index = save_issue_split(new_issue, now_ist)
+    print(
+        f"[INFO] Saved data/issues/{date_key}.json ({word_count:,} words, "
+        f"{inline_link_count} verified inline citations, {len(combined_sources)} sources). "
+        f"Archive count: {len(saved_index)}."
+    )
     return 0
 
 

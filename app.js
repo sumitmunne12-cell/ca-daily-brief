@@ -29,7 +29,11 @@
     footerModel: document.getElementById("footer-model"),
   };
 
-  let issues = Array.isArray(window.CA_BRIEF_ISSUES) ? [...window.CA_BRIEF_ISSUES] : [];
+  let indexEntries = Array.isArray(window.CA_BRIEF_INDEX) ? [...window.CA_BRIEF_INDEX] : [];
+  const issueCache = new Map();
+  if (window.CA_BRIEF_LATEST && window.CA_BRIEF_LATEST.date_key) {
+    issueCache.set(window.CA_BRIEF_LATEST.date_key, window.CA_BRIEF_LATEST);
+  }
   let activeIssue = null;
   let observer = null;
 
@@ -171,23 +175,24 @@
 
   function parseItemHeading(text) {
     const clean = text.trim().replace(/:$/, "").trim();
-    const m = clean.match(/^\*\*(.+?)\*\*(?:\s*\(([^)]+)\))?:?$/);
+    const m = clean.match(/^\*\*(.+?)\*\*(?:\s*\((.+)\))?:?$/);
     if (m) {
       let title = m[1].trim().replace(/:$/, "").trim();
       let ref = (m[2] || "").trim();
       if (!ref) {
-        const inner = title.match(/^(.*?)\s*\(([^()]{3,})\)\s*$/);
-        if (inner) {
+        // Match trailing (Date · [Source](url)) without breaking nested markdown links
+        const inner = title.match(/^(.*?)\s*\(([^()]+(?:\([^()]*\)[^()]*)*)\)\s*$/);
+        if (inner && inner[2].length >= 3) {
           title = inner[1].trim();
           ref = inner[2].trim();
         }
       }
-      return { title: cleanBrackets(title), ref: cleanBrackets(ref) };
+      return { title: cleanBrackets(title), ref: ref.replace(/\s+/g, " ").trim() };
     }
     const plain = clean.replace(/\*\*/g, "").trim();
-    const inner = plain.match(/^(.*?)\s*\(([^()]{3,})\)\s*:?$/);
-    return inner
-      ? { title: cleanBrackets(inner[1]), ref: cleanBrackets(inner[2]) }
+    const inner = plain.match(/^(.*?)\s*\(([^()]+(?:\([^()]*\)[^()]*)*)\)\s*:?$/);
+    return inner && inner[2].length >= 3
+      ? { title: cleanBrackets(inner[1]), ref: inner[2].replace(/\s+/g, " ").trim() }
       : { title: cleanBrackets(plain), ref: "" };
   }
 
@@ -391,7 +396,7 @@
           .filter(Boolean)
           .join("");
 
-        return `<article class="entry"><div class="entry-ref">${escapeHtml(ref || "")}</div><div class="entry-body"><h3 class="entry-title">${escapeHtml(keepAcronyms(hTitle))}</h3>${facets}</div></article>`;
+        return `<article class="entry"><div class="entry-ref">${renderInline(ref || "")}</div><div class="entry-body"><h3 class="entry-title">${escapeHtml(keepAcronyms(hTitle))}</h3>${facets}</div></article>`;
       })
       .join("");
 
@@ -660,43 +665,103 @@
 
   function populateArchive(selected) {
     el.archiveSelect.innerHTML = "";
-    issues.slice(0, 60).forEach((issue) => {
+    const list = indexEntries.slice(0, 60);
+    if (!list.length) {
       const opt = document.createElement("option");
-      opt.value = issue.date_key;
-      opt.textContent = formatShortDate(issue) + (issue.is_sample ? " (Sample)" : "");
+      opt.textContent = "No editions";
+      el.archiveSelect.appendChild(opt);
+      el.archiveSelect.disabled = true;
+      return;
+    }
+    el.archiveSelect.disabled = false;
+    list.forEach((entry) => {
+      const opt = document.createElement("option");
+      opt.value = entry.date_key;
+      opt.textContent = formatShortDate(entry) + (entry.is_sample ? " (Sample)" : "");
       if (opt.value === selected) opt.selected = true;
       el.archiveSelect.appendChild(opt);
     });
   }
 
-  el.archiveSelect.addEventListener("change", () => {
-    const found = issues.find((i) => i.date_key === el.archiveSelect.value);
-    if (found) {
-      renderIssue(found);
+  function loadIssueByDate(dateKey, updateUrl) {
+    if (!dateKey) return;
+    if (issueCache.has(dateKey)) {
+      renderIssue(issueCache.get(dateKey));
+      if (updateUrl && /^https?:$/.test(window.location.protocol)) {
+        const u = new URL(window.location.href);
+        u.searchParams.set("date", dateKey);
+        history.replaceState(null, "", u.toString());
+      }
       window.scrollTo({ top: 0, behavior: "auto" });
+      return;
     }
+    if (!/^https?:$/.test(window.location.protocol)) {
+      el.article.innerHTML = `<p class="empty-state">Offline mode only includes the latest edition (${escapeHtml(window.CA_BRIEF_LATEST?.date_key || "")}). Open the hosted URL to browse older dates.</p>`;
+      return;
+    }
+    el.article.innerHTML = `<p class="loading-state">Loading ${escapeHtml(dateKey)} edition…</p>`;
+    fetch(`data/issues/${encodeURIComponent(dateKey)}.json`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data || !data.date_key) {
+          el.article.innerHTML = `<p class="empty-state">Could not load edition for ${escapeHtml(dateKey)}.</p>`;
+          return;
+        }
+        issueCache.set(data.date_key, data);
+        renderIssue(data);
+        if (updateUrl) {
+          const u = new URL(window.location.href);
+          u.searchParams.set("date", data.date_key);
+          history.replaceState(null, "", u.toString());
+        }
+        window.scrollTo({ top: 0, behavior: "auto" });
+      })
+      .catch(() => {
+        el.article.innerHTML = `<p class="empty-state">Failed to fetch edition for ${escapeHtml(dateKey)}.</p>`;
+      });
+  }
+
+  el.archiveSelect.addEventListener("change", () => {
+    loadIssueByDate(el.archiveSelect.value, true);
   });
 
   function init() {
-    issues.sort((a, b) => String(b.date_key || "").localeCompare(String(a.date_key || "")));
-    const first = issues[0] || null;
-    populateArchive(first ? first.date_key : "");
-    renderIssue(first);
+    indexEntries.sort((a, b) => String(b.date_key || "").localeCompare(String(a.date_key || "")));
+    const requestedDate = new URLSearchParams(window.location.search).get("date");
+    const latest = window.CA_BRIEF_LATEST || null;
+
+    if (latest) {
+      populateArchive(requestedDate || latest.date_key);
+      renderIssue(latest);
+    } else if (indexEntries.length) {
+      populateArchive(requestedDate || indexEntries[0].date_key);
+    } else {
+      renderIssue(null);
+    }
 
     if (/^https?:$/.test(window.location.protocol)) {
-      fetch("data/issues.json", { cache: "no-store" })
+      fetch("data/index.json", { cache: "no-store" })
         .then((r) => (r.ok ? r.json() : null))
-        .then((fresh) => {
-          if (!Array.isArray(fresh) || !fresh.length) return;
-          fresh.sort((a, b) => String(b.date_key || "").localeCompare(String(a.date_key || "")));
-          if (
-            !activeIssue ||
-            fresh[0].date_key !== activeIssue.date_key ||
-            fresh[0].generated_at !== activeIssue.generated_at
-          ) {
-            issues = fresh;
-            populateArchive(fresh[0].date_key);
-            renderIssue(fresh[0]);
+        .then((freshIndex) => {
+          if (!Array.isArray(freshIndex) || !freshIndex.length) return;
+          freshIndex.sort((a, b) => String(b.date_key || "").localeCompare(String(a.date_key || "")));
+          indexEntries = freshIndex;
+
+          const targetKey =
+            requestedDate && freshIndex.some((x) => x.date_key === requestedDate)
+              ? requestedDate
+              : freshIndex[0].date_key;
+          populateArchive(targetKey);
+
+          const targetMeta = freshIndex.find((x) => x.date_key === targetKey);
+          const alreadyFresh =
+            activeIssue &&
+            activeIssue.date_key === targetKey &&
+            (!targetMeta || targetMeta.generated_at === activeIssue.generated_at);
+
+          if (!alreadyFresh) {
+            issueCache.delete(targetKey);
+            loadIssueByDate(targetKey, false);
           }
         })
         .catch(() => {});
