@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        var savedScheme = localStorage.getItem("color-scheme");
+        if (savedScheme === "light" || savedScheme === "dark") {
+          document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+        }
+      } catch (e) {}
+    </script>
+    <title>CA Daily Brief — Chartered Accountant Morning Intelligence</title>
+    <meta
+      name="description"
+      content="A 10-minute analytical Chartered Accountant briefing covering Indian & US macroeconomics, markets, tax & regulatory updates, accounting standards, and real estate."
+    />
+    <meta name="theme-color" content="#FBF8F3" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111317" media="(prefers-color-scheme: dark)" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="CA Daily Brief" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%238C2D19'/%3E%3Ctext x='50%25' y='56%25' text-anchor='middle' font-family='Georgia,serif' font-size='30' font-weight='700' fill='%23FBF8F3'%3ECA%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#brief-content">Skip to briefing</a>
+
+    <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
+
+    <header class="site-header" id="top">
+      <div class="header-inner">
+        <div class="masthead-row">
+          <div class="brand-block">
+            <div class="brand-eyebrow">
+              <span class="brand-mark" aria-hidden="true">CA</span>
+              <span>Daily Brief</span>
+              <span id="sample-badge" class="sample-badge" hidden>Sample Preview</span>
+            </div>
+            <div class="issue-meta-line" id="issue-meta">
+              <span id="meta-date">Loading issue…</span>
+              <span class="meta-sep" aria-hidden="true">•</span>
+              <span id="meta-readtime">— min read</span>
+              <span class="meta-sep" aria-hidden="true">•</span>
+              <span id="meta-words">— words</span>
+              <span class="meta-sep meta-updated-sep" aria-hidden="true">•</span>
+              <span id="meta-updated" class="meta-updated">Updated —</span>
+            </div>
+          </div>
+
+          <div class="toolbar-controls" role="group" aria-label="Reader controls">
+            <label class="visually-hidden" for="archive-select">Select briefing issue</label>
+            <select id="archive-select" class="control-select" title="Issue archive (last 60 days)"></select>
+
+            <div class="search-box">
+              <label class="visually-hidden" for="search-input">Search current issue</label>
+              <svg class="search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.75" />
+                <path d="M13.5 13.5L17.5 17.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+              </svg>
+              <input
+                id="search-input"
+                type="search"
+                class="search-input"
+                placeholder="Filter issue…"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <button
+                id="search-clear"
+                type="button"
+                class="search-clear"
+                aria-label="Clear filter"
+                hidden
+              >
+                ×
+              </button>
+            </div>
+
+            <button
+              id="theme-toggle"
+              type="button"
+              class="icon-btn theme-toggle"
+              aria-label="Toggle color theme"
+              title="Toggle light/dark theme"
+            >
+              <span class="theme-option theme-to-dark">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path
+                    d="M16.5 12.1A7 7 0 0 1 7.9 3.5a7.2 7.2 0 1 0 8.6 8.6Z"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                <span class="visually-hidden">Switch to dark theme</span>
+              </span>
+              <span class="theme-option theme-to-light">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <circle cx="10" cy="10" r="3.6" stroke="currentColor" stroke-width="1.6" />
+                  <path
+                    d="M10 2.5v1.8M10 15.7v1.8M2.5 10h1.8M15.7 10h1.8M4.7 4.7l1.3 1.3M14 14l1.3 1.3M15.3 4.7L14 6M6 14l-1.3 1.3"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                  />
+                </svg>
+                <span class="visually-hidden">Switch to light theme</span>
+              </span>
+            </button>
+
+            <button
+              id="print-btn"
+              type="button"
+              class="icon-btn"
+              aria-label="Print or save PDF"
+              title="Print / Save PDF"
+            >
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path
+                  d="M6 7V3h8v4M5 14H3.5A1.5 1.5 0 0 1 2 12.5v-4A1.5 1.5 0 0 1 3.5 7h13A1.5 1.5 0 0 1 18 8.5v4a1.5 1.5 0 0 1-1.5 1.5H15"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linejoin="round"
+                />
+                <rect x="5" y="11" width="10" height="6" stroke="currentColor" stroke-width="1.6" />
+              </svg>
+              <span class="btn-label">Print</span>
+            </button>
+          </div>
+        </div>
+
+        <nav class="pillar-nav-wrap" aria-label="Briefing sections">
+          <div id="pillar-nav" class="pillar-nav"></div>
+        </nav>
+      </div>
+    </header>
+
+    <div id="search-status" class="search-status" role="status" aria-live="polite" hidden></div>
+
+    <main id="brief-content" class="page-shell">
+      <div class="editorial-hero" id="editorial-hero">
+        <p class="hero-kicker">India Primary • US &amp; Global Cues • 1:00 PM IST Edition</p>
+        <h1 id="hero-title" class="hero-title">CA Daily Brief</h1>
+        <p id="hero-subtitle" class="hero-subtitle"></p>
+      </div>
+
+      <article id="issue-article" class="issue-article" aria-label="Daily briefing content">
+        <p class="loading-state">Loading today’s Chartered Accountant briefing…</p>
+      </article>
+
+      <details id="sources-drawer" class="sources-drawer" hidden>
+        <summary class="sources-summary">
+          <span class="sources-title">Verified Web Sources &amp; Official Feeds</span>
+          <span id="sources-count" class="sources-count">0</span>
+        </summary>
+        <div class="sources-body">
+          <ol id="sources-list" class="sources-list"></ol>
+        </div>
+      </details>
+
+      <footer class="site-footer">
+        <div class="footer-inner">
+          <p>
+            <strong>CA Daily Brief</strong> — Automated daily intelligence published at 1:00 PM IST.
+            Figures and statutory references are cross-checked from official RBI, SEBI, Federal Reserve,
+            and cited web sources; verify primary notifications before filing or issuing opinions.
+          </p>
+          <p class="footer-meta" id="footer-model"></p>
+        </div>
+      </footer>
+    </main>
+
+    <!-- Synchronous JS archive load so file:// works without CORS errors -->
+    <script src="data/issues.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
