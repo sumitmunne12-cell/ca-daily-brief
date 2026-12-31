@@ -278,19 +278,31 @@ body {
 .ticker-wrap[hidden] {
   display: none;
 }
+.ticker-wrap .container {
+  max-inline-size: 1220px;
+}
 .ticker-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 20px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding-block: 8px;
-  font-size: 0.78rem;
+  justify-content: center;
+  gap: 4px 18px;
+  padding-block: 7px;
+  font-size: 0.74rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.ticker-row::-webkit-scrollbar {
-  display: none;
+@media (max-width: 720px) {
+  .ticker-row {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 16px;
+  }
+  .ticker-row::-webkit-scrollbar {
+    display: none;
+  }
 }
 .ticker-item {
   display: inline-flex;
