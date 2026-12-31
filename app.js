@@ -2,13 +2,18 @@
   "use strict";
 
   const el = {
+    siteHeader: document.getElementById("site-header"),
+    pillarNavWrap: document.getElementById("pillar-nav-wrap"),
     progress: document.getElementById("reading-progress"),
     archiveSelect: document.getElementById("archive-select"),
+    searchToggle: document.getElementById("search-toggle"),
+    searchBox: document.getElementById("search-box"),
     searchInput: document.getElementById("search-input"),
     searchClear: document.getElementById("search-clear"),
     searchStatus: document.getElementById("search-status"),
     themeToggle: document.getElementById("theme-toggle"),
     printBtn: document.getElementById("print-btn"),
+    backToTop: document.getElementById("back-to-top"),
     sampleBadge: document.getElementById("sample-badge"),
     metaDate: document.getElementById("meta-date"),
     metaReadtime: document.getElementById("meta-readtime"),
@@ -513,6 +518,9 @@
         links.forEach((link) => {
           link.setAttribute("aria-current", link === currentLink ? "true" : "false");
         });
+        if (typeof currentLink.scrollIntoView === "function" && mobileMQ.matches) {
+          currentLink.scrollIntoView({ behavior: "auto", inline: "nearest", block: "nearest" });
+        }
       };
       syncAriaCurrent();
       document.removeEventListener("scrollend", syncAriaCurrent);
@@ -531,10 +539,13 @@
             const isActive = link.getAttribute("href") === activeHref;
             link.classList.toggle("target-current", isActive);
             link.setAttribute("aria-current", isActive ? "true" : "false");
+            if (isActive && typeof link.scrollIntoView === "function" && mobileMQ.matches) {
+              link.scrollIntoView({ behavior: "auto", inline: "nearest", block: "nearest" });
+            }
           });
         }
       },
-      { rootMargin: "-25% 0px -65% 0px", threshold: 0 }
+      { rootMargin: "-15% 0px -70% 0px", threshold: 0 }
     );
     sectionEls.forEach((sec) => scrollSpyObserver.observe(sec));
   }
@@ -691,6 +702,48 @@
       applySearchFilter();
     }
   });
+
+  /* ---------------- Dynamic sticky bar offsets + mobile search toggle + back-to-top ---------------- */
+  const mobileMQ = window.matchMedia("(max-width: 720px)");
+
+  function syncStickyOffsets() {
+    const headerH = mobileMQ.matches ? 0 : (el.siteHeader?.offsetHeight || 0);
+    const navH = el.pillarNavWrap?.offsetHeight || 0;
+    document.documentElement.style.setProperty("--header-h", `${headerH}px`);
+    document.documentElement.style.setProperty("--header-offset", `${headerH + navH + 12}px`);
+  }
+
+  if (typeof ResizeObserver === "function") {
+    const ro = new ResizeObserver(syncStickyOffsets);
+    if (el.siteHeader) ro.observe(el.siteHeader);
+    if (el.pillarNavWrap) ro.observe(el.pillarNavWrap);
+  }
+  window.addEventListener("resize", syncStickyOffsets, { passive: true });
+  syncStickyOffsets();
+
+  if (el.searchToggle && el.searchBox) {
+    el.searchToggle.addEventListener("click", () => {
+      const opening = !el.searchBox.classList.contains("is-open");
+      el.searchBox.classList.toggle("is-open", opening);
+      el.searchToggle.setAttribute("aria-expanded", String(opening));
+      if (opening) {
+        el.searchInput.focus();
+      }
+      syncStickyOffsets();
+    });
+  }
+
+  if (el.backToTop) {
+    const toggleBackToTop = () => {
+      el.backToTop.hidden = window.scrollY < 450;
+    };
+    window.addEventListener("scroll", toggleBackToTop, { passive: true });
+    toggleBackToTop();
+    el.backToTop.addEventListener("click", () => {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+    });
+  }
 
   /* ---------------- Print button ---------------- */
   el.printBtn.addEventListener("click", () => {

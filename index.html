@@ -41,7 +41,7 @@
 
     <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
 
-    <header class="site-header" id="top">
+    <header class="site-header" id="site-header">
       <div class="header-inner">
         <div class="masthead-row">
           <div class="brand-block">
@@ -54,18 +54,35 @@
               <span id="meta-date">Loading issue…</span>
               <span class="meta-sep" aria-hidden="true">•</span>
               <span id="meta-readtime">— min read</span>
-              <span class="meta-sep" aria-hidden="true">•</span>
-              <span id="meta-words">— words</span>
+              <span class="meta-sep meta-words-sep" aria-hidden="true">•</span>
+              <span id="meta-words" class="meta-words">— words</span>
               <span class="meta-sep meta-updated-sep" aria-hidden="true">•</span>
               <span id="meta-updated" class="meta-updated">Updated —</span>
             </div>
+          </div>
+
+          <div class="mobile-actions" role="group" aria-label="Quick actions">
+            <button
+              id="search-toggle"
+              type="button"
+              class="icon-btn mobile-search-toggle"
+              aria-label="Filter current issue"
+              aria-expanded="false"
+              aria-controls="search-box"
+              title="Filter issue"
+            >
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.75" />
+                <path d="M13.5 13.5L17.5 17.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+              </svg>
+            </button>
           </div>
 
           <div class="toolbar-controls" role="group" aria-label="Reader controls">
             <label class="visually-hidden" for="archive-select">Select briefing issue</label>
             <select id="archive-select" class="control-select" title="Issue archive (last 60 days)"></select>
 
-            <div class="search-box">
+            <div class="search-box" id="search-box">
               <label class="visually-hidden" for="search-input">Search current issue</label>
               <svg class="search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                 <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.75" />
@@ -125,7 +142,7 @@
             <button
               id="print-btn"
               type="button"
-              class="icon-btn"
+              class="icon-btn print-btn"
               aria-label="Print or save PDF"
               title="Print / Save PDF"
             >
@@ -142,12 +159,14 @@
             </button>
           </div>
         </div>
-
-        <nav class="pillar-nav-wrap" aria-label="Briefing sections">
-          <div id="pillar-nav" class="pillar-nav"></div>
-        </nav>
       </div>
     </header>
+
+    <nav class="pillar-nav-wrap" id="pillar-nav-wrap" aria-label="Briefing sections">
+      <div class="header-inner">
+        <div id="pillar-nav" class="pillar-nav"></div>
+      </div>
+    </nav>
 
     <div id="search-status" class="search-status" role="status" aria-live="polite" hidden></div>
 
@@ -183,6 +202,25 @@
         </div>
       </footer>
     </main>
+
+    <button
+      id="back-to-top"
+      type="button"
+      class="back-to-top"
+      aria-label="Back to top"
+      title="Back to top"
+      hidden
+    >
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <path
+          d="M10 15V5M5.5 9.5 10 5l4.5 4.5"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </button>
 
     <!-- Synchronous JS archive load so file:// works without CORS errors -->
     <script src="data/issues.js"></script>
