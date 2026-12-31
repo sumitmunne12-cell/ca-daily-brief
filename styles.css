@@ -907,7 +907,22 @@ mark.search-hit {
   padding-block-end: 20px;
 }
 .library-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-block-end: 12px;
+}
+.library-search {
+  flex: 1 1 200px;
+  max-inline-size: none;
+  padding-inline: 10px;
+  cursor: text;
+}
+.lib-refs {
+  display: inline-block;
+  margin-inline-start: 6px;
+  font-size: 0.74rem;
+  color: var(--muted);
 }
 .sources-summary {
   list-style: none;

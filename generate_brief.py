@@ -912,7 +912,104 @@ def fetch_market_pulse() -> tuple[list[dict[str, Any]], str]:
         if latest_ts
         else ""
     )
+    in10y = fetch_india_10y_gsec()
+    if in10y:
+        pulse.append(in10y)
+        print(
+            f"[INFO] Market pulse {in10y['label']}: {in10y['price']}% "
+            f"({in10y['change']:+.2f} pp / 30d: {in10y.get('chg_30d_bps')} bps)"
+        )
     return pulse, market_as_of
+
+
+def parse_te_india10y_html(page_html: str) -> dict[str, Any] | None:
+    """Parse India 10Y G-Sec yield & daily/monthly change from TradingEconomics metaDesc."""
+    m_desc = re.search(r'<meta[^>]+name="description"[^>]+content="([^"]+)"', page_html, re.IGNORECASE)
+    if not m_desc:
+        return None
+    desc = html.unescape(m_desc.group(1))
+    m_y = re.search(r"India\s+10Y[^0-9]{0,40}(rose|fell|remained|stood|edged|dropped|climbed|was|at|to)\s+(?:to\s+)?(\d+\.\d+)%", desc, re.IGNORECASE)
+    if not m_y:
+        m_y = re.search(r"(\d+\.\d+)%", desc)
+        if not m_y:
+            return None
+        verb, price_raw = "", float(m_y.group(1))
+    else:
+        verb, price_raw = m_y.group(1).lower(), float(m_y.group(2))
+
+    chg_raw = 0.0
+    m_d = re.search(r"(\d+\.\d+)\s+percentage points?\s+(increase|decrease|rise|fall|drop|gain)", desc, re.IGNORECASE)
+    if m_d:
+        mag = float(m_d.group(1))
+        direction = m_d.group(2).lower()
+        chg_raw = mag if direction in ("increase", "rise", "gain") else -mag
+    elif verb in ("fell", "dropped"):
+        chg_raw = -0.0
+
+    prev_raw = price_raw - chg_raw if (price_raw - chg_raw) > 0 else price_raw
+    chg_pct = round((chg_raw / prev_raw) * 100, 2) if prev_raw else 0.0
+
+    chg_30d_bps: int | None = None
+    chg_30d_pct: float | None = None
+    m_30 = re.search(r"past month[^.]{0,60}?(risen|fallen|increased|decreased|up|down)\s+(?:by\s+)?(\d+\.\d+)\s+(?:percentage )?points?", desc, re.IGNORECASE)
+    if m_30:
+        sign = 1 if m_30.group(1).lower() in ("risen", "increased", "up") else -1
+        delta_pp = sign * float(m_30.group(2))
+        chg_30d_bps = round(delta_pp * 100)
+        ref_30 = price_raw - delta_pp
+        if ref_30 > 0:
+            chg_30d_pct = round((delta_pp / ref_30) * 100, 2)
+
+    as_of = datetime.now(IST).strftime("%d %b %Y, %I:%M %p IST")
+    m_dt = re.search(r"on\s+([A-Z][a-z]+\s+\d{1,2},\s+\d{4})", desc)
+    if m_dt:
+        try:
+            as_of = datetime.strptime(m_dt.group(1), "%B %d, %Y").strftime("%d %b %Y")
+        except ValueError:
+            pass
+
+    return {
+        "id": "in10y",
+        "label": "India 10Y G-Sec",
+        "symbol": "IN10Y",
+        "price": round(price_raw, 2),
+        "change": round(chg_raw, 2),
+        "change_pct": chg_pct,
+        "prefix": "",
+        "suffix": "%",
+        "range_low": round(min(price_raw, prev_raw), 2),
+        "range_high": round(max(price_raw, prev_raw), 2),
+        "avg_30d": None,
+        "pct_rank_30d": None,
+        "chg_5d_pct": None,
+        "chg_30d_pct": chg_30d_pct,
+        "chg_5d_bps": None,
+        "chg_30d_bps": chg_30d_bps,
+        "as_of": as_of,
+    }
+
+
+def fetch_india_10y_gsec() -> dict[str, Any] | None:
+    """Best-effort India 10Y benchmark G-Sec yield from TradingEconomics public page."""
+    try:
+        resp = requests.get(
+            "https://tradingeconomics.com/india/government-bond-yield",
+            headers={
+                "User-Agent": (
+                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                    "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+                ),
+                "Accept": "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8",
+            },
+            timeout=10,
+        )
+        if resp.status_code != 200:
+            print(f"[INFO] India 10Y G-Sec unavailable (HTTP {resp.status_code}); skipping.", file=sys.stderr)
+            return None
+        return parse_te_india10y_html(resp.text)
+    except Exception as exc:
+        print(f"[INFO] India 10Y G-Sec skipped ({type(exc).__name__}); continuing.", file=sys.stderr)
+        return None
 
 
 def fetch_india_flows() -> list[dict[str, Any]]:
@@ -1219,7 +1316,24 @@ def fetch_rss_feeds(
     return feed_sections, source_registry, feed_health
 
 
-def format_feeds_block(feed_sections: list[dict[str, Any]], group_letter: str) -> str:
+def _facts_by_source(fact_ledger: list[dict[str, Any]] | None) -> dict[str, list[str]]:
+    grouped: dict[str, list[str]] = {}
+    for f in fact_ledger or []:
+        sid = str(f.get("source_id") or "")
+        raw = str(f.get("raw") or "").strip()
+        if sid and raw and f.get("kind") == "source_fact":
+            bucket = grouped.setdefault(sid, [])
+            if len(bucket) < 6 and raw not in bucket:
+                bucket.append(raw)
+    return grouped
+
+
+def format_feeds_block(
+    feed_sections: list[dict[str, Any]],
+    group_letter: str,
+    fact_ledger: list[dict[str, Any]] | None = None,
+) -> str:
+    facts_map = _facts_by_source(fact_ledger)
     lines: list[str] = []
     for section in feed_sections:
         if group_letter not in str(section.get("group", "")):
@@ -1232,9 +1346,11 @@ def format_feeds_block(feed_sections: list[dict[str, Any]], group_letter: str) -
             lines.append("- No unique items returned.")
         else:
             for item in section_items:
-                sid = f"[{item['source_id']}] " if item.get("source_id") else ""
+                sid_raw = item.get("source_id") or ""
+                sid = f"[{sid_raw}] " if sid_raw else ""
                 snippet = item.get("summary") or "No snippet available."
-                lines.append(f"- {sid}{item['publisher']} | {item['published']} | {item['title']} | {snippet}")
+                facts_tag = f" | Facts: {', '.join(facts_map[sid_raw])}" if sid_raw in facts_map else ""
+                lines.append(f"- {sid}{item['publisher']} | {item['published']} | {item['title']} | {snippet}{facts_tag}")
         lines.append("")
     # Also include items merged from another group into this group (if any).
     merged_extras = [
@@ -1247,11 +1363,34 @@ def format_feeds_block(feed_sections: list[dict[str, Any]], group_letter: str) -
     if merged_extras:
         lines.append("### Cross-Referenced Releases")
         for item in merged_extras:
-            sid = f"[{item['source_id']}] " if item.get("source_id") else ""
+            sid_raw = item.get("source_id") or ""
+            sid = f"[{sid_raw}] " if sid_raw else ""
             snippet = item.get("summary") or "No snippet available."
-            lines.append(f"- {sid}{item['publisher']} | {item['published']} | {item['title']} | {snippet}")
+            facts_tag = f" | Facts: {', '.join(facts_map[sid_raw])}" if sid_raw in facts_map else ""
+            lines.append(f"- {sid}{item['publisher']} | {item['published']} | {item['title']} | {snippet}{facts_tag}")
         lines.append("")
     return "\n".join(lines).strip()
+
+
+def format_active_threads_block(limit: int = 10) -> str:
+    """Summarize active ongoing storylines from data/threads.json for prompt continuity."""
+    if not THREADS_JSON_PATH.exists():
+        return ""
+    try:
+        threads = json.loads(THREADS_JSON_PATH.read_text(encoding="utf-8"))
+        if not isinstance(threads, list):
+            return ""
+    except Exception:
+        return ""
+    multi = [t for t in threads if isinstance(t, dict) and len(t.get("events") or []) >= 2][:limit]
+    if not multi:
+        return ""
+    lines = ["## Ongoing Multi-Day Story Threads (connect new updates to prior context; skip unchanged repeats)"]
+    for th in multi:
+        evs = (th.get("events") or [])[-2:]
+        trail = " -> ".join(f"{e.get('date_key', '')}: {e.get('title', '')[:70]}" for e in evs)
+        lines.append(f"- **{th.get('label', 'Thread')}** ({trail})")
+    return "\n".join(lines)
 
 
 def compute_flow_regime(current_date_key: str, current_flows: list[dict[str, Any]]) -> dict[str, Any]:
@@ -1345,6 +1484,8 @@ def build_part_a_prompt(
     market_pulse: list[dict[str, Any]],
     india_flows: list[dict[str, Any]] | None = None,
     recent_headlines: list[str] | None = None,
+    fact_ledger: list[dict[str, Any]] | None = None,
+    flow_regime: dict[str, Any] | None = None,
 ) -> str:
     is_extended = now_ist.weekday() in (0, 5, 6)
     window = (
@@ -1353,8 +1494,10 @@ def build_part_a_prompt(
         else "past 24–48 hours (note exact date of each item)"
     )
     date_label = now_ist.strftime("%A, %d %B %Y")
-    feeds_block = format_feeds_block(feed_sections, "A")
-    market_block = format_market_block(market_pulse, india_flows)
+    feeds_block = format_feeds_block(feed_sections, "A", fact_ledger)
+    market_block = format_market_block(market_pulse, india_flows, flow_regime)
+    threads_txt = format_active_threads_block()
+    threads_block = f"\n{threads_txt}\n" if threads_txt else ""
     recent_block = (
         "\n## Previously Covered (Last 3 Days — avoid repeating unchanged stories; include only if there is a material update)\n"
         + "\n".join(f"- {h}" for h in recent_headlines)
@@ -1369,8 +1512,8 @@ Target length for Part 1: **1,900–2,200 tight, fully sourced words** (strictly
 
 ## Verified Live Market Snapshot (reference figures plainly as Market Snapshot — never [Snapshot])
 {market_block}
-{recent_block}
-## Feed Snapshot (Part A — cite using plain [S#] IDs without backticks; never write raw URLs)
+{threads_block}{recent_block}
+## Feed Snapshot (Part A — cite using plain [S#] IDs without backticks; copy figures strictly from each source's own snippet and `Facts:` tag; never borrow numbers across different [S#] items)
 {feeds_block}
 
 ## REQUIRED EXACT MARKDOWN STRUCTURE FOR PART 1
@@ -1482,10 +1625,14 @@ def build_part_b_prompt(
     part_a_radar_extras: str = "",
     india_flows: list[dict[str, Any]] | None = None,
     recent_headlines: list[str] | None = None,
+    fact_ledger: list[dict[str, Any]] | None = None,
+    flow_regime: dict[str, Any] | None = None,
 ) -> str:
     date_label = now_ist.strftime("%A, %d %B %Y")
-    feeds_block = format_feeds_block(feed_sections, "B")
-    market_block = format_market_block(market_pulse, india_flows)
+    feeds_block = format_feeds_block(feed_sections, "B", fact_ledger)
+    market_block = format_market_block(market_pulse, india_flows, flow_regime)
+    threads_txt = format_active_threads_block()
+    threads_block = f"\n{threads_txt}\n" if threads_txt else ""
     extras_block = (
         f"\n## Unused Part A Headlines (pick 4–5 for Quick Hits Radar so Radar covers Macro/Markets/Tax/GST too)\n{part_a_radar_extras}\n"
         if part_a_radar_extras
@@ -1505,11 +1652,11 @@ Do NOT repeat At a Glance, Spotlight, or Pillars 1–4. Do NOT contradict any fi
 
 ## Already Covered in Part 1 (for coherence & non-duplication)
 {part_a_summary}
-{recent_block}
+{threads_block}{recent_block}
 ## Verified Live Market Snapshot
 {market_block}
 {extras_block}
-## Feed Snapshot (Part B — cite using plain [S#] IDs without backticks; never write raw URLs)
+## Feed Snapshot (Part B — cite using plain [S#] IDs without backticks; copy figures strictly from each source's own snippet and `Facts:` tag; never borrow numbers across different [S#] items)
 {feeds_block}
 
 ## REQUIRED EXACT MARKDOWN STRUCTURE FOR PART 2
@@ -2003,10 +2150,20 @@ def save_issue_split(new_issue: dict[str, Any], now_ist: datetime) -> list[dict[
     index_json = json.dumps(index_entries, ensure_ascii=False, indent=2) + "\n"
     INDEX_JSON_PATH.write_text(index_json, encoding="utf-8")
 
+    lib_js_block = ""
+    if LIBRARY_JSON_PATH.exists():
+        try:
+            lib_raw = LIBRARY_JSON_PATH.read_text(encoding="utf-8").strip()
+            if lib_raw:
+                lib_js_block = f"window.CA_BRIEF_LIBRARY = {lib_raw};\n"
+        except Exception:
+            lib_js_block = ""
+
     LATEST_JS_PATH.write_text(
-        "// Auto-generated by generate_brief.py — single latest issue + tiny index.\n"
+        "// Auto-generated by generate_brief.py — single latest issue + tiny index + offline library.\n"
         f"window.CA_BRIEF_INDEX = {index_json.rstrip()};\n"
-        f"window.CA_BRIEF_LATEST = {issue_json.rstrip()};\n",
+        f"window.CA_BRIEF_LATEST = {issue_json.rstrip()};\n"
+        f"{lib_js_block}",
         encoding="utf-8",
     )
     return index_entries
@@ -2046,7 +2203,7 @@ def build_fact_ledger(
     fact_pat = re.compile(
         r"(?:₹\s*[\d,]+(?:\.\d+)?\s*(?:lakh\s*crore|crore|cr|lakh)?|"
         r"\$\s*[\d,]+(?:\.\d+)?\s*(?:trillion|billion|million|bn|tn|mn)?|"
-        r"\b\d+(?:\.\d+)?\s*(?:%|bps|bp)\b|"
+        r"\b\d+(?:\.\d+)?\s*(?:%|bps\b|bp\b)|"
         r"\bSection\s+\d+[A-Za-z0-9()/-]*)",
         re.IGNORECASE,
     )
@@ -2112,16 +2269,81 @@ THREAD_STOPWORDS = DEDUP_STOPWORDS | {
     "market", "markets", "raises", "rises", "falls", "drops", "rules", "orders", "issues",
     "updates", "launches", "approves", "opens", "closes", "effective", "update", "review",
     "policy", "data", "fy26", "fy27", "cy26", "december", "january", "india's", "global",
+    "above", "below", "keeps", "keep", "sees", "seen", "amid", "after", "near", "high", "low",
 }
 
 
+_THREAD_SYNONYMS: dict[str, str] = {
+    "fomc": "fed",
+    "federal": "fed",
+    "reserve": "fed",
+    "treasuries": "treasury",
+    "gsec": "gsec",
+    "g-sec": "gsec",
+    "gilt": "bond",
+    "indas": "indas",
+    "incometax": "incometax",
+    "cgst": "gst",
+    "igst": "gst",
+    "gstr": "gst",
+    "reits": "reit",
+    "tariffs": "tariff",
+    "yields": "yield",
+    "rates": "rate",
+    "cuts": "cut",
+    "hikes": "hike",
+    "holds": "hold",
+    "steady": "hold",
+    "unchanged": "hold",
+    "borrowings": "borrowing",
+    "deposits": "deposit",
+    "recoveries": "recovery",
+    "defaults": "default",
+    "amendments": "amendment",
+    "circulars": "circular",
+    "notifications": "notification",
+    "filings": "filing",
+    "guidelines": "guideline",
+}
+_THREAD_PHRASE_REPLACEMENTS: tuple[tuple[str, str], ...] = (
+    ("federal reserve", "fed"),
+    ("reserve bank of india", "rbi"),
+    ("reserve bank", "rbi"),
+    ("us treasury", "ustreasury"),
+    ("ind as", "indas"),
+    ("income tax", "incometax"),
+    ("financial stability report", "fsr"),
+    ("variable rate repo", "vrr"),
+    ("liquidity adjustment facility", "laf"),
+    ("foreign direct investment", "fdi"),
+    ("external commercial borrowing", "ecb"),
+    ("external commercial borrowings", "ecb"),
+    ("liberalised remittance scheme", "lrs"),
+    ("business responsibility and sustainability report", "brsr"),
+    ("real estate investment trust", "reit"),
+    ("g-sec", "gsec"),
+    ("fc-gpr", "fcgpr"),
+    ("mgt-7", "mgt7"),
+    ("aoc-4", "aoc4"),
+)
+_ROUTINE_OP_PAT = re.compile(r"\b(vrr auction|t-bill auction|underwriting auction|switch auction|money market operations|scheduled banks statement)\b", re.IGNORECASE)
+
+
 def _thread_tokens(title: str) -> set[str]:
-    clean = re.sub(r"[^a-z0-9\s]", " ", (title or "").lower())
-    return {t for t in clean.split() if len(t) >= 3 and t not in THREAD_STOPWORDS}
+    low = (title or "").lower()
+    for phrase, repl in _THREAD_PHRASE_REPLACEMENTS:
+        low = low.replace(phrase, repl)
+    clean = re.sub(r"[^a-z0-9\s]", " ", low)
+    out: set[str] = set()
+    for t in clean.split():
+        canon = _THREAD_SYNONYMS.get(t, t)
+        if len(canon) >= 3 and not canon.isdigit() and canon not in THREAD_STOPWORDS:
+            out.add(canon)
+    return out
 
 
 def update_story_threads(new_issue: dict[str, Any]) -> dict[str, list[dict[str, str]]]:
-    """Maintain 90-day longitudinal story threads in data/threads.json and return prior links per headline."""
+    """Maintain 90-day synonym-aware story threads in data/threads.json and return prior links per headline."""
     date_key = str(new_issue["date_key"])
     cutoff = (datetime.strptime(date_key, "%Y-%m-%d").date() - timedelta(days=MAX_THREADS_DAYS)).isoformat()
 
@@ -2144,6 +2366,7 @@ def update_story_threads(new_issue: dict[str, Any]) -> dict[str, list[dict[str, 
         toks = _thread_tokens(it["title"])
         if len(toks) < 2:
             continue
+        is_routine = bool(_ROUTINE_OP_PAT.search(it["title"]))
         best_thread: dict[str, Any] | None = None
         best_score = 0.0
         for th in existing_threads:
@@ -2155,8 +2378,13 @@ def update_story_threads(new_issue: dict[str, Any]) -> dict[str, list[dict[str, 
                 continue
             jacc = overlap / len(toks | th_toks)
             cont = overlap / min(len(toks), len(th_toks))
+            th_routine = bool(_ROUTINE_OP_PAT.search(str(th.get("label") or "")))
+            if is_routine or th_routine:
+                # Stricter bar so distinct routine daily auctions don't collapse into one thread.
+                if jacc < 0.62:
+                    continue
             score = max(jacc, cont * 0.72)
-            if (jacc >= 0.35 or cont >= 0.55) and score > best_score:
+            if (jacc >= 0.32 or cont >= 0.50) and score > best_score:
                 best_score = score
                 best_thread = th
 
@@ -2227,14 +2455,53 @@ _LIB_STATUTE_PATTERNS: list[tuple[str, str]] = [
 ]
 
 
-def _classify_lib_entry(text: str) -> tuple[str, str]:
-    body = next((name for name, pat in _LIB_BODY_PATTERNS if re.search(pat, text, re.IGNORECASE)), "")
-    statute = next((name for name, pat in _LIB_STATUTE_PATTERNS if re.search(pat, text, re.IGNORECASE)), "")
-    return body, statute
+_LIB_REF_PAT = re.compile(
+    r"\b(?:Section\s+\d+(?:\(\d+\))?(?:\([a-z0-9]+\))*|"
+    r"Ind\s+AS\s+\d+|"
+    r"IFRS\s+\d+|"
+    r"IAS\s+\d+|"
+    r"Form\s+(?:MGT-7A?|AOC-4|26AS|3CD|FC-GPR)|"
+    r"GSTR-\d+[A-Z]?|"
+    r"Circular\s+No\.?\s*[\w/\-]+|"
+    r"Notification\s+No\.?\s*[\w/\-]+)\b",
+    re.IGNORECASE,
+)
+
+
+def _classify_lib_entry(text: str) -> tuple[list[str], list[str], list[str]]:
+    bodies = [name for name, pat in _LIB_BODY_PATTERNS if re.search(pat, text, re.IGNORECASE)]
+    statutes = [name for name, pat in _LIB_STATUTE_PATTERNS if re.search(pat, text, re.IGNORECASE)]
+    refs: list[str] = []
+    seen_r: set[str] = set()
+    for r in _LIB_REF_PAT.findall(text):
+        norm = re.sub(r"\s+", " ", r).strip()
+        if norm.lower() not in seen_r:
+            seen_r.add(norm.lower())
+            refs.append(norm)
+            if len(refs) >= 6:
+                break
+    return bodies, statutes, refs
+
+
+def _find_official_match_url(title: str, sources: list[dict[str, Any]]) -> str:
+    toks = _thread_tokens(title)
+    if len(toks) < 2:
+        return ""
+    for src in sources:
+        url = str(src.get("url") or "")
+        if not host_matches(url, OFFICIAL_REGULATOR_DOMAINS):
+            continue
+        stoks = _thread_tokens(str(src.get("title") or ""))
+        if not stoks:
+            continue
+        overlap = len(toks & stoks)
+        if overlap >= 2 and (overlap / min(len(toks), len(stoks))) >= 0.55:
+            return url
+    return ""
 
 
 def update_regulatory_library(new_issue: dict[str, Any]) -> int:
-    """Append judicial rulings, circulars, and standards updates to data/library.json."""
+    """Append judicial rulings, circulars, and standards updates (multi-tag + refs) to data/library.json."""
     date_key = str(new_issue["date_key"])
     cutoff = (datetime.strptime(date_key, "%Y-%m-%d").date() - timedelta(days=MAX_LIBRARY_DAYS)).isoformat()
 
@@ -2248,27 +2515,33 @@ def update_regulatory_library(new_issue: dict[str, Any]) -> int:
             existing = []
 
     seen_keys = {f"{e.get('date_key')}|{_norm_headline_key(str(e.get('title', '')))}" for e in existing}
-    src_by_url = {s.get("url"): s for s in (new_issue.get("sources") or []) if isinstance(s, dict)}
+    all_sources = [s for s in (new_issue.get("sources") or []) if isinstance(s, dict)]
+    src_by_url = {s.get("url"): s for s in all_sources}
     added = 0
 
     for it in _extract_issue_items(str(new_issue.get("markdown") or ""), str(new_issue.get("spotlight_title") or "")):
-        body, statute = _classify_lib_entry(f"{it['section']} {it['title']}")
-        if not body and not statute:
+        bodies, statutes, refs = _classify_lib_entry(f"{it['section']} {it['title']}")
+        if not bodies and not statutes:
             continue
         dedup_key = f"{date_key}|{_norm_headline_key(it['title'])}"
         if dedup_key in seen_keys:
             continue
         seen_keys.add(dedup_key)
         src = src_by_url.get(it["url"]) or {}
+        primary_url = it["url"] if host_matches(it["url"], OFFICIAL_REGULATOR_DOMAINS) else _find_official_match_url(it["title"], all_sources)
         existing.append(
             {
                 "id": f"{date_key}-{added + 1}",
                 "date_key": date_key,
                 "title": it["title"],
-                "body": body or "Regulatory",
-                "statute": statute or "General",
+                "body": bodies[0] if bodies else "Regulatory",
+                "bodies": bodies or ["Regulatory"],
+                "statute": statutes[0] if statutes else "General",
+                "statutes": statutes or ["General"],
+                "refs": refs,
                 "section": it["section"],
                 "url": it["url"],
+                "primary_url": primary_url,
                 "publisher": str(src.get("publisher") or ""),
             }
         )
@@ -2281,13 +2554,24 @@ def update_regulatory_library(new_issue: dict[str, Any]) -> int:
     return len(existing)
 
 
+def _extract_numeric_tokens(text: str) -> list[float]:
+    nums: list[float] = []
+    for raw_n in re.findall(r"\d[\d,]*(?:\.\d+)?", text or ""):
+        try:
+            nums.append(float(raw_n.replace(",", "")))
+        except ValueError:
+            pass
+    return nums
+
+
 def verify_brief_integrity(
     markdown: str,
     feed_sections: list[dict[str, Any]],
     market_pulse: list[dict[str, Any]],
     facts_indexed: int = 0,
+    india_flows: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """Automated post-generation verifier catching stray tags, unlinked items, and 10x unit shifts."""
+    """Per-citation strict verifier checking ₹ lakh cr / ₹ cr / $ bn/tn / % / bps against cited sources."""
     warnings: list[str] = []
     stray_tags = re.findall(r"\[S\d+\]", markdown)
     if stray_tags:
@@ -2308,78 +2592,142 @@ def verify_brief_integrity(
     if unlinked_items:
         warnings.append(f"{unlinked_items} pillar/radar item(s) lack inline link")
 
-    # Build a normalized numeric corpus from all fetched snippets/titles + market snapshot.
-    corpus_parts: list[str] = []
+    # Per-URL numeric index (scoped verification) + global market/flow numbers.
+    per_url_nums: dict[str, list[float]] = {}
+    all_corpus_nums: list[float] = []
     for sec in feed_sections:
         for it in sec.get("items", []):
-            corpus_parts.append(str(it.get("title") or ""))
-            corpus_parts.append(str(it.get("summary") or ""))
-    for m in market_pulse:
-        corpus_parts.append(str(m.get("price", "")))
-        for k in ("change_pct", "chg_30d_pct", "chg_30d_bps", "range_low", "range_high"):
-            if m.get(k) is not None:
-                corpus_parts.append(str(m.get(k)))
-    corpus_nums: list[float] = []
-    for raw_n in re.findall(r"\d[\d,]*(?:\.\d+)?", " ".join(corpus_parts)):
-        try:
-            corpus_nums.append(float(raw_n.replace(",", "")))
-        except ValueError:
-            pass
+            url = str(it.get("link") or "").strip()
+            nums = _extract_numeric_tokens(f"{it.get('title') or ''} {it.get('summary') or ''}")
+            if url:
+                per_url_nums.setdefault(url, []).extend(nums)
+            all_corpus_nums.extend(nums)
 
-    # Check high-magnitude rupee totals ('X lakh crore') for 10x decimal-shift errors.
-    unverified_large_figures: list[str] = []
+    market_nums: list[float] = []
+    for m in market_pulse:
+        for k in ("price", "change", "change_pct", "chg_5d_pct", "chg_30d_pct", "chg_5d_bps", "chg_30d_bps", "range_low", "range_high", "avg_30d", "pct_rank_30d"):
+            v = m.get(k)
+            if v is not None:
+                try:
+                    market_nums.append(abs(float(v)))
+                except (TypeError, ValueError):
+                    pass
+    for f in india_flows or []:
+        for k in ("buy_cr", "sell_cr", "net_cr"):
+            v = f.get(k)
+            if v is not None:
+                try:
+                    market_nums.append(abs(float(v)))
+                except (TypeError, ValueError):
+                    pass
+
+    def _matches(val: float, pool: list[float], rel_tol: float = 0.02, abs_tol: float = 0.06) -> bool:
+        return any(
+            (abs(c - val) <= abs_tol) or (val > 0 and abs(c - val) / val <= rel_tol)
+            for c in pool
+            if c >= 0
+        )
+
     checked_claims = 0
     matched_claims = 0
-    for m in re.finditer(r"₹\s*([\d,]+(?:\.\d+)?)\s*lakh\s*crore", markdown, re.IGNORECASE):
-        raw_val = m.group(1)
-        try:
-            val_lc = float(raw_val.replace(",", ""))
-        except ValueError:
-            continue
-        if val_lc <= 0:
-            continue
-        checked_claims += 1
-        # Compare in lakh crore AND raw crore (1 lakh crore = 100,000 crore) with 2% tolerance.
-        val_cr = val_lc * 100_000.0
-        exact_hit = any(
-            abs(c - val_lc) / val_lc <= 0.02 or abs(c - val_cr) / val_cr <= 0.02
-            for c in corpus_nums
-            if c > 0
-        )
-        if exact_hit:
-            matched_claims += 1
-        else:
-            shifted_10x = any(
-                abs(c - val_lc * 10) / (val_lc * 10) <= 0.02
-                or abs(c - val_cr * 10) / (val_cr * 10) <= 0.02
-                or abs(c - val_lc / 10) / max(0.01, val_lc / 10) <= 0.02
-                for c in corpus_nums
-                if c > 0
-            )
-            tag = "POSSIBLE_10X_SHIFT" if shifted_10x else "UNVERIFIED"
-            entry = f"{tag}: ₹{raw_val} lakh crore"
-            if entry not in unverified_large_figures:
-                unverified_large_figures.append(entry)
-    if unverified_large_figures:
-        warnings.append("large figure check: " + "; ".join(unverified_large_figures[:5]))
+    unverified_large_figures: list[str] = []
+    cross_source_mismatches: list[str] = []
+    unverified_body_claims: list[str] = []
 
-    # Track non-blocking % / bps headline claim grounding ratio against fetched corpus.
-    unverified_pct_bps: list[str] = []
+    parent_urls: list[str] = []
+    cur_sec = ""
     for line in markdown.splitlines():
-        if not (line.startswith("- **") or line.startswith("## Deep-Dive")):
+        if line.startswith("## "):
+            cur_sec = line
+            parent_urls = []
             continue
-        for tok in re.findall(r"\b(\d+(?:\.\d+)?)\s*(%|bps)\b", line, re.IGNORECASE):
+        line_urls: list[str] = []
+        replace_markdown_links(line, lambda lbl, u: (line_urls.append(u) or f"[{lbl}]({u})"))
+        if line.startswith("- **"):
+            parent_urls = line_urls
+        active_urls = line_urls or parent_urls
+        # Skip table separator lines.
+        if re.match(r"^\|[\s:|-]+\|$", line.strip()):
+            continue
+
+        scoped_pool: list[float] = list(market_nums)
+        has_scoped_url = False
+        for u in active_urls:
+            if u in per_url_nums:
+                scoped_pool.extend(per_url_nums[u])
+                has_scoped_url = True
+        primary_pool = scoped_pool if has_scoped_url else (all_corpus_nums + market_nums)
+
+        # 1. Check high-magnitude ₹ lakh crore (with 10x shift detection).
+        for m in re.finditer(r"₹\s*([\d,]+(?:\.\d+)?)\s*lakh\s*crore", line, re.IGNORECASE):
+            raw_val = m.group(1)
             try:
-                nv = float(tok[0])
+                val_lc = float(raw_val.replace(",", ""))
+            except ValueError:
+                continue
+            if val_lc <= 0:
+                continue
+            checked_claims += 1
+            val_cr = val_lc * 100_000.0
+            if _matches(val_lc, primary_pool) or _matches(val_cr, primary_pool):
+                matched_claims += 1
+            elif _matches(val_lc, all_corpus_nums) or _matches(val_cr, all_corpus_nums):
+                lbl = f"CROSS_SOURCE: ₹{raw_val} lakh crore"
+                if lbl not in cross_source_mismatches and len(cross_source_mismatches) < 8:
+                    cross_source_mismatches.append(lbl)
+            else:
+                shifted_10x = (
+                    _matches(val_lc * 10, primary_pool)
+                    or _matches(val_cr * 10, primary_pool)
+                    or _matches(val_lc / 10, primary_pool)
+                    or _matches(val_lc * 10, all_corpus_nums)
+                    or _matches(val_cr * 10, all_corpus_nums)
+                )
+                lbl = f"{'POSSIBLE_10X_SHIFT' if shifted_10x else 'UNVERIFIED'}: ₹{raw_val} lakh crore"
+                if lbl not in unverified_large_figures:
+                    unverified_large_figures.append(lbl)
+
+        # 2. Check ₹ crore / $ billion / $ trillion claims.
+        for m in re.finditer(r"(₹|\$)\s*([\d,]+(?:\.\d+)?)\s*(crore|cr|trillion|billion|bn|tn)\b", line, re.IGNORECASE):
+            sym, raw_val, unit = m.group(1), m.group(2), m.group(3).lower()
+            try:
+                nv = float(raw_val.replace(",", ""))
+            except ValueError:
+                continue
+            if nv <= 0:
+                continue
+            checked_claims += 1
+            if _matches(nv, primary_pool):
+                matched_claims += 1
+            elif _matches(nv, all_corpus_nums):
+                lbl = f"CROSS_SOURCE: {sym}{raw_val} {unit}"
+                if lbl not in cross_source_mismatches and len(cross_source_mismatches) < 8:
+                    cross_source_mismatches.append(lbl)
+            else:
+                lbl = f"{sym}{raw_val} {unit}"
+                if lbl not in unverified_body_claims and len(unverified_body_claims) < 10:
+                    unverified_body_claims.append(lbl)
+
+        # 3. Check ALL % and bps claims across headlines AND body lines.
+        for m in re.finditer(r"\b(\d+(?:\.\d+)?)\s*(%|bps\b)", line, re.IGNORECASE):
+            try:
+                nv = float(m.group(1))
             except ValueError:
                 continue
             checked_claims += 1
-            if any(abs(c - nv) <= 0.06 for c in corpus_nums):
+            if _matches(nv, primary_pool, rel_tol=0.015, abs_tol=0.06):
                 matched_claims += 1
+            elif _matches(nv, all_corpus_nums, rel_tol=0.015, abs_tol=0.06):
+                lbl = f"CROSS_SOURCE: {m.group(1)}{m.group(2)}"
+                if lbl not in cross_source_mismatches and len(cross_source_mismatches) < 8:
+                    cross_source_mismatches.append(lbl)
             else:
-                label = f"{tok[0]}{tok[1]}"
-                if label not in unverified_pct_bps and len(unverified_pct_bps) < 8:
-                    unverified_pct_bps.append(label)
+                lbl = f"{m.group(1)}{m.group(2)}"
+                if lbl not in unverified_body_claims and len(unverified_body_claims) < 10:
+                    unverified_body_claims.append(lbl)
+
+    if unverified_large_figures:
+        warnings.append("large figure check: " + "; ".join(unverified_large_figures[:5]))
 
     grounding_score = 100 if checked_claims == 0 else round((matched_claims / checked_claims) * 100)
     for w in warnings:
@@ -2387,11 +2735,14 @@ def verify_brief_integrity(
     return {
         "passed": len(warnings) == 0,
         "grounding_score": grounding_score,
+        "checked_claims": checked_claims,
+        "matched_claims": matched_claims,
         "facts_indexed": facts_indexed,
         "stray_tags": len(stray_tags),
         "unlinked_items": unlinked_items,
         "unverified_large_figures": unverified_large_figures,
-        "unverified_pct_bps": unverified_pct_bps,
+        "cross_source_mismatches": cross_source_mismatches,
+        "unverified_body_claims": unverified_body_claims,
         "warnings": warnings,
     }
 
@@ -2450,7 +2801,9 @@ def finalize_and_save(
     replace_markdown_links(markdown, _collect_link)
     inline_link_count = len(counted_links)
 
-    verification = verify_brief_integrity(markdown, feed_sections, market_pulse, facts_indexed=facts_indexed)
+    verification = verify_brief_integrity(
+        markdown, feed_sections, market_pulse, facts_indexed=facts_indexed, india_flows=india_flows
+    )
     combined_sources = build_stored_sources(source_registry, cited_ids, cited_urls, web_sources)
     word_count = count_words(markdown)
 
@@ -2540,6 +2893,7 @@ def main() -> int:
         part_a_md = BUILD_PART_A_PATH.read_text(encoding="utf-8")
         part_a_summary = extract_part_a_summary(part_a_md)
         part_a_extras = build_part_a_radar_candidates(ctx["feed_sections"], part_a_md)
+        saved_facts = json.loads(BUILD_FACTS_PATH.read_text(encoding="utf-8")) if BUILD_FACTS_PATH.exists() else []
         prompt_b = build_part_b_prompt(
             now_ist,
             ctx["feed_sections"],
@@ -2548,6 +2902,8 @@ def main() -> int:
             part_a_extras,
             ctx.get("india_flows") or [],
             ctx.get("recent_headlines") or [],
+            saved_facts,
+            ctx.get("flow_regime") or {},
         )
         BUILD_PROMPT_B_PATH.write_text(prompt_b, encoding="utf-8")
         print(f"[INFO] Prepared build/prompt_b.md ({len(prompt_b):,} chars)")
@@ -2598,15 +2954,18 @@ def main() -> int:
             part_a_md = BUILD_PART_A_PATH.read_text(encoding="utf-8")
             part_a_summary = extract_part_a_summary(part_a_md)
             part_a_extras = build_part_a_radar_candidates(ctx["feed_sections"], part_a_md)
+            saved_facts = json.loads(BUILD_FACTS_PATH.read_text(encoding="utf-8")) if BUILD_FACTS_PATH.exists() else []
             prompt_b = build_part_b_prompt(
-            now_ist,
-            ctx["feed_sections"],
-            ctx["market_pulse"],
-            part_a_summary,
-            part_a_extras,
-            ctx.get("india_flows") or [],
-            ctx.get("recent_headlines") or [],
-        )
+                now_ist,
+                ctx["feed_sections"],
+                ctx["market_pulse"],
+                part_a_summary,
+                part_a_extras,
+                ctx.get("india_flows") or [],
+                ctx.get("recent_headlines") or [],
+                saved_facts,
+                ctx.get("flow_regime") or {},
+            )
             BUILD_PROMPT_B_PATH.write_text(prompt_b, encoding="utf-8")
             print(f"[INFO] Fallback writing Part B via {provider}/{model}...")
             if provider == "gemini":
@@ -2697,8 +3056,8 @@ def main() -> int:
         print(f"[INFO] Loaded {len(recent_headlines)} recent headline(s) for cross-day dedup")
     feed_sections, source_registry, feed_health = fetch_rss_feeds(now_ist)
     fact_ledger = build_fact_ledger(feed_sections, market_pulse, india_flows)
-    prompt_a = build_part_a_prompt(now_ist, feed_sections, market_pulse, india_flows, recent_headlines)
-    prompt_b = build_part_b_prompt(now_ist, feed_sections, market_pulse, "", "", india_flows, recent_headlines)
+    prompt_a = build_part_a_prompt(now_ist, feed_sections, market_pulse, india_flows, recent_headlines, fact_ledger, flow_regime)
+    prompt_b = build_part_b_prompt(now_ist, feed_sections, market_pulse, "", "", india_flows, recent_headlines, fact_ledger, flow_regime)
 
     if args.dry_run:
         gnews_pubs = sorted(
@@ -2767,7 +3126,7 @@ def main() -> int:
             part_a_summary = extract_part_a_summary(part_a_md)
             part_a_extras = build_part_a_radar_candidates(feed_sections, part_a_md)
             prompt_b = build_part_b_prompt(
-                now_ist, feed_sections, market_pulse, part_a_summary, part_a_extras, india_flows, recent_headlines
+                now_ist, feed_sections, market_pulse, part_a_summary, part_a_extras, india_flows, recent_headlines, fact_ledger, flow_regime
             )
             time.sleep(3)
             part_b_md, src_b, model_b, search_b = call_gemini_pass(

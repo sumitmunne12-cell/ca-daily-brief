@@ -31,6 +31,8 @@
     sourcesList: document.getElementById("sources-list"),
     libraryDrawer: document.getElementById("library-drawer"),
     libraryCount: document.getElementById("library-count"),
+    librarySearch: document.getElementById("library-search"),
+    libraryBodyFilter: document.getElementById("library-body-filter"),
     libraryFilter: document.getElementById("library-filter"),
     libraryList: document.getElementById("library-list"),
     footerModel: document.getElementById("footer-model"),
@@ -890,7 +892,10 @@
         parts.push(`${cited} cited link${cited === 1 ? "" : "s"}`);
       }
       if (meta.verification && Number.isFinite(Number(meta.verification.grounding_score))) {
-        parts.push(`${meta.verification.grounding_score}% grounded`);
+        const flags =
+          (meta.verification.unverified_large_figures?.length || 0) +
+          (meta.verification.cross_source_mismatches?.length || 0);
+        parts.push(`${meta.verification.grounding_score}% grounded${flags ? ` (${flags} flag${flags === 1 ? "" : "s"})` : ""}`);
       }
       const modelShort = String(meta.model || issue.model || "").replace(/\s*\([^)]*\)/g, "").trim();
       if (modelShort) parts.push(modelShort);
@@ -1069,44 +1074,98 @@
   });
 
   let libraryCache = null;
+  function populateLibraryFilters(data) {
+    if (el.libraryFilter) {
+      const statutes = new Set();
+      data.forEach((x) => {
+        const list = Array.isArray(x.statutes) && x.statutes.length ? x.statutes : [x.statute].filter(Boolean);
+        list.forEach((s) => statutes.add(s));
+      });
+      el.libraryFilter.innerHTML =
+        `<option value="all">All statutes (${data.length})</option>` +
+        Array.from(statutes).sort().map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+    }
+    if (el.libraryBodyFilter) {
+      const bodies = new Set();
+      data.forEach((x) => {
+        const list = Array.isArray(x.bodies) && x.bodies.length ? x.bodies : [x.body].filter(Boolean);
+        list.forEach((b) => bodies.add(b));
+      });
+      el.libraryBodyFilter.innerHTML =
+        `<option value="all">All bodies</option>` +
+        Array.from(bodies).sort().map((b) => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join("");
+    }
+  }
   function renderLibraryRows() {
     if (!el.libraryList || !Array.isArray(libraryCache)) return;
-    const filter = el.libraryFilter ? el.libraryFilter.value : "all";
-    const rows = filter === "all" ? libraryCache : libraryCache.filter((r) => r.statute === filter);
+    const statuteF = el.libraryFilter ? el.libraryFilter.value : "all";
+    const bodyF = el.libraryBodyFilter ? el.libraryBodyFilter.value : "all";
+    const q = el.librarySearch ? el.librarySearch.value.trim().toLowerCase() : "";
+    const rows = libraryCache.filter((r) => {
+      const sts = Array.isArray(r.statutes) && r.statutes.length ? r.statutes : [r.statute].filter(Boolean);
+      const bds = Array.isArray(r.bodies) && r.bodies.length ? r.bodies : [r.body].filter(Boolean);
+      if (statuteF !== "all" && !sts.includes(statuteF)) return false;
+      if (bodyF !== "all" && !bds.includes(bodyF)) return false;
+      if (q) {
+        const hay = `${r.title || ""} ${sts.join(" ")} ${bds.join(" ")} ${(r.refs || []).join(" ")}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
     el.libraryCount.textContent = String(rows.length);
     el.libraryList.innerHTML = rows
       .map((r) => {
-        const tag = [r.body, r.statute].filter(Boolean).join(" · ");
+        const sts = Array.isArray(r.statutes) && r.statutes.length ? r.statutes : [r.statute].filter(Boolean);
+        const bds = Array.isArray(r.bodies) && r.bodies.length ? r.bodies : [r.body].filter(Boolean);
+        const tag = [...bds, ...sts].filter(Boolean).join(" · ");
         const link = r.url
           ? `<a href="${escapeHtml(sanitizeUrl(r.url))}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.title)}</a>`
           : escapeHtml(r.title);
-        return `<li>${link} <span class="source-domain">(${escapeHtml(r.date_key)}${tag ? ` · ${escapeHtml(tag)}` : ""})</span></li>`;
+        const official =
+          r.primary_url && r.primary_url !== r.url
+            ? ` <a href="${escapeHtml(sanitizeUrl(r.primary_url))}" target="_blank" rel="noopener noreferrer">[Official]</a>`
+            : "";
+        const refs =
+          Array.isArray(r.refs) && r.refs.length
+            ? `<span class="lib-refs">${escapeHtml(r.refs.slice(0, 4).join(" · "))}</span>`
+            : "";
+        return `<li>${link}${official} <span class="source-domain">(${escapeHtml(r.date_key)}${tag ? ` · ${escapeHtml(tag)}` : ""})</span>${refs}</li>`;
       })
       .join("");
   }
-  if (el.libraryDrawer && /^https?:$/.test(window.location.protocol)) {
-    el.libraryDrawer.hidden = false;
-    el.libraryDrawer.addEventListener("toggle", () => {
-      if (!el.libraryDrawer.open || libraryCache) return;
-      el.libraryCount.textContent = "Loading…";
-      fetch("data/library.json", { cache: "no-store" })
-        .then((r) => (r.ok ? r.json() : []))
-        .then((data) => {
-          libraryCache = Array.isArray(data) ? data : [];
-          if (el.libraryFilter) {
-            const statutes = Array.from(new Set(libraryCache.map((x) => x.statute).filter(Boolean))).sort();
-            el.libraryFilter.innerHTML =
-              `<option value="all">All statutes (${libraryCache.length})</option>` +
-              statutes.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
-          }
+  if (el.libraryDrawer) {
+    const hasOfflineLib = Array.isArray(window.CA_BRIEF_LIBRARY) && window.CA_BRIEF_LIBRARY.length > 0;
+    const isHttp = /^https?:$/.test(window.location.protocol);
+    if (isHttp || hasOfflineLib) {
+      el.libraryDrawer.hidden = false;
+      if (hasOfflineLib && !isHttp) {
+        libraryCache = window.CA_BRIEF_LIBRARY;
+        el.libraryCount.textContent = String(libraryCache.length);
+      }
+      el.libraryDrawer.addEventListener("toggle", () => {
+        if (!el.libraryDrawer.open) return;
+        if (libraryCache) {
+          populateLibraryFilters(libraryCache);
           renderLibraryRows();
-        })
-        .catch(() => {
-          libraryCache = [];
-          el.libraryCount.textContent = "0";
-        });
-    });
-    if (el.libraryFilter) el.libraryFilter.addEventListener("change", renderLibraryRows);
+          return;
+        }
+        el.libraryCount.textContent = "Loading…";
+        fetch("data/library.json", { cache: "no-store" })
+          .then((r) => (r.ok ? r.json() : []))
+          .then((data) => {
+            libraryCache = Array.isArray(data) ? data : [];
+            populateLibraryFilters(libraryCache);
+            renderLibraryRows();
+          })
+          .catch(() => {
+            libraryCache = [];
+            el.libraryCount.textContent = "0";
+          });
+      });
+      if (el.libraryFilter) el.libraryFilter.addEventListener("change", renderLibraryRows);
+      if (el.libraryBodyFilter) el.libraryBodyFilter.addEventListener("change", renderLibraryRows);
+      if (el.librarySearch) el.librarySearch.addEventListener("input", renderLibraryRows);
+    }
   }
 
   init();
