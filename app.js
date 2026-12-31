@@ -17,6 +17,7 @@
     printBtn: document.getElementById("print-btn"),
     tickerWrap: document.getElementById("ticker-wrap"),
     tickerRow: document.getElementById("ticker-row"),
+    regimeStrip: document.getElementById("regime-strip"),
     pillarNav: document.getElementById("pillar-nav"),
     metaDate: document.getElementById("meta-date"),
     metaReadtime: document.getElementById("meta-readtime"),
@@ -28,6 +29,10 @@
     sourcesDrawer: document.getElementById("sources-drawer"),
     sourcesCount: document.getElementById("sources-count"),
     sourcesList: document.getElementById("sources-list"),
+    libraryDrawer: document.getElementById("library-drawer"),
+    libraryCount: document.getElementById("library-count"),
+    libraryFilter: document.getElementById("library-filter"),
+    libraryList: document.getElementById("library-list"),
     footerModel: document.getElementById("footer-model"),
   };
 
@@ -369,6 +374,36 @@
     });
     el.tickerRow.innerHTML = items.join("");
     el.tickerWrap.hidden = false;
+
+    if (el.regimeStrip) {
+      const regParts = [];
+      pulse.forEach((m) => {
+        const short = m.label.replace(" (oz)", "").replace(" Yield", "").replace(" Index", "");
+        if (m.chg_30d_bps != null) {
+          const s = m.chg_30d_bps > 0 ? "+" : "";
+          regParts.push(`${short} 30d ${s}${m.chg_30d_bps} bps`);
+        } else if (m.chg_30d_pct != null && ["nifty", "sp500", "usdinr", "brent", "gold"].includes(m.id)) {
+          const s = m.chg_30d_pct > 0 ? "+" : "";
+          regParts.push(`${short} 30d ${s}${Number(m.chg_30d_pct).toFixed(1)}%`);
+        } else if (m.id === "indiavix" && m.pct_rank_30d != null) {
+          regParts.push(`VIX ${m.pct_rank_30d}th pctile`);
+        }
+      });
+      const flowReg = issue?.meta?.regime || {};
+      ["FII", "DII"].forEach((k) => {
+        const r = flowReg[k];
+        if (r && r.days >= 2) {
+          const v = Number(r.net_5d_cr || 0);
+          regParts.push(`${k} ${Math.min(5, r.days)}d ${v >= 0 ? "+" : "-"}₹${Math.abs(Math.round(v)).toLocaleString("en-IN")} Cr`);
+        }
+      });
+      if (regParts.length) {
+        el.regimeStrip.innerHTML = regParts.map((t) => `<span class="ticker-item">${escapeHtml(t)}</span>`).join("");
+        el.regimeStrip.hidden = false;
+      } else {
+        el.regimeStrip.hidden = true;
+      }
+    }
   }
 
   /* ---------------- Markdown Renderers ---------------- */
@@ -522,7 +557,18 @@
           .filter(Boolean)
           .join("");
 
-        return `<article class="entry"><h3 class="entry-title">${escapeHtml(keepAcronyms(hTitle))}</h3><div class="entry-ref">${renderInline(ref || "")}</div><div class="entry-facets">${facets}</div></article>`;
+        const hKey = String(hTitle || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+        const priors = (activeIssue && activeIssue.threads && activeIssue.threads[hKey]) || [];
+        const priorHtml = priors.length
+          ? `<span class="entry-prior">Prior: ${priors
+              .map((p) => {
+                const label = String(p.date_key || "").slice(5);
+                return `<a href="?date=${escapeHtml(p.date_key)}" data-jump-date="${escapeHtml(p.date_key)}">${escapeHtml(label)}</a>`;
+              })
+              .join(" · ")}</span>`
+          : "";
+
+        return `<article class="entry"><h3 class="entry-title">${escapeHtml(keepAcronyms(hTitle))}</h3><div class="entry-ref">${renderInline(ref || "")}${priorHtml}</div><div class="entry-facets">${facets}</div></article>`;
       })
       .join("");
 
@@ -843,6 +889,9 @@
       if (Number.isFinite(cited) && cited > 0) {
         parts.push(`${cited} cited link${cited === 1 ? "" : "s"}`);
       }
+      if (meta.verification && Number.isFinite(Number(meta.verification.grounding_score))) {
+        parts.push(`${meta.verification.grounding_score}% grounded`);
+      }
       const modelShort = String(meta.model || issue.model || "").replace(/\s*\([^)]*\)/g, "").trim();
       if (modelShort) parts.push(modelShort);
       if (parts.length) return parts.join(" · ");
@@ -1010,6 +1059,54 @@
     }
 
     renderFallbackLocal(requestedDate);
+  }
+
+  el.article.addEventListener("click", (e) => {
+    const a = e.target.closest("a[data-jump-date]");
+    if (!a) return;
+    e.preventDefault();
+    loadIssueByDate(a.getAttribute("data-jump-date"), true);
+  });
+
+  let libraryCache = null;
+  function renderLibraryRows() {
+    if (!el.libraryList || !Array.isArray(libraryCache)) return;
+    const filter = el.libraryFilter ? el.libraryFilter.value : "all";
+    const rows = filter === "all" ? libraryCache : libraryCache.filter((r) => r.statute === filter);
+    el.libraryCount.textContent = String(rows.length);
+    el.libraryList.innerHTML = rows
+      .map((r) => {
+        const tag = [r.body, r.statute].filter(Boolean).join(" · ");
+        const link = r.url
+          ? `<a href="${escapeHtml(sanitizeUrl(r.url))}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.title)}</a>`
+          : escapeHtml(r.title);
+        return `<li>${link} <span class="source-domain">(${escapeHtml(r.date_key)}${tag ? ` · ${escapeHtml(tag)}` : ""})</span></li>`;
+      })
+      .join("");
+  }
+  if (el.libraryDrawer && /^https?:$/.test(window.location.protocol)) {
+    el.libraryDrawer.hidden = false;
+    el.libraryDrawer.addEventListener("toggle", () => {
+      if (!el.libraryDrawer.open || libraryCache) return;
+      el.libraryCount.textContent = "Loading…";
+      fetch("data/library.json", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : []))
+        .then((data) => {
+          libraryCache = Array.isArray(data) ? data : [];
+          if (el.libraryFilter) {
+            const statutes = Array.from(new Set(libraryCache.map((x) => x.statute).filter(Boolean))).sort();
+            el.libraryFilter.innerHTML =
+              `<option value="all">All statutes (${libraryCache.length})</option>` +
+              statutes.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+          }
+          renderLibraryRows();
+        })
+        .catch(() => {
+          libraryCache = [];
+          el.libraryCount.textContent = "0";
+        });
+    });
+    if (el.libraryFilter) el.libraryFilter.addEventListener("change", renderLibraryRows);
   }
 
   init();

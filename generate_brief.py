@@ -49,6 +49,8 @@ DATA_DIR = ROOT_DIR / "data"
 ISSUES_DIR = DATA_DIR / "issues"
 INDEX_JSON_PATH = DATA_DIR / "index.json"
 LATEST_JS_PATH = DATA_DIR / "latest.js"
+THREADS_JSON_PATH = DATA_DIR / "threads.json"
+LIBRARY_JSON_PATH = DATA_DIR / "library.json"
 
 BUILD_DIR = ROOT_DIR / "build"
 BUILD_CONTEXT_PATH = BUILD_DIR / "context.json"
@@ -57,9 +59,14 @@ BUILD_PROMPT_A_PATH = BUILD_DIR / "prompt_a.md"
 BUILD_PROMPT_B_PATH = BUILD_DIR / "prompt_b.md"
 BUILD_PART_A_PATH = BUILD_DIR / "part_a.md"
 BUILD_PART_B_PATH = BUILD_DIR / "part_b.md"
+BUILD_FACTS_PATH = BUILD_DIR / "facts.json"
 BUILD_WRITER_META_PATH = BUILD_DIR / "writer_meta.json"
 
 MAX_ARCHIVE_DAYS = 60
+MAX_THREADS_DAYS = 90
+MAX_THREADS_STORED = 120
+MAX_LIBRARY_DAYS = 180
+MAX_LIBRARY_ENTRIES = 400
 RSS_TIMEOUT_SECONDS = 15
 RSS_MAX_WORKERS = 8
 RSS_SUMMARY_MAX_CHARS = 1200
@@ -829,6 +836,33 @@ def parse_yahoo_chart_payload(payload: dict[str, Any], item: dict[str, str]) -> 
     chg_pct = round((chg_raw / prev_raw) * 100, 2) if prev_raw else 0.0
 
     window_vals = [b[2] for b in dedup_bars[-7:]] + [price_raw]
+    regime_vals = [b[2] for b in dedup_bars[-30:]] + [price_raw]
+    avg_30d = round(sum(regime_vals) / len(regime_vals), 2) if regime_vals else round(price_raw, 2)
+    pct_rank_30d = (
+        round((sum(1 for v in regime_vals if v <= price_raw) / len(regime_vals)) * 100)
+        if len(regime_vals) >= 5
+        else None
+    )
+
+    is_yield = item.get("suffix") == "%"
+    chg_5d_pct: float | None = None
+    chg_30d_pct: float | None = None
+    chg_5d_bps: int | None = None
+    chg_30d_bps: int | None = None
+    prior_bars_all = [b for b in dedup_bars if b[0] < quote_date] or dedup_bars[:-1]
+    if len(prior_bars_all) >= 5:
+        ref_5d = prior_bars_all[-5][2]
+        if ref_5d:
+            chg_5d_pct = round(((price_raw - ref_5d) / ref_5d) * 100, 2)
+            if is_yield:
+                chg_5d_bps = round((price_raw - ref_5d) * 100)
+    if len(prior_bars_all) >= 12:
+        ref_30d = prior_bars_all[0][2]
+        if ref_30d:
+            chg_30d_pct = round(((price_raw - ref_30d) / ref_30d) * 100, 2)
+            if is_yield:
+                chg_30d_bps = round((price_raw - ref_30d) * 100)
+
     return {
         "id": item["id"],
         "label": item["label"],
@@ -840,6 +874,12 @@ def parse_yahoo_chart_payload(payload: dict[str, Any], item: dict[str, str]) -> 
         "suffix": item["suffix"],
         "range_low": round(min(window_vals), 2),
         "range_high": round(max(window_vals), 2),
+        "avg_30d": avg_30d,
+        "pct_rank_30d": pct_rank_30d,
+        "chg_5d_pct": chg_5d_pct,
+        "chg_30d_pct": chg_30d_pct,
+        "chg_5d_bps": chg_5d_bps,
+        "chg_30d_bps": chg_30d_bps,
         "as_of": as_of_ist,
         "as_of_ts": quote_ts,
     }
@@ -851,7 +891,7 @@ def fetch_market_pulse() -> tuple[list[dict[str, Any]], str]:
     headers = {"User-Agent": "Mozilla/5.0 (compatible; CA-Daily-Brief/2.1)"}
 
     for item in MARKET_SYMBOLS:
-        url = f"https://query1.finance.yahoo.com/v8/finance/chart/{item['symbol']}?range=10d&interval=1d"
+        url = f"https://query1.finance.yahoo.com/v8/finance/chart/{item['symbol']}?range=1mo&interval=1d"
         try:
             resp = requests.get(url, headers=headers, timeout=12)
             resp.raise_for_status()
@@ -1214,9 +1254,58 @@ def format_feeds_block(feed_sections: list[dict[str, Any]], group_letter: str) -
     return "\n".join(lines).strip()
 
 
+def compute_flow_regime(current_date_key: str, current_flows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Compute cumulative 5d / 20d NSE FII & DII net cash flows from archived issues (deduped by trade date)."""
+    by_cat_date: dict[str, dict[str, float]] = {}
+
+    def _ingest(rows: list[dict[str, Any]]) -> None:
+        for r in rows or []:
+            cat_raw = str(r.get("category") or "").strip().upper()
+            cat = "FII" if ("FII" in cat_raw or "FPI" in cat_raw) else ("DII" if "DII" in cat_raw else "")
+            dt = str(r.get("date") or "").strip()
+            if not cat or not dt:
+                continue
+            try:
+                net = float(r.get("net_cr") or 0.0)
+            except (TypeError, ValueError):
+                continue
+            by_cat_date.setdefault(cat, {})[dt] = net
+
+    if ISSUES_DIR.exists():
+        for p in sorted(ISSUES_DIR.glob("*.json")):
+            if p.stem >= current_date_key:
+                continue
+            try:
+                data = json.loads(p.read_text(encoding="utf-8"))
+                _ingest((data.get("meta") or {}).get("india_flows") or [])
+            except Exception:
+                continue
+    _ingest(current_flows)
+
+    def _parse_nse_dt(dt_str: str) -> str:
+        for fmt in ("%d-%b-%Y", "%Y-%m-%d"):
+            try:
+                return datetime.strptime(dt_str, fmt).strftime("%Y-%m-%d")
+            except ValueError:
+                continue
+        return dt_str
+
+    summary: dict[str, Any] = {}
+    for cat, dt_map in by_cat_date.items():
+        ordered = sorted(dt_map.items(), key=lambda kv: _parse_nse_dt(kv[0]), reverse=True)
+        days = len(ordered)
+        summary[cat] = {
+            "days": days,
+            "net_5d_cr": round(sum(v for _, v in ordered[:5]), 2),
+            "net_20d_cr": round(sum(v for _, v in ordered[:20]), 2),
+        }
+    return summary
+
+
 def format_market_block(
     market_pulse: list[dict[str, Any]],
     india_flows: list[dict[str, Any]] | None = None,
+    flow_regime: dict[str, Any] | None = None,
 ) -> str:
     if not market_pulse and not india_flows:
         return "- Live market snapshot unavailable; use only verified feed data."
@@ -1225,15 +1314,27 @@ def format_market_block(
         lo = m.get("range_low", m["price"])
         hi = m.get("range_high", m["price"])
         as_of = f" · {m['as_of']}" if m.get("as_of") else ""
+        regime_parts: list[str] = []
+        if m.get("chg_30d_bps") is not None:
+            regime_parts.append(f"30d: {m['chg_30d_bps']:+d} bps")
+        elif m.get("chg_30d_pct") is not None:
+            regime_parts.append(f"30d: {m['chg_30d_pct']:+.2f}%")
+        if m.get("pct_rank_30d") is not None:
+            regime_parts.append(f"{m['pct_rank_30d']}th pctile")
+        regime_str = f", {', '.join(regime_parts)}" if regime_parts else ""
         lines.append(
             f"- {m['label']}: {m['prefix']}{m['price']:,.2f}{m['suffix']} "
-            f"({m['change_pct']:+.2f}% 1D, 7d range: {lo:,.2f}–{hi:,.2f}{as_of})"
+            f"({m['change_pct']:+.2f}% 1D, 7d: {lo:,.2f}–{hi:,.2f}{regime_str}{as_of})"
         )
     for f in india_flows or []:
         dt = f" · {f['date']}" if f.get("date") else ""
+        cat_key = "FII" if ("FII" in f["category"].upper() or "FPI" in f["category"].upper()) else "DII"
+        cum_part = ""
+        if flow_regime and cat_key in flow_regime and flow_regime[cat_key].get("days", 0) >= 2:
+            cum_part = f", {min(5, flow_regime[cat_key]['days'])}d cum: ₹{flow_regime[cat_key]['net_5d_cr']:+,.2f} cr"
         lines.append(
             f"- NSE Cash Flow ({f['category']}): Net ₹{f['net_cr']:+,.2f} crore "
-            f"(Buy ₹{f['buy_cr']:,.2f} cr / Sell ₹{f['sell_cr']:,.2f} cr{dt})"
+            f"(Buy ₹{f['buy_cr']:,.2f} cr / Sell ₹{f['sell_cr']:,.2f} cr{cum_part}{dt})"
         )
     return "\n".join(lines)
 
@@ -1911,10 +2012,280 @@ def save_issue_split(new_issue: dict[str, Any], now_ist: datetime) -> list[dict[
     return index_entries
 
 
+def build_fact_ledger(
+    feed_sections: list[dict[str, Any]],
+    market_pulse: list[dict[str, Any]],
+    india_flows: list[dict[str, Any]] | None = None,
+) -> list[dict[str, Any]]:
+    """Deterministic pre-write Fact Ledger indexing verified figures, rates, bps & statutory refs."""
+    facts: list[dict[str, Any]] = []
+    for m in market_pulse:
+        facts.append(
+            {
+                "source_id": "MARKET",
+                "kind": "benchmark",
+                "entity": m["label"],
+                "value": m["price"],
+                "unit": m.get("suffix") or m.get("prefix") or "pts",
+                "delta_1d_pct": m.get("change_pct"),
+                "chg_30d_bps": m.get("chg_30d_bps"),
+                "chg_30d_pct": m.get("chg_30d_pct"),
+            }
+        )
+    for f in india_flows or []:
+        facts.append(
+            {
+                "source_id": "NSE_FLOWS",
+                "kind": "flow",
+                "entity": f["category"],
+                "value": f["net_cr"],
+                "unit": "crore",
+                "date": f.get("date", ""),
+            }
+        )
+    fact_pat = re.compile(
+        r"(?:₹\s*[\d,]+(?:\.\d+)?\s*(?:lakh\s*crore|crore|cr|lakh)?|"
+        r"\$\s*[\d,]+(?:\.\d+)?\s*(?:trillion|billion|million|bn|tn|mn)?|"
+        r"\b\d+(?:\.\d+)?\s*(?:%|bps|bp)\b|"
+        r"\bSection\s+\d+[A-Za-z0-9()/-]*)",
+        re.IGNORECASE,
+    )
+    for sec in feed_sections:
+        for it in sec.get("items", []):
+            sid = str(it.get("source_id") or "")
+            if not sid:
+                continue
+            blob = f"{it.get('title') or ''} {it.get('summary') or ''}"
+            seen_local: set[str] = set()
+            for raw in fact_pat.findall(blob):
+                norm = re.sub(r"\s+", " ", raw).strip()
+                if norm.lower() in seen_local:
+                    continue
+                seen_local.add(norm.lower())
+                facts.append({"source_id": sid, "kind": "source_fact", "raw": norm})
+                if len(seen_local) >= 12:
+                    break
+    return facts
+
+
+def _norm_headline_key(title: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", (title or "").lower()).strip()
+
+
+def _extract_issue_items(markdown: str, spotlight_title: str) -> list[dict[str, str]]:
+    """Extract Spotlight + pillar headline items with their first verified URL."""
+    items: list[dict[str, str]] = []
+    if spotlight_title:
+        m_url = re.search(r"\]\((https?://[^)\s]+)\)", markdown.split("## 1.")[0])
+        items.append(
+            {
+                "title": spotlight_title.strip(),
+                "section": "Spotlight",
+                "url": m_url.group(1) if m_url else "",
+            }
+        )
+    cur_sec = ""
+    for line in markdown.splitlines():
+        if line.startswith("## "):
+            cur_sec = line[3:].strip()
+        elif line.startswith("- **") and re.match(r"^[1-7]\.\s+", cur_sec):
+            m_url = re.search(r"\]\((https?://[^)\s]+)\)", line)
+            title = re.sub(r"\s*\([^)]*\]\(https?://[^)]+\)[^)]*\)", "", line[2:])
+            title = re.sub(r"\s*\([^)]*Market Snapshot[^)]*\)", "", title, flags=re.IGNORECASE)
+            title = re.sub(r"\*\*", "", title).strip().rstrip(":").strip()
+            title = re.sub(r"\s+", " ", title)
+            if len(title) >= 12:
+                items.append({"title": title, "section": cur_sec, "url": m_url.group(1) if m_url else ""})
+        elif line.startswith("- **") and cur_sec.lower().startswith("quick hits"):
+            m_url = re.search(r"\]\((https?://[^)\s]+)\)", line)
+            title = re.sub(r"\s*\([^)]*\]\(https?://[^)]+\)[^)]*\)", "", line[2:])
+            title = re.sub(r"\*\*", "", title).strip().rstrip(".").strip()
+            title = re.sub(r"\s+", " ", title)
+            if len(title) >= 15:
+                items.append({"title": title, "section": "Radar", "url": m_url.group(1) if m_url else ""})
+    return items
+
+
+THREAD_STOPWORDS = DEDUP_STOPWORDS | {
+    "percent", "crore", "lakh", "billion", "million", "year", "month", "dec", "jan",
+    "feb", "mar", "apr", "jun", "jul", "aug", "sep", "oct", "nov", "2025", "2026", "2027",
+    "market", "markets", "raises", "rises", "falls", "drops", "rules", "orders", "issues",
+    "updates", "launches", "approves", "opens", "closes", "effective", "update", "review",
+    "policy", "data", "fy26", "fy27", "cy26", "december", "january", "india's", "global",
+}
+
+
+def _thread_tokens(title: str) -> set[str]:
+    clean = re.sub(r"[^a-z0-9\s]", " ", (title or "").lower())
+    return {t for t in clean.split() if len(t) >= 3 and t not in THREAD_STOPWORDS}
+
+
+def update_story_threads(new_issue: dict[str, Any]) -> dict[str, list[dict[str, str]]]:
+    """Maintain 90-day longitudinal story threads in data/threads.json and return prior links per headline."""
+    date_key = str(new_issue["date_key"])
+    cutoff = (datetime.strptime(date_key, "%Y-%m-%d").date() - timedelta(days=MAX_THREADS_DAYS)).isoformat()
+
+    existing_threads: list[dict[str, Any]] = []
+    if THREADS_JSON_PATH.exists():
+        try:
+            loaded = json.loads(THREADS_JSON_PATH.read_text(encoding="utf-8"))
+            if isinstance(loaded, list):
+                existing_threads = [t for t in loaded if isinstance(t, dict) and str(t.get("last_seen", "")) >= cutoff]
+        except Exception:
+            existing_threads = []
+
+    items = [
+        it for it in _extract_issue_items(str(new_issue.get("markdown") or ""), str(new_issue.get("spotlight_title") or ""))
+        if it["section"] != "Radar"
+    ]
+    item_thread_links: dict[str, list[dict[str, str]]] = {}
+
+    for it in items:
+        toks = _thread_tokens(it["title"])
+        if len(toks) < 2:
+            continue
+        best_thread: dict[str, Any] | None = None
+        best_score = 0.0
+        for th in existing_threads:
+            th_toks = set(th.get("tokens") or [])
+            if not th_toks:
+                continue
+            overlap = len(toks & th_toks)
+            if overlap < 2:
+                continue
+            jacc = overlap / len(toks | th_toks)
+            cont = overlap / min(len(toks), len(th_toks))
+            score = max(jacc, cont * 0.72)
+            if (jacc >= 0.35 or cont >= 0.55) and score > best_score:
+                best_score = score
+                best_thread = th
+
+        if best_thread is not None:
+            priors = [
+                {"date_key": ev["date_key"], "title": ev["title"], "url": ev.get("url", "")}
+                for ev in best_thread.get("events", [])
+                if ev.get("date_key") != date_key
+            ][-3:]
+            if priors:
+                item_thread_links[_norm_headline_key(it["title"])] = priors
+            events = [ev for ev in best_thread.get("events", []) if ev.get("date_key") != date_key]
+            events.append({"date_key": date_key, "title": it["title"], "section": it["section"], "url": it["url"]})
+            best_thread["events"] = events[-12:]
+            best_thread["last_seen"] = date_key
+            best_thread["tokens"] = sorted(set(best_thread.get("tokens") or []) | toks)[:18]
+        else:
+            tid = re.sub(r"[^a-z0-9]+", "-", it["title"].lower()).strip("-")[:42] or f"th-{date_key}"
+            existing_threads.append(
+                {
+                    "id": tid,
+                    "label": truncate_words(it["title"], 72),
+                    "first_seen": date_key,
+                    "last_seen": date_key,
+                    "tokens": sorted(toks)[:14],
+                    "events": [{"date_key": date_key, "title": it["title"], "section": it["section"], "url": it["url"]}],
+                }
+            )
+
+    existing_threads.sort(key=lambda t: (len(t.get("events") or []), str(t.get("last_seen") or "")), reverse=True)
+    existing_threads = existing_threads[:MAX_THREADS_STORED]
+    THREADS_JSON_PATH.parent.mkdir(parents=True, exist_ok=True)
+    THREADS_JSON_PATH.write_text(json.dumps(existing_threads, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return item_thread_links
+
+
+_LIB_BODY_PATTERNS: list[tuple[str, str]] = [
+    ("Supreme Court", r"\bSupreme Court\b"),
+    ("High Court", r"\bHigh Court\b"),
+    ("ITAT", r"\bITAT\b"),
+    ("GSTAT", r"\bGSTAT\b"),
+    ("CESTAT", r"\bCESTAT\b"),
+    ("NCLAT", r"\bNCLAT\b"),
+    ("NCLT", r"\bNCLT\b"),
+    ("RBI", r"\bRBI\b|Reserve Bank of India"),
+    ("SEBI", r"\bSEBI\b"),
+    ("CBDT", r"\bCBDT\b"),
+    ("CBIC", r"\bCBIC\b"),
+    ("MCA", r"\bMCA\b|Ministry of Corporate Affairs"),
+    ("IBBI", r"\bIBBI\b"),
+    ("ICAI", r"\bICAI\b"),
+    ("NFRA", r"\bNFRA\b"),
+    ("FASB", r"\bFASB\b"),
+    ("PCAOB", r"\bPCAOB\b"),
+    ("IASB / IFRS", r"\bIASB\b|\bIFRS\b"),
+    ("Federal Reserve", r"\bFOMC\b|Federal Reserve"),
+]
+
+_LIB_STATUTE_PATTERNS: list[tuple[str, str]] = [
+    ("Income-tax Act", r"income tax|Section\s+(?:9|36|37|43B|148|14A)\b|ITAT|CBDT|TDS|DTAA|faceless assessment|transfer pricing"),
+    ("GST / Indirect Tax", r"\bGST\b|GSTAT|GSTR|CGST|IGST|\bITC\b|input tax credit|CBIC|CESTAT|customs|Modvat|excise"),
+    ("IBC / Insolvency", r"\bIBC\b|IBBI|NCLT|NCLAT|CIRP|insolvency|liquidation"),
+    ("FEMA / Cross-Border", r"\bFEMA\b|FC-GPR|FIRMS|\bECB\b|\bLRS\b|\bODI\b|\bFDI\b|forex"),
+    ("SEBI Regulations", r"\bSEBI\b|LODR|ICDR|\bAIF\b|REIT|buyback|insider trading"),
+    ("Companies Act / MCA", r"\bMCA\b|Companies Act|AOC-4|MGT-7|ROC"),
+    ("Ind AS / Audit / GAAP", r"Ind AS|US GAAP|\bIFRS\b|NFRA|CARO|PCAOB|FASB|peer review|statutory audit"),
+    ("ESG / BRSR", r"\bBRSR\b|\bESG\b|sustainability disclosure"),
+]
+
+
+def _classify_lib_entry(text: str) -> tuple[str, str]:
+    body = next((name for name, pat in _LIB_BODY_PATTERNS if re.search(pat, text, re.IGNORECASE)), "")
+    statute = next((name for name, pat in _LIB_STATUTE_PATTERNS if re.search(pat, text, re.IGNORECASE)), "")
+    return body, statute
+
+
+def update_regulatory_library(new_issue: dict[str, Any]) -> int:
+    """Append judicial rulings, circulars, and standards updates to data/library.json."""
+    date_key = str(new_issue["date_key"])
+    cutoff = (datetime.strptime(date_key, "%Y-%m-%d").date() - timedelta(days=MAX_LIBRARY_DAYS)).isoformat()
+
+    existing: list[dict[str, Any]] = []
+    if LIBRARY_JSON_PATH.exists():
+        try:
+            loaded = json.loads(LIBRARY_JSON_PATH.read_text(encoding="utf-8"))
+            if isinstance(loaded, list):
+                existing = [e for e in loaded if isinstance(e, dict) and str(e.get("date_key", "")) >= cutoff]
+        except Exception:
+            existing = []
+
+    seen_keys = {f"{e.get('date_key')}|{_norm_headline_key(str(e.get('title', '')))}" for e in existing}
+    src_by_url = {s.get("url"): s for s in (new_issue.get("sources") or []) if isinstance(s, dict)}
+    added = 0
+
+    for it in _extract_issue_items(str(new_issue.get("markdown") or ""), str(new_issue.get("spotlight_title") or "")):
+        body, statute = _classify_lib_entry(f"{it['section']} {it['title']}")
+        if not body and not statute:
+            continue
+        dedup_key = f"{date_key}|{_norm_headline_key(it['title'])}"
+        if dedup_key in seen_keys:
+            continue
+        seen_keys.add(dedup_key)
+        src = src_by_url.get(it["url"]) or {}
+        existing.append(
+            {
+                "id": f"{date_key}-{added + 1}",
+                "date_key": date_key,
+                "title": it["title"],
+                "body": body or "Regulatory",
+                "statute": statute or "General",
+                "section": it["section"],
+                "url": it["url"],
+                "publisher": str(src.get("publisher") or ""),
+            }
+        )
+        added += 1
+
+    existing.sort(key=lambda e: (str(e.get("date_key") or ""), str(e.get("body") or "")), reverse=True)
+    existing = existing[:MAX_LIBRARY_ENTRIES]
+    LIBRARY_JSON_PATH.parent.mkdir(parents=True, exist_ok=True)
+    LIBRARY_JSON_PATH.write_text(json.dumps(existing, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return len(existing)
+
+
 def verify_brief_integrity(
     markdown: str,
     feed_sections: list[dict[str, Any]],
     market_pulse: list[dict[str, Any]],
+    facts_indexed: int = 0,
 ) -> dict[str, Any]:
     """Automated post-generation verifier catching stray tags, unlinked items, and 10x unit shifts."""
     warnings: list[str] = []
@@ -1945,6 +2316,9 @@ def verify_brief_integrity(
             corpus_parts.append(str(it.get("summary") or ""))
     for m in market_pulse:
         corpus_parts.append(str(m.get("price", "")))
+        for k in ("change_pct", "chg_30d_pct", "chg_30d_bps", "range_low", "range_high"):
+            if m.get(k) is not None:
+                corpus_parts.append(str(m.get(k)))
     corpus_nums: list[float] = []
     for raw_n in re.findall(r"\d[\d,]*(?:\.\d+)?", " ".join(corpus_parts)):
         try:
@@ -1954,6 +2328,8 @@ def verify_brief_integrity(
 
     # Check high-magnitude rupee totals ('X lakh crore') for 10x decimal-shift errors.
     unverified_large_figures: list[str] = []
+    checked_claims = 0
+    matched_claims = 0
     for m in re.finditer(r"₹\s*([\d,]+(?:\.\d+)?)\s*lakh\s*crore", markdown, re.IGNORECASE):
         raw_val = m.group(1)
         try:
@@ -1962,6 +2338,7 @@ def verify_brief_integrity(
             continue
         if val_lc <= 0:
             continue
+        checked_claims += 1
         # Compare in lakh crore AND raw crore (1 lakh crore = 100,000 crore) with 2% tolerance.
         val_cr = val_lc * 100_000.0
         exact_hit = any(
@@ -1969,7 +2346,9 @@ def verify_brief_integrity(
             for c in corpus_nums
             if c > 0
         )
-        if not exact_hit:
+        if exact_hit:
+            matched_claims += 1
+        else:
             shifted_10x = any(
                 abs(c - val_lc * 10) / (val_lc * 10) <= 0.02
                 or abs(c - val_cr * 10) / (val_cr * 10) <= 0.02
@@ -1984,13 +2363,35 @@ def verify_brief_integrity(
     if unverified_large_figures:
         warnings.append("large figure check: " + "; ".join(unverified_large_figures[:5]))
 
+    # Track non-blocking % / bps headline claim grounding ratio against fetched corpus.
+    unverified_pct_bps: list[str] = []
+    for line in markdown.splitlines():
+        if not (line.startswith("- **") or line.startswith("## Deep-Dive")):
+            continue
+        for tok in re.findall(r"\b(\d+(?:\.\d+)?)\s*(%|bps)\b", line, re.IGNORECASE):
+            try:
+                nv = float(tok[0])
+            except ValueError:
+                continue
+            checked_claims += 1
+            if any(abs(c - nv) <= 0.06 for c in corpus_nums):
+                matched_claims += 1
+            else:
+                label = f"{tok[0]}{tok[1]}"
+                if label not in unverified_pct_bps and len(unverified_pct_bps) < 8:
+                    unverified_pct_bps.append(label)
+
+    grounding_score = 100 if checked_claims == 0 else round((matched_claims / checked_claims) * 100)
     for w in warnings:
         print(f"[WARN] Verifier: {w}", file=sys.stderr)
     return {
         "passed": len(warnings) == 0,
+        "grounding_score": grounding_score,
+        "facts_indexed": facts_indexed,
         "stray_tags": len(stray_tags),
         "unlinked_items": unlinked_items,
         "unverified_large_figures": unverified_large_figures,
+        "unverified_pct_bps": unverified_pct_bps,
         "warnings": warnings,
     }
 
@@ -2023,6 +2424,8 @@ def finalize_and_save(
     market_as_of: str,
     feed_health: dict[str, Any],
     india_flows: list[dict[str, Any]] | None = None,
+    flow_regime: dict[str, Any] | None = None,
+    facts_indexed: int = 0,
 ) -> int:
     date_key = now_ist.strftime("%Y-%m-%d")
     date_label = now_ist.strftime("%A, %d %B %Y")
@@ -2047,7 +2450,7 @@ def finalize_and_save(
     replace_markdown_links(markdown, _collect_link)
     inline_link_count = len(counted_links)
 
-    verification = verify_brief_integrity(markdown, feed_sections, market_pulse)
+    verification = verify_brief_integrity(markdown, feed_sections, market_pulse, facts_indexed=facts_indexed)
     combined_sources = build_stored_sources(source_registry, cited_ids, cited_urls, web_sources)
     word_count = count_words(markdown)
 
@@ -2068,6 +2471,7 @@ def finalize_and_save(
         "exa_items": feed_health.get("exa_items", 0),
         "firecrawl_enriched": feed_health.get("firecrawl_enriched", 0),
         "india_flows": india_flows or [],
+        "regime": flow_regime or {},
         "verification": verification,
     }
 
@@ -2087,14 +2491,21 @@ def finalize_and_save(
         "sources": combined_sources,
     }
 
-    verifier_label = "OK" if verification["passed"] else f"{len(verification['warnings'])} warn"
+    item_threads = update_story_threads(new_issue)
+    if item_threads:
+        new_issue["threads"] = item_threads
+    lib_total = update_regulatory_library(new_issue)
+    meta_info["library_entries"] = lib_total
+    meta_info["threaded_items"] = len(item_threads)
+
+    verifier_label = f"OK ({verification['grounding_score']}%)" if verification["passed"] else f"{len(verification['warnings'])} warn"
     saved_index = save_issue_split(new_issue, now_ist)
     print(
         f"[INFO] Saved data/issues/{date_key}.json ({word_count:,} words, "
         f"{inline_link_count} verified inline citations, {len(combined_sources)} sources, "
         f"{feed_health['feeds_ok']}/{feed_health['feeds_total']} feeds, "
         f"exa={feed_health.get('exa_items', 0)}, firecrawl={feed_health.get('firecrawl_enriched', 0)}, "
-        f"verifier={verifier_label}). "
+        f"threads={len(item_threads)}, library={lib_total}, verifier={verifier_label}). "
         f"Archive count: {len(saved_index)}."
     )
     return 0
@@ -2263,6 +2674,8 @@ def main() -> int:
             market_as_of=ctx["market_as_of"],
             feed_health=ctx["feed_health"],
             india_flows=ctx.get("india_flows") or [],
+            flow_regime=ctx.get("flow_regime") or {},
+            facts_indexed=int(ctx.get("facts_indexed") or 0),
         )
 
     # Fetch data (shared by --dry-run, --prepare, and standalone single-command mode).
@@ -2278,10 +2691,12 @@ def main() -> int:
     )
     market_pulse, market_as_of = fetch_market_pulse()
     india_flows = fetch_india_flows()
+    flow_regime = compute_flow_regime(date_key, india_flows)
     recent_headlines = load_recent_headlines(date_key, days=3)
     if recent_headlines:
         print(f"[INFO] Loaded {len(recent_headlines)} recent headline(s) for cross-day dedup")
     feed_sections, source_registry, feed_health = fetch_rss_feeds(now_ist)
+    fact_ledger = build_fact_ledger(feed_sections, market_pulse, india_flows)
     prompt_a = build_part_a_prompt(now_ist, feed_sections, market_pulse, india_flows, recent_headlines)
     prompt_b = build_part_b_prompt(now_ist, feed_sections, market_pulse, "", "", india_flows, recent_headlines)
 
@@ -2295,7 +2710,7 @@ def main() -> int:
         )
         print(
             f"[INFO] Dry run OK | Market quotes: {len(market_pulse)} (as of {market_as_of or 'n/a'}) "
-            f"| FII/DII: {len(india_flows)} rows | Recent dedup: {len(recent_headlines)} "
+            f"| FII/DII: {len(india_flows)} rows | Facts ledger: {len(fact_ledger)} | Recent dedup: {len(recent_headlines)} "
             f"| Feeds: {feed_health['feeds_ok']}/{feed_health['feeds_total']} "
             f"| Failed: {feed_health['failed_feeds'] or 'none'} "
             f"| Exa: {feed_health['exa_items']} items "
@@ -2311,8 +2726,9 @@ def main() -> int:
 
     if args.prepare:
         BUILD_DIR.mkdir(parents=True, exist_ok=True)
-        for stale in (BUILD_PART_A_PATH, BUILD_PART_B_PATH, BUILD_PROMPT_B_PATH, BUILD_WRITER_META_PATH):
+        for stale in (BUILD_PART_A_PATH, BUILD_PART_B_PATH, BUILD_PROMPT_B_PATH, BUILD_FACTS_PATH, BUILD_WRITER_META_PATH):
             stale.unlink(missing_ok=True)
+        BUILD_FACTS_PATH.write_text(json.dumps(fact_ledger, ensure_ascii=False), encoding="utf-8")
         BUILD_CONTEXT_PATH.write_text(
             json.dumps(
                 {
@@ -2320,6 +2736,8 @@ def main() -> int:
                     "market_pulse": market_pulse,
                     "market_as_of": market_as_of,
                     "india_flows": india_flows,
+                    "flow_regime": flow_regime,
+                    "facts_indexed": len(fact_ledger),
                     "recent_headlines": recent_headlines,
                     "feed_sections": _json_safe_sections(feed_sections),
                     "source_registry": source_registry,
@@ -2331,7 +2749,7 @@ def main() -> int:
         )
         BUILD_SYSTEM_PATH.write_text(SYSTEM_INSTRUCTION, encoding="utf-8")
         BUILD_PROMPT_A_PATH.write_text(prompt_a, encoding="utf-8")
-        print(f"[INFO] Prepared build/context.json & prompt_a.md ({len(prompt_a):,} chars)")
+        print(f"[INFO] Prepared build/context.json, facts.json ({len(fact_ledger)} facts) & prompt_a.md ({len(prompt_a):,} chars)")
         return 0
 
     # Standalone single-command mode (Gemini primary -> optional OpenRouter fallback).
@@ -2390,6 +2808,8 @@ def main() -> int:
         market_as_of=market_as_of,
         feed_health=feed_health,
         india_flows=india_flows,
+        flow_regime=flow_regime,
+        facts_indexed=len(fact_ledger),
     )
 
 

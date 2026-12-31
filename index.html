@@ -165,6 +165,7 @@
     <div id="ticker-wrap" class="ticker-wrap" hidden>
       <div class="container">
         <div id="ticker-row" class="ticker-row" aria-label="Market snapshot"></div>
+        <div id="regime-strip" class="regime-strip" aria-label="30-day macro context" hidden></div>
       </div>
     </div>
 
@@ -203,6 +204,20 @@
           <span id="sources-count" class="sources-count">0</span>
         </summary>
         <div id="sources-list" class="sources-groups"></div>
+      </details>
+
+      <details id="library-drawer" class="sources-drawer library-drawer" hidden>
+        <summary class="sources-summary">
+          <span>Regulatory &amp; Case-Law Library</span>
+          <span id="library-count" class="sources-count">Browse</span>
+        </summary>
+        <div class="library-panel">
+          <div class="library-toolbar">
+            <label class="visually-hidden" for="library-filter">Filter by statute</label>
+            <select id="library-filter" class="ctrl-select"></select>
+          </div>
+          <ol id="library-list" class="sources-list"></ol>
+        </div>
       </details>
 
       <footer class="site-footer">
