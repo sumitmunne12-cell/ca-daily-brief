@@ -66,6 +66,8 @@ jobs:
       - name: Stage 2a — Write Part A with Claude Pro
         if: steps.guard.outputs.skip != 'true' && steps.creds.outputs.has_claude == 'true'
         continue-on-error: true
+        env:
+          CLAUDE_CODE_EFFORT_LEVEL: ${{ vars.CLAUDE_EFFORT || 'medium' }}
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -75,7 +77,7 @@ jobs:
             Follow every instruction and accuracy/citation rule strictly.
             Write ONLY the clean Markdown output for Part 1 to build/part_a.md.
             Do NOT modify any other file and do NOT add preamble or commentary.
-          claude_args: "--max-turns 6 --allowedTools Read,Write${{ vars.CLAUDE_MODEL && format(' --model {0}', vars.CLAUDE_MODEL) || '' }}"
+          claude_args: "--max-turns 6 --allowedTools Read,Write --model ${{ vars.CLAUDE_MODEL || 'claude-opus-5-6' }}"
 
       - name: Prepare Part B prompt (with Part A summary & Radar extras)
         if: steps.guard.outputs.skip != 'true' && steps.creds.outputs.has_claude == 'true'
@@ -94,6 +96,8 @@ jobs:
       - name: Stage 2b — Write Part B with Claude Pro
         if: steps.guard.outputs.skip != 'true' && steps.creds.outputs.has_claude == 'true' && steps.check_a.outputs.ready == 'true'
         continue-on-error: true
+        env:
+          CLAUDE_CODE_EFFORT_LEVEL: ${{ vars.CLAUDE_EFFORT || 'medium' }}
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -103,7 +107,7 @@ jobs:
             Follow every instruction and accuracy/citation rule strictly.
             Write ONLY the clean Markdown output for Part 2 to build/part_b.md.
             Do NOT modify any other file and do NOT add preamble or commentary.
-          claude_args: "--max-turns 6 --allowedTools Read,Write${{ vars.CLAUDE_MODEL && format(' --model {0}', vars.CLAUDE_MODEL) || '' }}"
+          claude_args: "--max-turns 6 --allowedTools Read,Write --model ${{ vars.CLAUDE_MODEL || 'claude-opus-5-6' }}"
 
       - name: Stage 2c — Fallback to Gemini/OpenRouter for any missing part
         if: steps.guard.outputs.skip != 'true'
@@ -128,7 +132,7 @@ jobs:
       - name: Stage 3 — Resolve [S#] citations, verify figures & save archive
         if: steps.guard.outputs.skip != 'true'
         env:
-          CLAUDE_MODEL: ${{ vars.CLAUDE_MODEL }}
+          CLAUDE_MODEL: ${{ vars.CLAUDE_MODEL || 'claude-opus-5-6' }}
         run: python generate_brief.py --finalize
 
       - name: Commit updated archive to main
