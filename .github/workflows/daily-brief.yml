@@ -47,7 +47,59 @@ jobs:
         if: steps.guard.outputs.skip != 'true'
         run: pip install -r requirements.txt
 
-      - name: Generate daily CA briefing
+      - name: Check available writer credentials
+        if: steps.guard.outputs.skip != 'true'
+        id: creds
+        env:
+          HAS_CLAUDE: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+        run: |
+          echo "has_claude=${HAS_CLAUDE}" >> "$GITHUB_OUTPUT"
+
+      - name: Stage 1 — Fetch market data, RSS, Exa & Firecrawl
+        if: steps.guard.outputs.skip != 'true'
+        env:
+          EXA_API_KEY: ${{ secrets.EXA_API_KEY }}
+          FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
+        run: python generate_brief.py --prepare
+
+      - name: Stage 2a — Write Part A with Claude Pro
+        if: steps.guard.outputs.skip != 'true' && steps.creds.outputs.has_claude == 'true'
+        continue-on-error: true
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            Read build/system_instruction.md and build/prompt_a.md completely.
+            Follow every instruction and accuracy/citation rule strictly.
+            Write ONLY the clean Markdown output for Part 1 to build/part_a.md.
+            Do NOT modify any other file and do NOT add preamble or commentary.
+          claude_args: "--max-turns 8 --allowedTools Read,Write"
+
+      - name: Prepare Part B prompt (with Part A summary & Radar extras)
+        if: steps.guard.outputs.skip != 'true' && steps.creds.outputs.has_claude == 'true'
+        id: check_a
+        run: |
+          if [ -s build/part_a.md ] && [ "$(wc -w < build/part_a.md)" -ge 400 ]; then
+            python generate_brief.py --prepare-b
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Stage 2b — Write Part B with Claude Pro
+        if: steps.guard.outputs.skip != 'true' && steps.creds.outputs.has_claude == 'true' && steps.check_a.outputs.ready == 'true'
+        continue-on-error: true
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            Read build/system_instruction.md and build/prompt_b.md completely.
+            Follow every instruction and accuracy/citation rule strictly.
+            Write ONLY the clean Markdown output for Part 2 to build/part_b.md.
+            Do NOT modify any other file and do NOT add preamble or commentary.
+          claude_args: "--max-turns 8 --allowedTools Read,Write"
+
+      - name: Stage 2c — Fallback to Gemini/OpenRouter for any missing part
         if: steps.guard.outputs.skip != 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -56,7 +108,22 @@ jobs:
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
           ENABLE_SEARCH_GROUNDING: ${{ vars.ENABLE_SEARCH_GROUNDING }}
-        run: python generate_brief.py
+        run: |
+          A_OK=0
+          B_OK=0
+          [ -s build/part_a.md ] && [ "$(wc -w < build/part_a.md)" -ge 400 ] && A_OK=1
+          [ -s build/part_b.md ] && [ "$(wc -w < build/part_b.md)" -ge 400 ] && B_OK=1
+          if [ "$A_OK" -eq 1 ] && [ "$B_OK" -eq 1 ]; then
+            echo "Both parts written cleanly by Claude Pro; skipping fallback."
+            exit 0
+          fi
+          python generate_brief.py --write-fallback
+
+      - name: Stage 3 — Resolve [S#] citations, verify figures & save archive
+        if: steps.guard.outputs.skip != 'true'
+        env:
+          CLAUDE_MODEL: ${{ vars.CLAUDE_MODEL }}
+        run: python generate_brief.py --finalize
 
       - name: Commit updated archive to main
         if: steps.guard.outputs.skip != 'true'

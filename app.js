@@ -177,8 +177,10 @@
   }
 
   function renderInline(raw) {
+    // Unwrap backticks around markdown citations so legacy issues don't render monospace chips
+    const unwrapped = String(raw || "").replace(/`(\s*\[[^\]]+\]\([^)]+\)(?:\s*[,;·]\s*\[[^\]]+\]\([^)]+\))*\s*)`/g, "$1");
     const links = [];
-    let t = replaceMarkdownLinks(raw, (label, url) => {
+    let t = replaceMarkdownLinks(unwrapped, (label, url) => {
       const safe = sanitizeUrl(url);
       const token = `\u0000L${links.length}\u0000`;
       const attrs = safe === "#" ? "" : ' target="_blank" rel="noopener noreferrer"';
@@ -550,8 +552,21 @@
     return `<section id="${id}" class="brief-section" tabindex="-1"><h2 class="section-heading">${escapeHtml(title)}</h2><div class="cal-row cal-head" aria-hidden="true"><div>Date</div><div>Body</div><div>Event</div></div>${rows}</section>`;
   }
 
+  function stripFencedBlocks(rawLines) {
+    const out = [];
+    let inFence = false;
+    for (const line of rawLines) {
+      if (/^\s*```/.test(line)) {
+        inFence = !inFence;
+        continue;
+      }
+      if (!inFence) out.push(line);
+    }
+    return out;
+  }
+
   function renderBrief(markdown) {
-    const lines = String(markdown || "").replace(/\r\n/g, "\n").split("\n");
+    const lines = stripFencedBlocks(String(markdown || "").replace(/\r\n/g, "\n").split("\n"));
     const sections = [];
     let cur = null;
     for (const line of lines) {

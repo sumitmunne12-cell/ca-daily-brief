@@ -4,11 +4,14 @@ An automated, **$0/month**, zero-build static web app and daily publishing pipel
 
 Covers Indian & global macroeconomics, markets & deals, direct tax & litigation, GST & customs, corporate law/SEBI/IBC/FEMA, accounting/audit/ESG, and real estate.
 
-Uses **Google's direct Gemini API (`GEMINI_API_KEY`)** in RSS-only mode by default (free-tier friendly, no billing required). Live search grounding is opt-in via `ENABLE_SEARCH_GROUNDING=true`, and `OPENROUTER_API_KEY` acts as an optional automatic fallback if all Gemini models fail.
+Uses **your existing Claude Pro subscription (`CLAUDE_CODE_OAUTH_TOKEN`)** via `anthropics/claude-code-action` as primary writer, with **free-tier Gemini (`GEMINI_API_KEY`)** and optional **OpenRouter (`OPENROUTER_API_KEY`)** as automatic fallback. Optionally upgrades discovery and table/PDF extraction using **Exa AI** (\$10/mo free credits) and **Firecrawl** (1,000 free credits/mo).
 
 ## Project Structure
 
-- `generate_brief.py` — Fetches 8 Yahoo Finance market benchmarks (deduplicating stale/duplicate bars) and 20 official, financial-press, tax, and Google News RSS feeds in parallel. Deduplicates overlapping stories, enriches top public non-paywalled direct releases (`rbi.org.in`, `sebi.gov.in`, `federalreserve.gov`, `taxguru.in`), assigns deterministic `[S#]` citation IDs, generates Part A + Part B with Part A→B coherence context, resolves every `[S#]` tag to its exact publisher URL, and writes the rolling 60-day archive.
+- `generate_brief.py` — 3-stage pipeline (also runnable standalone):
+  - `--prepare`: Fetches 8 Yahoo Finance benchmarks, 20 RSS feeds in parallel (+ optional Exa semantic search for direct publisher URLs), enriches top official releases & PDFs via optional Firecrawl Markdown extraction (fallback to stdlib `HTMLParser`), deduplicates, assigns `[S#]` IDs, writes `build/context.json` + `build/prompt_a.md`.
+  - `--prepare-b` / `--write-fallback`: Builds `build/prompt_b.md` with Part A→B coherence summary + unused Part A Radar items; fills any missing part via Gemini/OpenRouter if Claude Pro is absent or hits quota.
+  - `--finalize`: Sanitizes Markdown, resolves `[S#]` deterministically to exact URLs, runs `verify_brief_integrity()` (flags stray tags, unlinked items, and possible `10×` `lakh crore` shifts), and updates `data/`.
 - `requirements.txt` — Minimal dependencies (`requests`, `feedparser`).
 - `data/index.json` — Lightweight 60-day manifest for fast archive navigation (fetched first on `http:`/`https:`).
 - `data/issues/YYYY-MM-DD.json` — Standalone per-day JSON edition containing `meta` (feed health, search mode, citation count, model, market timestamp), `market_pulse`, `markdown`, and grouped `sources` (`cited`, `official`, `other`).
@@ -29,11 +32,15 @@ Uses **Google's direct Gemini API (`GEMINI_API_KEY`)** in RSS-only mode by defau
 
 3. **Configure secrets & optional variables**
    - Open **Settings → Secrets and variables → Actions → New repository secret**:
-     - `GEMINI_API_KEY` — your Google AI Studio API key.
-     - `OPENROUTER_API_KEY` *(optional)* — fallback key.
+     - `CLAUDE_CODE_OAUTH_TOKEN` *(recommended — uses your existing Claude Pro)*: run `claude setup-token` locally once and paste the token.
+     - `EXA_API_KEY` *(optional, \$0 free tier)*: free signup at [exa.ai](https://exa.ai/) (\$10/mo free credits).
+     - `FIRECRAWL_API_KEY` *(optional, \$0 free tier)*: free signup at [firecrawl.dev](https://firecrawl.dev/) (1,000 free credits/mo).
+     - `GEMINI_API_KEY` *(backup/fallback)*: your free Google AI Studio API key.
+     - `OPENROUTER_API_KEY` *(optional secondary fallback)*.
    - *(Optional)* Under the **Variables** tab:
+     - `CLAUDE_MODEL` (optional override for Claude Pro label/args)
      - `GEMINI_MODEL` (default: `gemini-3.8-flash`)
-     - `AI_PROVIDER` (`gemini` or `openrouter`)
+     - `AI_PROVIDER` (`gemini` or `openrouter` for fallback mode)
      - `OPENROUTER_MODEL` (default: `google/gemini-3.8-flash`)
      - `ENABLE_SEARCH_GROUNDING` (default: `false`; set `true` only if billing/quota supports search grounding)
 
