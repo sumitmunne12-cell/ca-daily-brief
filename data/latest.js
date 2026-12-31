@@ -3,59 +3,61 @@ window.CA_BRIEF_INDEX = [
   {
     "date_key": "2026-12-31",
     "date_label": "Thursday, 31 December 2026",
-    "generated_at": "31 Dec 2026, 03:32 PM IST",
-    "word_count": 5652,
-    "spotlight_title": "Global Yield Pressures Meet Tariff Realignment: Deciphering India's Macro-Financial Matrix at Year-End 2026",
+    "generated_at": "31 Dec 2026, 04:20 PM IST",
+    "word_count": 5772,
+    "spotlight_title": "RBI Financial Stability Report Dec 2026: Macro Resilience Meets Tightening Liquidity & Emerging AI Systemic Risks",
     "is_sample": false
   }
 ];
 window.CA_BRIEF_LATEST = {
   "date_key": "2026-12-31",
   "date_label": "Thursday, 31 December 2026",
-  "generated_at": "31 Dec 2026, 03:32 PM IST",
-  "word_count": 5652,
-  "model": "gemini-3.6-flash (rss-free-tier) + gemini-3.8-flash (rss-free-tier)",
+  "generated_at": "31 Dec 2026, 04:20 PM IST",
+  "word_count": 5772,
+  "inline_citations": 202,
+  "model": "gemini-3.6-flash (rss-only)",
   "provider": "gemini",
   "is_sample": false,
-  "spotlight_title": "Global Yield Pressures Meet Tariff Realignment: Deciphering India's Macro-Financial Matrix at Year-End 2026",
+  "spotlight_title": "RBI Financial Stability Report Dec 2026: Macro Resilience Meets Tightening Liquidity & Emerging AI Systemic Risks",
+  "meta": {
+    "feeds_ok": 19,
+    "feeds_total": 20,
+    "failed_feeds": [
+      "US Federal Reserve Press Releases"
+    ],
+    "search_mode": "rss-only",
+    "inline_citations": 202,
+    "model": "gemini-3.6-flash (rss-only)",
+    "market_as_of": "31 Dec 2026, 04:10 PM IST",
+    "raw_items": 224,
+    "unique_items": 208
+  },
   "market_pulse": [
     {
       "id": "nifty",
       "label": "Nifty 50",
       "symbol": "^NSEI",
-      "price": 25260.4,
-      "change": 181.75,
-      "change_pct": 0.72,
+      "price": 25309.9,
+      "change": 231.25,
+      "change_pct": 0.92,
       "prefix": "",
       "suffix": "",
-      "series": [
-        25465.2,
-        25526.0,
-        25280.4,
-        25390.65,
-        25274.85,
-        25078.65,
-        25260.4
-      ]
+      "range_low": 25078.65,
+      "range_high": 25526.0,
+      "as_of": "31 Dec 2026, 03:41 PM IST"
     },
     {
       "id": "sensex",
       "label": "Sensex",
       "symbol": "^BSESN",
-      "price": 81546.42,
-      "change": 0.0,
-      "change_pct": 0.0,
+      "price": 82115.24,
+      "change": 568.82,
+      "change_pct": 0.7,
       "prefix": "",
       "suffix": "",
-      "series": [
-        82831.56,
-        82965.33,
-        82179.2,
-        82519.08,
-        82181.98,
-        81546.42,
-        81546.42
-      ]
+      "range_low": 81546.42,
+      "range_high": 82965.33,
+      "as_of": "31 Dec 2026, 03:42 PM IST"
     },
     {
       "id": "sp500",
@@ -66,34 +68,22 @@ window.CA_BRIEF_LATEST = {
       "change_pct": -0.84,
       "prefix": "",
       "suffix": "",
-      "series": [
-        7349.16,
-        7318.07,
-        7378.44,
-        7430.93,
-        7418.97,
-        7393.4,
-        7331.44
-      ]
+      "range_low": 7318.07,
+      "range_high": 7430.93,
+      "as_of": "31 Dec 2026, 03:01 AM IST"
     },
     {
       "id": "gold",
       "label": "Gold (oz)",
       "symbol": "GC=F",
-      "price": 3575.3,
-      "change": 41.7,
-      "change_pct": 1.18,
+      "price": 3574.9,
+      "change": 41.3,
+      "change_pct": 1.17,
       "prefix": "$",
       "suffix": "",
-      "series": [
-        3607.3,
-        3618.6,
-        3646.7,
-        3603.1,
-        3564.2,
-        3533.6,
-        3575.3
-      ]
+      "range_low": 3533.6,
+      "range_high": 3646.7,
+      "as_of": "31 Dec 2026, 03:34 PM IST"
     },
     {
       "id": "usdinr",
@@ -104,395 +94,996 @@ window.CA_BRIEF_LATEST = {
       "change_pct": -0.12,
       "prefix": "₹",
       "suffix": "",
-      "series": [
-        92.38,
-        92.75,
-        92.85,
-        92.84,
-        93.5,
-        93.57,
-        93.46
-      ]
+      "range_low": 92.38,
+      "range_high": 93.57,
+      "as_of": "31 Dec 2026, 03:30 PM IST"
     },
     {
       "id": "brent",
       "label": "Brent Crude",
       "symbol": "BZ=F",
-      "price": 88.89,
-      "change": 1.86,
-      "change_pct": 2.14,
+      "price": 88.9,
+      "change": 1.87,
+      "change_pct": 2.15,
       "prefix": "$",
       "suffix": "",
-      "series": [
-        93.9,
-        90.65,
-        90.8,
-        90.15,
-        89.37,
-        87.03,
-        88.89
-      ]
+      "range_low": 87.03,
+      "range_high": 93.9,
+      "as_of": "31 Dec 2026, 03:34 PM IST"
     },
     {
       "id": "us10y",
       "label": "US 10Y Yield",
       "symbol": "^TNX",
       "price": 5.06,
-      "change": 0.0,
-      "change_pct": 0.0,
+      "change": -0.01,
+      "change_pct": -0.16,
       "prefix": "",
       "suffix": "%",
-      "series": [
-        5.01,
-        5.01,
-        5.03,
-        5.03,
-        5.04,
-        5.06,
-        5.06
-      ]
+      "range_low": 5.01,
+      "range_high": 5.06,
+      "as_of": "31 Dec 2026, 01:29 AM IST"
     },
     {
       "id": "dxy",
       "label": "DXY Index",
       "symbol": "DX-Y.NYB",
-      "price": 106.92,
-      "change": -0.08,
-      "change_pct": -0.07,
+      "price": 106.98,
+      "change": -0.02,
+      "change_pct": -0.01,
       "prefix": "",
       "suffix": "",
-      "series": [
-        106.11,
-        106.37,
-        106.06,
-        106.4,
-        106.81,
-        107.0,
-        106.92
-      ]
+      "range_low": 106.06,
+      "range_high": 107.0,
+      "as_of": "31 Dec 2026, 04:10 PM IST"
     }
   ],
-  "markdown": "## At a Glance\n\n| Pillar | Development | Key Metric / Date | Takeaway |\n| :--- | :--- | :--- | :--- |\n| **Macroeconomics** | FOMC hawkish minutes elevate US 10Y yield while India prepares for multi-country tariff cuts under ECTA, EFTA, and UK trade deals. | US 10Y: 5.06%, China PMI: 49.5 (Dec 31, 2026) | Tight global financial conditions contrast with domestic trade policy acceleration and tariff reductions effective January 1, 2027. |\n| **Markets & Deals** | Indian primary equity markets close 2026 with record fundraising of ₹1.98 lakh crore while secondary markets witness buyback recalibrations. | Nifty 50: 25,260.40 (+0.72%), Vedanta ₹3.4k Cr Buyback | Institutional liquidity remains robust for high-quality corporate actions, despite selective post-listing valuation adjustments. |\n| **Direct Tax & Litigation** | Supreme Court refers Section 197 lower TDS validity to a larger bench; CBDT extends foreign asset disclosure timeline. | FAST-DS Extended: Jan 31, 2027 | Cross-border tax compliance tightens alongside jurisdictional friction on penalty stays during pending assessment appeals. |\n| **Indirect Tax & GST** | GSTAT reconstitutes national benches for full rollout from January 4, 2027; high-profile GST demand notices served to financial majors. | LIC: ₹506 Cr, ICICI Bank: ₹229 Cr Notice | Quasi-judicial tax infrastructure matures; tribunals strike down arbitrary assessment metrics based solely on electricity usage. |\n| **Corporate Law & SEBI** | SEBI releases year-end overhaul of primary market, listing, and asset management frameworks via multiple amendment regulations. | SEBI Regulations Gazette (Dec 31, 2026) | Stricter governance, reporting, and capital-raising guidelines take effect across market intermediaries entering FY27. |\n| **Accounting & ESG** | MNRE awards 5 MW turbine clearance to Adani Wind while Budget 2027 targets ₹1.2 trillion rooftop solar expansion with battery storage. | 1,000 MW Order Pipeline (Dec 31, 2026) | Domestic renewable manufacturing scale accelerates Ind AS capital expenditure disclosures and carbon offset accounting. |\n| **Real Estate & Infra** | Central government evaluates ₹16 trillion high-speed rail corridor expansion as D2C logistics shift predominantly to prepaid models. | 4,000 km HSR Network Proposed (Dec 30, 2026) | Long-term infrastructure allocation pairs with immediate structural working capital gains in commercial supply chain networks. |\n\n---\n\n## Deep-Dive Spotlight: Global Yield Pressures Meet Tariff Realignment: Deciphering India's Macro-Financial Matrix at Year-End 2026\n\n### What Happened & Key Numbers\nAs calendar year 2026 draws to a close, global macro markets are contending with a hawkish stance from the US Federal Reserve alongside persistent industrial contraction in East Asia. The release of the December 8–9 FOMC meeting minutes sent US 10-year Treasury yields pushing up to 5.06%, solidifying expectations of elevated global borrowing costs through early 2027. Concurrently, China’s official NBS Manufacturing Purchasing Managers' Index (PMI) registered at 49.5 in December 2026—marking the third consecutive month of contraction—while its non-manufacturing index edged back to 50.0. \n\nAgainst this volatile external backdrop, domestic Indian financial markets exhibited notable resilience. The Nifty 50 advanced 0.72% to close at 25,260.40, even as the USD/INR currency pair traded at ₹93.46 (-0.12%) and Brent Crude spiked 2.14% to $88.89 per barrel. On the domestic fiscal and policy front, India's Ministry of Finance officially notified sweeping revisions to customs duty schedules under the Economic Cooperation and Trade Agreement (ECTA) with Australia, the EFTA agreement with Norway, and preferential tariff tranches under the India-UK trade pact, all taking effect on January 1, 2027.\n\n### How It Transmits\nThe transmission mechanism operates through three distinct channels: monetary, trade, and corporate balance sheets. \n\n1. **Monetary Channel:** The elevated US 10-year yield (5.06%) and DXY Index (106.92) widen the yield differential between US Treasuries and Indian Sovereign Bonds (where the 10-year benchmark yield traded at 7.2964%). This dynamic restricts the Reserve Bank of India’s operational room to ease systemic liquidity, forcing the central bank to rely on short-term fine-tuning tools—evidenced by the ₹50,000 crore 1-day Variable Rate Repo (VRR) auction conducted on December 31, 2026, which saw bids of ₹42,060 crore allotted at a weighted average rate of 6.11%.\n2. **Trade Channel:** The duty reductions taking effect on January 1, 2027, across Australian coal, Norwegian industrial components, and British spirits directly lower landing costs for imported inputs. For domestic manufacturers, reduced input tariffs mitigate the cost-push inflationary pressures originating from crude oil ($88.89/bbl) and imported commodities.\n3. **Corporate Balance Sheet Channel:** Higher foreign borrowing costs constrain external commercial borrowing (ECB) routes for Indian corporates. Consequently, domestic investment activity relies heavily on local bond markets and equity fundraising, where primary markets set a record by raising ₹1.98 lakh crore across 141 mainboard listings in CY2026.\n\n### Second-Order Effects & What to Watch\nOver a 3-to-6-month horizon, the divergence between US rate persistence and Indian domestic expansion will test corporate profit margins. In imported capital-intensive sectors—such as renewable energy, automotive, and heavy manufacturing—the immediate reduction in import duties from Australia and European partners will offset foreign exchange translation losses resulting from a softer rupee (₹93.46/USD). However, domestic consumer-facing sectors may face margin compression if elevated energy prices ($88.89 Brent) feed into transportation costs.\n\nKey indicators to monitor through Q1 FY27 include:\n- The Reserve Bank of India’s stance on managing systemic banking liquidity during peak corporate tax payment cycles, particularly given the elevated money market weighted average overnight rate of 6.07%.\n- FII flows into Indian debt and equity instruments following the global portfolio rebalancing triggered by 5%+ US sovereign yields.\n- Domestic corporate earnings guidance for Q3 FY27, specifically evaluating whether duty cuts on raw materials translate into operating margin expansion under Ind AS financial disclosures.\n\n---\n\n## 1. Macroeconomics (India & Global)\n\n- **FOMC December Minutes Signal Persistent Rate Elevation as US 10Y Yield Reaches 5.06% (Federal Reserve Press Release, Dec 31, 2026):**\n  - **Numbers & Context:** The Federal Open Market Committee (FOMC) released the minutes of its December 8–9, 2026 meeting on December 31 at 00:30 IST. The document highlighted participant concerns over sticky core inflation, upholding the target range for the federal funds rate and maintaining additional capital buffer requirements for large banks through December 31, 2027. In response, the US 10-year Treasury yield held at 5.06% (7-day range: 5.01%–5.06%), while the S&P 500 slipped 0.84% to 7,331.44 and the US Dollar Index (DXY) settled at 106.92 (-0.07%).\n  - **Why It Matters:** The Fed's commitment to higher-for-longer policy rates tightens cross-border dollar liquidity and widens the capital cost parity for emerging market sovereigns. For Indian corporate issuers, foreign currency debt refinancing will carry substantially higher interest burdens, driving a structural shift toward domestic rupee-denominated bond issuances and commercial bank credit.\n\n- **India-Australia ECTA, EFTA & UK Trade Agreement Tariff Reductions Effective January 1, 2027 (Ministry of Finance / Economic Times, Dec 31, 2026):**\n  - **Numbers & Context:** The Central Board of Indirect Taxes and Customs (CBIC) notified revised customs duty schedules across imported goods from Australia (under ECTA) and Norway (under the EFTA trade deal), taking effect January 1, 2027. Concurrently, the next tranche of tariff reductions under the India-UK trade arrangement lowers duties on premium British spirits and select industrial machinery. These adjustments coincide with India's electronics exports reaching $45.59 billion during April–November 2026, on track to cross $60 billion by FY27-end.\n  - **Why It Matters:** Strategic tariff rollbacks on critical industrial raw materials and capital goods reduce input costs for domestic value-add industries. Lowering landed import costs helps insulate domestic operating margins against external energy price spikes and supports export competitiveness across engineering and electronic manufacturing services (EMS).\n\n- **China NBS Manufacturing PMI Edges Up to 49.5 in December 2026, Remaining in Contraction (NBS China / Reuters, Dec 31, 2026):**\n  - **Numbers & Context:** China’s official National Bureau of Statistics (NBS) Manufacturing PMI rose to 49.5 in December 2026 from 49.2 in November, but remained below the neutral 50.0 mark for the third consecutive month. The Non-Manufacturing PMI improved to 50.0 (up from 49.5), driven by a seasonal rebound in services. High-tech manufacturing continued to expand, whereas traditional sub-sectors pulled down the aggregate figure amidst sluggish domestic consumer demand.\n  - **Why It Matters:** Continued contraction in Chinese factory output signals weak structural demand for global industrial metals and intermediate goods, maintaining downward pressure on global supply-chain prices. For Indian manufacturers, this persistent Chinese slowdown limits import-parity pricing power in metals and chemicals, even as domestic capital expenditure cycles remain firm.\n\n- **RBI Injects Fine-Tuning Liquidity via Overnight VRR Auction Amid Tight Money Market Conditions (RBI Press Release, Dec 31, 2026):**\n  - **Numbers & Context:** The Reserve Bank of India conducted an Overnight Variable Rate Repo (VRR) auction under the Liquidity Adjustment Facility (LAF) on December 31, 2026, offering a notified amount of ₹50,000 crore. Total bids received and allotted stood at ₹42,060 crore at a cut-off rate of 6.02% and a weighted average rate of 6.11%. Money market operations data for December 30 showed total overnight segment volume of ₹6,78,187.30 crore at a weighted average rate of 6.07% (call money range: 4.80%–8.40%).\n  - **Why It Matters:** The under-subscription of the VRR facility relative to the notified limit, alongside an overnight call rate ceiling reaching 8.40%, underscores localized liquidity tightness in the Indian banking system due to year-end balance sheet tax outflows. Banks are leaning on RBI window operations to manage short-term Liquidity Coverage Ratio (LCR) buffers without bidding up corporate commercial paper yields aggressively.\n\n---\n\n## 2. Markets, FII/DII & Corporate Deals\n\n- **Indian Equity Primary Market Achieves Record ₹1.98 Lakh Crore Raised via Mainboard IPOs in CY2026 (Pantomath / ET / NDTV Profit, Dec 31, 2026):**\n  - **Numbers & Context:** Capital market data for CY2026 reveals that 141 Indian companies raised a record ₹1.98 lakh crore through mainboard Initial Public Offerings (IPOs), nearly doubling the liquidity absorbed in prior calendar years. Citigroup topped investment banking league tables by managing six major offerings worth ₹62,699 crore—including filings for Reliance Jio, NSE, Carlsberg, and OYO. Market infrastructure studies project primary market fundraising could scale to ₹4 lakh crore in CY2027, anchored by upcoming listings including PhonePe and Razorpay.\n  - **Why It Matters:** Record primary fundraising demonstrates deep domestic institutional asset allocation, driven by persistent SIP inflows into mutual funds that offset foreign institutional investor (FII) selling. However, secondary market pricing power faces dilution risks as substantial equity paper supply competes for system liquidity, requiring institutional investors to apply stricter earnings-yield underwriting criteria.\n\n- **Vedanta Aluminium Announces ₹3,400 Crore Share Buyback Opening January 1, 2027 (Mint Markets / Company Disclosure, Dec 31, 2026):**\n  - **Numbers & Context:** Vedanta Aluminium authorized an equity share buyback of up to 8 crore shares at a fixed price of ₹425 per share, representing a total transaction value of ₹3,400 crore. The tender offer opens on January 1, 2027, and closes on January 7, 2027. The offer price reflects a 21% premium over the stock's closing price on December 30, 2026, executed via the tender offer route on exchange mechanisms.\n  - **Why It Matters:** Corporate buybacks at significant premiums signal management's view of valuation undervaluation while distributing excess operational cash reserves to shareholders in a tax-efficient manner. Investors must evaluate post-buyback promoter shareholding shifts, capital structure leverage changes, and the impact on return on equity (RoE) metrics under Ind AS 33 earnings-per-share calculations.\n\n- **Patanjali Foods Rebounds 8% Following 23% Single-Day Sell-off Triggered by Buyback Deferral (Mint Markets / StockEdge, Dec 31, 2026):**\n  - **Numbers & Context:** Shares of Patanjali Foods surged 8% on December 31, partially recovering from a 23% single-day crash in the preceding trading session. Over the trailing 30-day period, the stock remains down 38%. The volatility ensued after the board decided to pause its proposed ₹965 crore share buyback plan. Technical scans on December 30 showed the stock closing 4.9% below its Volume Weighted Average Price (VWAP), indicating heavy institutional distribution prior to Thursday's relief rebound.\n  - **Why It Matters:** Sudden changes in capital allocation decisions severely disrupt market confidence, leading to rapid repricing of corporate governance risk premiums. Sudden cancellation or deferral of capital return programs subjects corporate balance sheets to enhanced investor scrutiny regarding underlying cash flow availability, working capital commitments, and liquidity reserves.\n\n- **NTPC Green Energy Plans ₹3,000 Crore 10-Year Bond Issuance in January 2027 (ET Markets / Merchant Banker Poll, Dec 31, 2026):**\n  - **Numbers & Context:** NTPC Green Energy, the renewable energy subsidiary of state-run NTPC Ltd, announced plans to raise ₹3,000 crore ($321 million) through a 10-year private placement bond issuance scheduled for January 2027. This marks the entity’s second debt market sale in FY27, backed by firm commitments from institutional credit investors to fund ongoing solar and wind portfolio execution.\n  - **Why It Matters:** Renewable energy infrastructure developers are increasingly locking in long-dated domestic bond funding to match the asset-liability profile of 25-year Power Purchase Agreements (PPAs). Secured long-term domestic debt shields renewable SPVs from currency risks associated with foreign debt, establishing clear benchmark pricing for ESG-aligned corporate paper in domestic debt markets.\n\n---\n\n## 3. Direct Tax & Litigation\n\n- **Supreme Court Refers Section 197 Lower TDS Certificate Dispute for Non-Residents to Larger Bench (Supreme Court Judgment / CAclubindia, Dec 31, 2026):**\n  - **Numbers & Context:** A two-judge bench of the Supreme Court of India delivered a split verdict regarding the statutory scope and binding jurisdiction of Assessing Officers under Section 197 of the Income-tax Act, 1961, when issuing lower or nil Tax Deducted at Source (TDS) certificates to non-resident payees. Due to the divergence on whether tentative treaty relief can be evaluated at the Section 197 stage without a full assessment, the matter has been formally referred to a larger Supreme Court Bench for definitive adjudication.\n  - **Why It Matters:** Section 197 proceedings govern international remittance cash flows and cross-border working capital efficiency. The split verdict leaves non-resident payees facing administrative uncertainty regarding withholding tax rates on cross-border service fees, royalties, and dividend distributions, potentially increasing cash tie-ups under peak statutory withholding taxes (Section 195) pending larger bench resolution.\n\n- **CBDT Extends Foreign Asset Disclosure Deadline Under FAST-DS Scheme to January 31, 2027 (CBDT Press Release / CNBC TV18, Dec 30-31, 2026):**\n  - **Numbers & Context:** The Central Board of Direct Taxes (CBDT) extended the compliance deadline for taxpayers to declare undisclosed foreign assets and overseas income under the Foreign Asset Compliance Scheme (FAST-DS) from December 31, 2026, to January 31, 2027. The administrative extension coincides with the formal transition in CBDT leadership, as Senior Revenue Service officer Sunil Kumar Singh takes charge as Chairman of the CBDT effective January 1, 2027.\n  - **Why It Matters:** Taxpayers with foreign bank accounts, overseas ESOPs, or international trust beneficiary holdings obtain a final operational window to rectify omissions without triggering penal prosecution under the Black Money (Undisclosed Foreign Income and Assets) and Imposition of Tax Act, 2015. Financial institutions holding foreign custodial accounts face heightened reporting obligations under CRS/FATCA exchange protocols.\n\n- **Supreme Court Reaffirms Deductibility of Warranty Provisions Calculated on Historical Data under Section 37 (Supreme Court Judgment / CAclubindia, Dec 31, 2026):**\n  - **Numbers & Context:** The Supreme Court ruled that accrued provisions for product warranty claims made by manufacturing enterprises are fully deductible as business expenditure under Section 37(1) of the Income-tax Act, 1961, provided the provision is quantified using a scientifically validated method based on historical claim data. The apex court rejected Revenue contention that such provisions represent contingent liabilities.\n  - **Why It Matters:** The decision reinforces established accounting principles (Ind AS 37 / AS 29) within income tax assessment proceedings. Manufacturing OEMs in auto, electronics, and consumer durables can maintain warranty reserves without facing recurring disallowances and tax penalty demands, preserving cash flow alignment between corporate financial statements and tax filings.\n\n- **High Courts Diverge on Validity of Section 270A Penalty Proceedings During Pending Assessment Appeals (Karnataka, Bombay & Kerala HCs / TaxGuru, Dec 31, 2026):**\n  - **Numbers & Context:** A wave of High Court rulings delivered on December 31 revealed a jurisdictional split concerning penalty notices under Section 270A (under-reporting/misreporting of income). The Karnataka High Court and Bombay High Court issued stays on Section 270A and Section 271D penalty proceedings while quantum assessment appeals remain pending before the CIT(A). Conversely, the Kerala High Court and Rajasthan High Court held that statutory provisions do not impose an automatic bar on initiating penalty proceedings during the pendency of a quantum appeal.\n  - **Why It Matters:** The conflicting HC rulings create regional operational disparities for corporate taxpayers contesting income adjustments. In jurisdictions permitting simultaneous penalty enforcement, taxpayers face demands equal to 50% to 200% of disputed tax amounts prior to obtaining a final determination on the underlying merits of the assessment, increasing litigation risk and capital requirements.\n\n---\n\n## 4. Indirect Tax, GST & Customs\n\n- **GSTAT Reconstitutes National Benches and Case Allocation Framework Effective January 4, 2027 (GSTAT Administrative Order / A2Z Taxcorp, Dec 31, 2026):**\n  - **Numbers & Context:** The President of the Goods and Services Tax Appellate Tribunal (GSTAT) issued a comprehensive order reconstituting national benches, revising case allocation rules, and establishing subject-matter categorizations across state and principal benches effective January 4, 2027. The structural reorganization establishes specialized benches for complex disputes involving cross-border services, input tax credit (ITC) mismatches, and anti-profiteering matters.\n  - **Why It Matters:** The operational launch of reconstituted GSTAT benches provides the first dedicated appellate forum to resolve over seven years of accumulated GST litigation. Corporates can transition long-standing tax disputes out of overburdened High Courts under Article 226, unlocking substantial contingent liability reserves and clarifying tax positions across supply chain operations.\n\n- **GSTAT Lucknow Quashes GST Demand Based Exclusively on Electricity Consumption Metrics (GSTAT Lucknow Bench Ruling / TaxGuru, Dec 31, 2026):**\n  - **Numbers & Context:** The Goods and Services Tax Appellate Tribunal (Lucknow Bench) ruled that indirect tax demands alleging unrecorded production and clandestine removal cannot be sustained if based solely on mathematical extrapolations of electricity consumption. The Tribunal held that electricity input ratios act merely as corroborative indicators and cannot substitute for tangible evidence of unrecorded raw material purchases, labor deployment, or physical transport.\n  - **Why It Matters:** This ruling establishes an evidentiary threshold against arbitrary tax assessments on manufacturing entities. Field officers cannot issue multi-crore GST demand notices relying exclusively on utility bills without substantiating actual material inflows and unregistered sales channels, safeguarding energy-intensive industrial operations from arbitrary tax demands.\n\n- **LIC and ICICI Bank Served Major GST Demand Notices Totaling ₹735 Crore (Corporate Regulatory Filings / Mint / INN, Dec 31, 2026):**\n  - **Numbers & Context:** Life Insurance Corporation of India (LIC) disclosed receiving a GST demand notice of ₹506 crore from state tax authorities regarding the alleged non-reversal of Input Tax Credit on exempt policyholder allocations. Concurrently, ICICI Bank faced a ₹229 crore GST demand notice relating to the taxability of service charges levied on minimum balance non-maintenance fees and inter-branch transactions during past assessment periods.\n  - **Why It Matters:** High-value tax notices against major financial institutions highlight aggressive year-end revenue enforcement targeting systemic financial services practices. These disputes center on interpretation of exempt versus taxable banking services under Section 17(2) of the CGST Act, carrying potential earnings impact through provision requirements under Ind AS 37 if appeals are delayed.\n\n- **Ministry of Finance Extends Customs Duty Exemption on Raw Sugar Imports Until July 31, 2027 (CBIC Notification / ChiniMandi, Dec 31, 2026):**\n  - **Numbers & Context:** The Central Government extended the basic customs duty (BCD) exemption on raw sugar imports through July 31, 2027 (previously expiring March 31, 2027). The extension coincides with the Ministry of Consumer Affairs extending sugar stock-holding limits for bulk industrial consumers (confectionery, beverage, and food processing units) through March 31, 2027, to manage domestic food supply reserves amidst potential El Niño weather risks across 263 agricultural districts.\n  - **Why It Matters:** Duty-free raw sugar imports allow domestic refineries to import raw stock, re-process, and meet domestic consumption requirements without triggering cost-push price shocks. Bulk industrial users must maintain tight inventory audit records to comply with mandatory stock limits, balancing working capital allocation against potential regulatory enforcement actions.\n\n## 5. Corporate Law, SEBI, IBC & FEMA\n\n- **SEBI Notifies ICDR and LODR Year-End Amendments to Tighten Disclosure and Governance Frameworks (31 December 2026 / Gazette Notifications):**\n  - **Numbers & Context:** The Securities and Exchange Board of India notified the SEBI (Issue of Capital and Disclosure Requirements) (Second Amendment) Regulations, 2026, alongside the SEBI (Listing Obligations and Disclosure Requirements) (Fourth Amendment) Regulations, 2026. Simultaneously, amendments were gazetted for Alternative Investment Funds (AIF Fourth Amendment), Stock Exchanges and Clearing Corporations (SECC), Custodians (Second Amendment), and Depositories and Participants.\n  - **Why It Matters:** The simultaneous release of amendments across primary issuance, ongoing disclosure, and market infrastructure institutions establishes enhanced pre-issue due diligence and harmonises institutional reporting. For listed entities, the LODR Fourth Amendment refines disclosure thresholds around material events and director appointments, while the ICDR revisions tighten procedural norms for draft offer filings, promoter contribution lock-ins, and anchor allocations entering calendar year 2027.\n\n- **RBI Establishes Centralized Digital Repository for Legacy FC-GPR Filings in FIRMS Portal (31 December 2026 / RBI/2026-27/360 A.P. (DIR Series) Circular No. 33):**\n  - **Numbers & Context:** Under Circular No. 33, the Reserve Bank of India has mandated the digitisation and migration of legacy Foreign Currency-Gross Provisional Return (FC-GPR) filings into a centralized digital repository hosted on the Foreign Investment Reporting and Management System (FIRMS) portal. Category-I Authorised Dealer (AD Category-I) banks are directed to reconcile historical offline and siloed electronic equity-allotment records filed by Indian investee companies prior to full FIRMS operationalisation.\n  - **Why It Matters:** Historical FDI records frequently suffer from data fragmentation during cross-border restructurings, downstream investment verifications, and overseas share acquisitions. A single electronic point of truth on FIRMS removes compliance ambiguity for foreign investors pursuing exits, reduces compounding scrutiny in compounding applications, and accelerates regulatory diligence during inbound cross-border M&A and secondary stake sales.\n\n- **IBC Recovery Realisation Drops to 19.9% in FY26 as NCLT Bench Bottlenecks Impair Asset Valuations (30–31 December 2026 / RBI & Judicial Reviews):**\n  - **Numbers & Context:** Regulatory data published in late December 2026 indicates that financial creditors' recovery rate under the Insolvency and Bankruptcy Code (IBC) declined to 19.9% of admitted claims in FY26, down from historical peaks above 40%. In contrast, enforcement recoveries via the SARFAESI Act improved to 38.4%. The average resolution timeline for Corporate Insolvency Resolution Processes (CIRPs) continues to exceed 650 days against the statutory target of 330 days, driven by an acute capacity crunch across National Company Law Tribunal (NCLT) benches.\n  - **Why It Matters:** Prolonged litigation delays erode the enterprise value of distressed corporate debtors, shifting CIRP dynamics toward severe liquidation discounts. The divergence between SARFAESI and IBC recovery efficiencies is incentivising secured lenders to pursue bilateral asset-level liquidations over holistic balance-sheet restructurings. This trend raises credit risk premia on lower-tier corporate credit and heightens provisioning requirements under expected credit loss (ECL) frameworks.\n\n- **RBI Tightens Operational Rules for Foreign Exchange Services with Structural Grievance Interface (31 December 2026 / RBI Press Release & Forex Mandate):**\n  - **Numbers & Context:** Following its 4 December 2026 Monetary Policy Statement, the RBI introduced a structured customer service interface mechanism for cross-border and FX transactions, effective ahead of the 15 January 2027 deadline. All authorized forex service providers and AD banks must disclose all-inclusive transaction fee schedules, mark-ups over mid-market rates, and transaction turnaround times (TAT) across outward remittances under the Liberalised Remittance Scheme (LRS) and corporate foreign currency operations.\n  - **Why It Matters:** Total LRS outward remittances reached $18.2 billion in April–October FY27 (up 6% year-on-year). Mandating absolute transparency on conversion spreads restricts unhedged retail and MSME pricing abuse. Concurrently, with ECB registrations doubling to $40 billion over April–October while landed hedging costs widen yield spreads, the standardized tracking mechanism provides the regulator with granular, real-time intelligence on domestic cross-border currency leakage and offshore pricing disparities.\n\n---\n\n## 6. Accounting, Audit & ESG Reporting\n\n- **Mandatory Peer Review Certification Takes Effect on 31 December 2026 for Audit Acceptance (31 December 2026 / ICAI Regulatory Mandate):**\n  - **Numbers & Context:** The Institute of Chartered Accountants of India’s (ICAI) phased mandate requiring audit firms to hold a valid Peer Review Certificate becomes fully operational on 31 December 2026. From 1 January 2027, audit firms lacking an active certificate from the ICAI Peer Review Board are statutorily debarred from accepting, renewing, or signing statutory audit appointments for listed entities, public interest entities (PIEs), and specified public and private enterprises meeting regulatory thresholds.\n  - **Why It Matters:** This transition directly restricts the addressable capacity of small- and mid-tier audit practitioners from handling statutory audit mandates for regulated entities. Audit committees in mid-cap corporations face mandatory auditor rotations or emergency appointments if incumbent auditors failed to complete peer review clearance before the year-end cutoff. The rule enforces compliance with SQC 1 (Standard on Quality Control) to mitigate audit quality failures ahead of National Financial Reporting Authority (NFRA) inspections.\n\n- **Corporate Preparations Accelerate for Ind AS 118 Implementation Effective 1 April 2027 (31 December 2026 / Financial Reporting Watchlist):**\n  - **Numbers & Context:** Indian corporate finance desks are initiating IT and reporting architecture overhauls to transition to Ind AS 118 (Presentation and Disclosure in Financial Statements), which succeeds Ind AS 1 and takes mandatory effect on 1 April 2027. The framework enforces five standardized operating and non-operating categories across the Statement of Profit and Loss (Operating, Investing, Financing, Income Taxes, and Discontinued Operations) and establishes statutory disciplines over Management Performance Measures (MPMs).\n  - **Why It Matters:** By outlawing arbitrary, non-reconciled EBITDA and non-GAAP operational profit metrics, Ind AS 118 forces corporate treasuries and CFOs to re-anchor investor guidance to standardized operating profit metrics. The requirement for comprehensive note reconciliations between MPMs and IFRS-aligned sub-totals will restrict valuation distortions, alter equity analysts' EV/EBITDA multiples, and require substantial alterations to loan agreement debt-service definitions and financial covenant covenants.\n\n- **NFRA and Ministry Consider Three-Year Cooling-Off Restriction on Consulting for Former Audit Clients (27–31 December 2026 / Policy Consultation Watch):**\n  - **Numbers & Context:** The Ministry of Corporate Affairs, in coordination with the National Financial Reporting Authority (NFRA), is evaluating proposals to implement an expanded three-year cooling-off period prohibiting statutory audit firms and their global or domestic network entities from providing consulting, internal audit, valuation, or tax advisory mandates to former audit clients. This extends beyond the current cooling-off periods enforced under Section 144 of the Companies Act, 2013.\n  - **Why It Matters:** If formalized in early 2027, the rules would accelerate structural ring-fencing between statutory audit operations and multi-disciplinary advisory partnerships. Large advisory networks will experience severe limitations on recurring non-audit billing pipelines from tier-1 corporate accounts, driving firms to legally separate their assurance networks from IT advisory, legal services, and strategic consulting units to maintain operational independence.\n\n- **Corporate India Confronts the BRSR Core to EU CBAM Measurement and Assurance Gap (31 December 2026 / ESG Assurance Review):**\n  - **Numbers & Context:** With EU Carbon Border Adjustment Mechanism (CBAM) definitive financial tariffs scheduled to take effect following transitional phases, domestic exporters and listed conglomerates filing Business Responsibility and Sustainability Reporting (BRSR) Core metrics are encountering material discrepancies in embedded emissions calculations. While BRSR Core relies on reasonable and limited assurance protocols approved by SEBI, CBAM requires direct facility-level embedded carbon calculations adhering strictly to EU environmental formulas.\n  - **Why It Matters:** Large-cap manufacturers in the steel, aluminium, cement, and chemical segments face cross-border trade margin degradation. Companies reporting compliant domestic Scope 1 and Scope 2 metrics in their annual filings risk customs penalties and border tariff adjustments in European markets unless their internal ESG accounting systems unify ISO 14064, EU-ETS methodologies, and SEBI-mandated assurance declarations. This increases compliance costs and demands enterprise-wide carbon-accounting ERP integrations throughout 2027.\n\n---\n\n## 7. Real Estate, REITs & Infrastructure\n\n- **Global Capability Centres Drive Commercial Office Absorption Amid Offshoring Policy Reviews (28–31 December 2026 / Market Intelligence Reports):**\n  - **Numbers & Context:** Institutional leasing data across India’s primary commercial hubs (Bengaluru, Hyderabad, Pune, Mumbai MMR, and NCR) indicate that gross Grade-A office absorption closed 2026 near historic highs, driven by Global Capability Centre (GCC) expansions accounting for over 52% of total leasing volume. However, commercial real estate developers face uncertainty entering 2027 due to proposed executive reviews of cross-border white-collar offshoring in key Western markets.\n  - **Why It Matters:** GCC tenants have structurally shifted corporate real estate demand away from pure IT services toward capital-intensive R&D, engineering centres, and financial operations. High tenant stickiness and longer lease lock-ins (averaging 7–9 years) provide defensive cash-flow visibility for institutional office landlords. However, policy friction in the United States targeting remote service migration introduces downside absorption risks to speculative greenfield SEZ supply slated for delivery across outer ring corridors in 2027–2028.\n\n- **Embassy Office Parks REIT Secures Brokerage Upgrades with Asset Monetisation and Sub-Leasing Gains (30–31 December 2026 / Valuation Analysis):**\n  - **Numbers & Context:** Motilal Oswal initiated coverage on Embassy Office Parks REIT with a \"Buy\" recommendation and a target price of ₹500 per unit, citing an acceleration in portfolio occupancy to 91% and the completion of key asset re-leasing initiatives at mark-to-market rental spreads of 15–18%. Simultaneously, the REIT’s Audit Committee confirmed the bona fide status of CEO trading plan executions following corporate governance reviews.\n  - **Why It Matters:** Institutional capital flows are increasingly prioritizing listed REIT vehicles that demonstrate sustained distribution yields (6.8–7.2%) backed by inflation-indexed rental escalation clauses. Embassy REIT's performance reflects resilience against broader yield-curve pressures, where elevated domestic sovereign rates (10Y G-Sec around 6.6–6.8%) have compressed the spread between commercial real estate cap rates and risk-free debt instruments.\n\n- **Commercial Real Estate Faces Funding Bifurcation as Hedged External Debt Costs Exceed Domestic Yields (31 December 2026 / Debt Capital Markets Review):**\n  - **Numbers & Context:** With US 10-year Treasury yields anchored at 5.06% and dollar/rupee forward hedging premia averaging 200–220 bps, landed all-in funding costs for dollar-denominated cross-border commercial real estate debt sit between 8.50% and 9.25%. In contrast, domestic AAA corporate bond issuances and bank commercial project financing hold steady at 7.75% to 8.40%, driving developers toward domestic capital markets.\n  - **Why It Matters:** Real estate developers and infrastructure sponsors are pivoting sharply away from offshore commercial borrowing, unwinding foreign-currency liquidity structures. Domestic public-sector and private-sector commercial lenders are absorbing credit demand for construction finance and lease rental discounting (LRD) facilities, which will increase the concentration of real estate balance-sheet assets on domestic institutional credit ledgers entering 2027.\n\n- **Bagmane Prime Office REIT Signals Shifting Market Momentum for Specialized Commercial Vehicles (31 December 2026 / Real Estate Capital Review):**\n  - **Numbers & Context:** Technical and capital allocations into private and listed commercial vehicles—including the Bagmane commercial portfolio—show a capital rotation toward high-density campus developments. Institutional investor appetite for core income-yielding commercial real estate remains underpinned by institutional sponsors executing platform-level asset divestments, with selective Asian sovereign wealth funds taking direct equity stakes in Grade-A micro-markets.\n  - **Why It Matters:** The asset-level transactions highlight that institutional capital remains segmented. Institutional funds are avoiding secondary-grade assets with low energy efficiency ratings in favor of IGBC Platinum/LEED-certified campuses capable of supporting high-density computational infrastructure for GCC and AI-focused occupants. This dynamic accelerates structural obsolescence for non-ESG compliant commercial assets across central business districts.\n\n---\n\n## Quick Hits Radar\n\n- **Central Banking:** RBI conducts a ₹50,000 crore 1-day Variable Rate Repo (VRR) auction on 31 December 2026, allotting ₹42,060 crore at a cut-off rate of 6.02% (weighted average 6.11%) to balance banking system liquidity.\n- **Sovereign Debt:** Government of India schedules an underwriting auction on 1 January 2027 for the sale and re-issue of ₹36,000 crore in Government Securities.\n- **GST Jurisprudence:** GSTAT Lucknow Bench rules that assessment demands framed solely on electricity consumption metrics are unsustainable without independent corroborating evidence of clandestine manufacture or sales (31 December 2026).\n- **Indirect Tax Appeals:** GSTAT Pune Bench clarifies that GST refund claims under inverted duty structures are contingent upon the date of Input Tax Credit (ITC) availment rather than underlying supplier invoice dates (31 December 2026).\n- **Export Incentives:** GSTAT Mumbai holds that input tax credit paid on raw materials and packaging inputs utilized in the manufacture of alcoholic liquor for export is eligible for tax refunds (31 December 2026).\n- **Direct Tax Scrutiny:** Delhi ITAT deletes additions made under Section 69A of the Income-tax Act, ruling that unexplained money assessments cannot stand on speculative surmises without documentary verification (31 December 2026).\n- **Insolvency Procedure:** NCLT Mumbai holds that an unsupported, uncorroborated pre-existing dispute cannot defeat an operational creditor's Section 9 petition under the IBC (31 December 2026).\n- **Corporate Restructuring:** ICSI formally petitions the Ministry of Corporate Affairs and NCLT for prioritized listing and expedited hearings for corporate mergers, demergers, and voluntary liquidation matters (31 December 2026).\n- **Corporate Governance:** NCLAT stays corporate insolvency resolution proceedings against Heavy Engineering Corporation (HEC) pending comprehensive inter-ministerial financial reviews (30 December 2026).\n- **Renewable Infrastructure:** Adani Wind secures Ministry of New and Renewable Energy (MNRE) ALMM listing approval for its proprietary 5 MW wind turbine, unlocking an immediate 1,000 MW project pipeline (31 December 2026).\n- **Commercial Litigation:** Calcutta High Court holds that contemporaneous mercantile documentation and accounting ledgers legally distinguish an enforceable commercial loan from an unwritten friendly advance (31 December 2026).\n- **Forex Policy:** Reserve Bank of India directs all authorized forex service providers to publish comprehensive fee schedules, currency spreads, and execution timelines by 15 January 2027.\n- **Securities Enforcement:** SEBI issues final release and compliance completion orders regarding Recovery Certificate No. 7981 of 2024 in the matter of illiquid stock options enforcement on the BSE (30 December 2026).\n- **Statutory Reporting:** MCA confirms statutory corporate filing cutoffs for FY 2025-26: Form AOC-4 closes on 31 December 2026, while Forms MGT-7 and MGT-7A extend to 31 January 2027 without additional statutory fees.\n\n---\n\n## Upcoming Dates & Macro Calendar\n\n| Date | Jurisdiction / Body | Event or Due Date | Why It Matters |\n| :--- | :--- | :--- | :--- |\n| **31 December 2026** | India / MCA | Statutory Filing Deadline: MCA Form AOC-4 (FY 2025-26) | Cutoff date for filing standalone and consolidated annual financial statements without late statutory filing fees. |\n| **31 December 2026** | India / ICAI | Enforcement of Mandatory Peer Review Certification | Audit firms without active peer review certification are barred from accepting or signing audit reports for public entities from 1 January 2027. |\n| **01 January 2027** | Global / India | Entry into Force of Free Trade Tariff Concessions | India implements phased customs tariff cuts across industrial and agricultural tariff lines under trade agreements with EFTA and bilateral partners. |\n| **01 January 2027** | India / RBI & MoF | Auction of ₹36,000 Crore Government Securities | First sovereign borrowing tranche of the calendar year to gauge primary dealer demand and calibrate domestic yield curves. |\n| **06 January 2027** | India / ICAI | Announcement of CA Final November 2026 Examination Results | Influx of newly qualified accounting professionals into institutional corporate finance, statutory assurance, and tax advisory practices. |\n| **15 January 2027** | India / RBI | Implementation of Transparent FX Service Fee Mandate | Deadline for AD Category-I banks and forex providers to implement standardized fee breakdowns and mid-market conversion spreads. |\n| **31 January 2027** | India / MCA | Extended Due Date for Annual Return Filing (MGT-7/7A) | Final deadline for filing annual company statutory returns without incurring escalating per-day compliance penalties. |\n| **01 April 2027** | India / MCA & NFRA | Mandatory Implementation Date for Ind AS 118 | Complete replacement of Ind AS 1; introduces mandatory operating categories and MPM reporting across corporate P&L statements. |",
+  "markdown": "## At a Glance\n\n| Pillar | Development | Key Metric / Date | Takeaway |\n| :--- | :--- | :--- | :--- |\n| Macroeconomics | RBI Financial Stability Report validates financial system resilience while flagging AI debt risks | 30 Dec 2026 · [RBI](https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64288) | Robust bank balance sheets cushion external spillovers, though interconnected AI funding demands tighter oversight. |\n| Markets & Deals | India's primary equity market sets an all-time record in calendar year 2026 | ₹1.98 Lakh Cr / 31 Dec 2026 · [Mint](https://www.livemint.com/market/ipo/ipo-market-2026-141-companies-raise-record-rs-1-98-lakh-crore-jio-platforms-nse-sbi-funds-top-the-list-11798711785853.html) | Mega-listings by tech and financial giants absorb institutional liquidity, setting a high bar for 2027 paper supply. |\n| Direct Tax & Litigation | Supreme Court validates Section 36(1)(v) deductions for direct LIC payments and Section 37 warranty provisions | 31 Dec 2026 · [CAclubindia](https://news.google.com/rss/articles/CBMi4AFBVV95cUxNNFFEYzZFZjZwS1RPQWZPQWN0MUVVVjlEWjIxV2h2QjVMRWF3Q2dDUWJ3OV93bGZ6eUkybVE2ZDBYZktZX3F4RmJNWk5yN1AzdGdUb05NcnVrMVJpUkxma0xxWENWWjdMLUV0SVZjVEZDSnZnS0o1TUoxbjVIQkhiQU50anhnV01KVEpDVk9YZWJSWVAtYnpIUjQ1TFk1ME9MNFQ0TXJ1aW0yNlpMRVA5Mm5LaVlOYXZMX2o5blh2ZDNaWnVJbmUzMGNPUi1jYjhobUJ0OEF5dkJiMGRETWJTRw?oc=5) | Resolves long-standing corporate tax disputes by enforcing historical actuarial data for expense timing. |\n| Indirect Tax & GST | GSTAT Lucknow rules GST demands based purely on normative electricity consumption legally invalid | 31 Dec 2026 · [TaxGuru](https://taxguru.in/goods-and-service-tax/gst-demand-based-solely-electricity-consumption-unsustainable-gstat-lucknow.html) | Rejects arbitrary yield-to-power formulae where registered books of account and physical registers match. |\n| Corporate Law & SEBI | RBI digitizes legacy FC-GPR records from 2000–2018; launches e-FIA feature on FIRMS portal | 31 Dec 2026 · [RBI](https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64295) | Eliminates manual regional office clearances for legacy FDI documentation effective January 1, 2027. |\n| Accounting & ESG | MNRE enlists Adani New Industries' 5 MW wind turbine platform in ALMM-Wind list | 31 Dec 2026 · [TaxGuru](https://taxguru.in/finance/business/adani-wind-secures-ministry-approval-for-5-mw-turbine-boosting-indias-energy-self-reliance.html) | Commercializes 185m rotor WTG technology, securing ~1,000 MW initial order book for high-capacity onshore projects. |\n| Real Estate & Infra | Government evaluates ₹1.2 trillion rooftop solar expansion and new high-speed rail corridor | 31 Dec 2026 · [Mint](https://www.livemint.com/economy/pm-suryaghar-2-0-allocation-budget-renewable-energy-bess-11798620063677.html) | Mandatory battery storage requirements and cross-country transit capex signal heavy infrastructure order flows for FY28. |\n\n---\n\n## Deep-Dive Spotlight: RBI Financial Stability Report Dec 2026: Macro Resilience Meets Tightening Liquidity & Emerging AI Systemic Risks\n\n### What Happened & Key Numbers\nThe Reserve Bank of India (RBI) released the December 2026 edition of its bi-annual *Financial Stability Report* (FSR) [RBI](https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64288), reflecting the collective risk assessment of the Sub-Committee of the Financial Stability and Development Council (FSDC). The report confirms that the domestic economy and the Indian financial system remain anchored by strong macroeconomic fundamentals, healthy balance sheets across corporate entities, and well-capitalized Scheduled Commercial Banks (SCBs) [RBI](https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64288). \n\nHowever, this domestic resilience is navigating significant macro-financial headwinds. Global financial conditions have tightened as central banks adjust to sticky inflation dynamics, elevated sovereign debt levels, and shifting geopolitical alignments [RBI](https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64288). Crucially, the FSR highlights emerging vulnerabilities linked to the rapid global expansion of Artificial Intelligence (AI) investment. The report explicitly warns that rising financial interconnectedness stemming from large-scale, leveraged AI infrastructure financing, alongside growing operational exposure to sophisticated cyber-attacks, creates systemic amplification channels that could propagate market distress globally [RBI](https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64288).\n\nSimultaneously, domestic banking liquidity reflects structural shifts. Scheduled Commercial Banks’ borrowings from the RBI under liquidity adjustment facilities stood elevated at ₹1,65,156 crore as of mid-December 2026 (up from ₹26,568 crore a year prior) [RBI](https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64291), while overnight money market volumes topped ₹6.78 lakh crore with weighted average call rates remaining sticky around 6.04%–6.07% [RBI](https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64289).\n\n```\nRBI FINANCIAL STABILITY MONITOR: KEY SYSTEMIC RISK TRANSMISSION\n┌─────────────────────────────┐      ┌──────────────────────────────┐\n│  Global AI Financing Risk   │ ───► │  Tighter Liquidity Channels  │\n│ High leverage & tech interconnect│ │ Call Money: 6.04% - 6.07%     │\n└─────────────────────────────┘      └──────────────────────────────┘\n               │                                    │\n               ▼                                    ▼\n┌─────────────────────────────┐      ┌──────────────────────────────┐\n│  Indian Banking Resilience  │ ───► │ Corporate Credit Spreads     │\n│  Strong CRAR & NPA buffers  │      │ AA vs A Spread: 132 bps      │\n└─────────────────────────────┘      └──────────────────────────────┘\n```\n\n### How It Transmits\nThe transmission of these macro-financial dynamics to the domestic economy occurs via three distinct vectors:\n\n1. **Liquidity Squeeze and Funding Costs:** Credit demand has consistently outpaced domestic deposit mobilization over recent quarters [Mint](https://www.livemint.com/economy/funding-pressures-protection-gap-to-test-banks-and-insurers-in-2027-11797442335528.html). As total bank deposits touched ₹28.05 lakh crore against bank borrowings from the central bank climbing to ₹1.65 lakh crore [RBI](https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64291), overnight variable rate repos (VRR) have been actively deployed by the RBI (such as the ₹50,000 crore VRR auction on December 31, 2026, which received ₹42,060 crore in bids at a weighted average rate of 6.11%) [RBI](https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64293), [RBI](https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64290). This persistent funding pressure elevates marginal cost of funds-based lending rates (MCLR), forcing banks to bid aggressively for wholesale time deposits [RBI](https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64291), [Mint](https://www.livemint.com/economy/funding-pressures-protection-gap-to-test-banks-and-insurers-in-2027-11797442335528.html).\n2. **Yield Curve Steepening and Credit Risk Premia:** The combination of global rate volatility, elevated US Treasury yields (holding at 5.06%) [Snapshot], and domestic liquidity normalization pushed Indian benchmark 10-year yields up by 70 basis points over 2026 to close at 7.2964% [Economic Times](https://economictimes.indiatimes.com/markets/bonds/india-bonds-buckle-on-last-day-of-worst-year-in-four/articleshow/137189462.cms), [Economic Times](https://economictimes.indiatimes.com/markets/stocks/news/from-liquidity-to-leverage-how-2026-changed-the-risk-return-equation-for-indian-bonds/articleshow/137188740.cms). This yield surge has expanded corporate credit spreads. While prime AAA borrowers retain market access, the spread between AA-rated and A-rated corporate bonds widened sharply to 132 basis points [Economic Times](https://economictimes.indiatimes.com/markets/stocks/news/from-liquidity-to-leverage-how-2026-changed-the-risk-return-equation-for-indian-bonds/articleshow/137188740.cms), reflecting heightened market discrimination against lower-tier credit.\n3. **Technological Interconnectedness & Operational Exposure:** As Indian financial institutions integrate global AI frameworks and cloud services for algorithmic trading, underwriting, and customer service, operational concentration risk has intensified [RBI](https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64288). Systemic disruptions or cyber shocks at dominant international technology vendors present immediate spillovers to domestic market infrastructure [RBI](https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64288).\n\n### Second-Order Effects & What to Watch\n* **Sovereign and Corporate Borrowing Costs:** The rise in benchmark yields directly impacts sovereign borrowing costs ahead of the upcoming Union Budget. The Government of India’s re-issue of ₹36,000 crore in long-dated securities (including ₹23,000 crore of 7.06% GS 2041 and ₹13,000 crore of 7.43% GS 2076) on January 1, 2027 [RBI](https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64292), will test primary dealer underwriting capacity (Minimum Underwriting Commitment of ₹548 crore and ₹310 crore per PD, respectively) [RBI](https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64292). High yields will increase fiscal debt-servicing allocations for FY28.\n* **Bank Margin Pressures:** With deposit growth lagging credit demand, commercial banks will face net interest margin (NIM) compression in early 2027. Lenders unable to attract retail savings will remain dependent on high-cost wholesale CD (Certificate of Deposit) issuances and central bank repo windows [RBI](https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64291), [Mint](https://www.livemint.com/economy/funding-pressures-protection-gap-to-test-banks-and-insurers-in-2027-11797442335528.html).\n* **Regulatory Focus on Tech Leverage:** Expect the RBI and SEBI to mandate heightened capital buffers and stringent third-party risk management frameworks for financial institutions exposed to AI platform debt, structured tech derivatives, and centralized cloud dependencies throughout 2027 [RBI](https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64288).\n\n---\n\n## 1. Macroeconomics (India & Global)\n\n- **China December Manufacturing PMI Edges Up to 49.5 as Factory Sector Contraction Persists (31 Dec 2026 · [TradingView](https://news.google.com/rss/articles/CBMi4wFBVV95cUxNTWVzTmQxQXNtZnBKbndQVTY2RWhTc1d2cllONUN4dG1zWkx2R1NJOU9EY1FjRDM0SU9zUE1QVkMwTnh2RmJNWk00bHRuRHJfdF9xWmFfU1FlaHlmclQwcFpGV0dOQ0JYZGlpLThjWF91REpzM3lGNWNOT3ZBdml5SEFoeE9mMFdreWtWVFljQ21YYXFGT3NESzFvR082aGNqUXZoZ2JuVjJCa1g0QlJyU1NIWXZicFpSNktQNU5ITGxVRFJmYmc3T1lXVmd6RjRmQlhFRnVoLVRRMkEwV2w4cmFNVQ?oc=5)):**\n  - **Numbers & Context:** China’s official National Bureau of Statistics (NBS) Manufacturing Purchasing Managers' Index (PMI) rose slightly to 49.5 in December 2026 from 49.2 in November, but remained below the 50.0 neutral mark separating expansion from contraction [TradingView](https://news.google.com/rss/articles/CBMi4wFBVV95cUxNTWVzTmQxQXNtZnBKbndQVTY2RWhTc1d2cllONUN4dG1zWkx2R1NJOU9EY1FjRDM0SU9zUE1QVkMwTnh2RmJNWk00bHRuRHJfdF9xWmFfU1FlaHlmclQwcFpGV0dOQ0JYZGlpLThjWF91REpzM3lGNWNOT3ZBdml5SEFoeE9mMFdreWtWVFljQ21YYXFGT3NESzFvR082aGNqUXZoZ2JuVjJCa1g0QlJyU1NIWXZicFpSNktQNU5ITGxVRFJmYmc3T1lXVmd6RjRmQlhFRnVoLVRRMkEwV2w4cmFNVQ?oc=5), [FXStreet](https://news.google.com/rss/articles/CBMizgFBVV95cUxPc1pONHZldWhIOXJZSm9PbmRDWUMxNG43LXI0d1NUYnFSaTJrdGxpWDctaURJZ2FTTmFNWWRmbW1XWGJXQ3dqTEtDaElhaTc2TndJblhVM1RhU3EwbUpWR2NXdHAyQ1NiX3lsaVRwaXE3Y1BJZGhsZ0RMcVBZSWplZzZpMFY1M01YWWlmcGQ4aFdUcVp0TnhrZjVQWlBIaFFRYTA3X184V3QyM3d0Z1ctb0FTam9JY0s2MmczdWMwdkpFM01lWDhiV1NtLXg2Zw?oc=5). This marks the third consecutive month of factory activity contraction [Business Standard](https://news.google.com/rss/articles/CBMi0AFBVV95cUxOT1VWeEtIQlBfblpkMTV0MXlsbVJNU2FTdWJFc1pjTVk4SFZwRkhqRml5d3ktb1ZNRkJZOHI0X29tRkdFSjNDa1dySFcwX29yYjREaERCam9DV0xIWUJGUldXR3RHOHg1c1gydHNneUU1bG5Pc2hnSkpPRDRCaEctWTVPWlluSW1UVmxuNnRERzMwUU9ZUDE1TW5YeXBzdmNFazhwRXlQTmJEMUpvN2ZqTVdGb3prb2FVbk9WbHB5WDlBQ1FnTHFMVTdnYjg5c01H0gHWAUFVX3lxTE5EX1FlSlR0ODA3X0hoaTVFcUJGUXZkaHNoOFptN3RTcWt2QXlsLTRqOVI3aEJrT2MyTWpDd2ZyR29YNzFyTlIyREpoTXlzdTBvbWpSTEstY1ZRajFQUlhBUG5JaW04X2JxR2RCZDEtZXE2Y1VOTEUyYk4zZEVCVXp6NVhOVkUyVlJNNDVDM0JmNTBpOWo5VHNSWWRGLU5aMHZWLVlDWW5vZkpBTEotRzZZR3RiVTh4T08ybGVpbllPT1VteTMwQVlwWnpFV0c3UU1JaURSYUE?oc=5), [Anadolu Ajansı](https://news.google.com/rss/articles/CBMitwFBVV95cUxOQllVSzZudWg1cUZEcUEyRnZzLW16Uno1cGF6amIzT2d3b0JtWmtmVE1zbFVncWluS0pEdUtscnZuaXJwYVlBNzMzM3ZsQVZVV0JpR2E4TW5ObWt4MXVpUWMtdFNobk9GU3VramlYY2JldmJ3MHNEWEJCc25JLUh1ZHhXS3hqZ21fVUpTZnVTcjNIM1FJN3NVOWdhSHI4VWxpQ3Ayc3JQdWIwZGJvSmN4RU5QUG5vNnM?oc=5). Conversely, the non-manufacturing PMI expanded to 50.0 (up from 49.5 in November), buoyed by a modest rebound in services, driving the official composite PMI to a three-month high [TradingView](https://news.google.com/rss/articles/CBMi4wFBVV95cUxNTWVzTmQxQXNtZnBKbndQVTY2RWhTc1d2cllONUN4dG1zWkx2R1NJOU9EY1FjRDM0SU9zUE1QVkMwTnh2RmJNWk00bHRuRHJfdF9xWmFfU1FlaHlmclQwcFpGV0dOQ0JYZGlpLThjWF91REpzM3lGNWNOT3ZBdml5SEFoeE9mMFdreWtWVFljQ21YYXFGT3NESzFvR082aGNqUXZoZ2JuVjJCa1g0QlJyU1NIWXZicFpSNktQNU5ITGxVRFJmYmc3T1lXVmd6RjRmQlhFRnVoLVRRMkEwV2w4cmFNVQ?oc=5), [Xinhua](https://news.google.com/rss/articles/CBMifEFVX3lxTE10Mm13X0Q2S0xSZjhwbUxuTWVTQ0JjazB0amlPWDByQnZ0Wi10T1czbW9SUVpPRTFjN3B4T0JyQm9MeDRPQkk2bDhXb0tkRHkwN3o3UHZmYWowMllmeE5vbnhzZ2xTbzU3TGl2djJtbmZSZ2NsX2Y4TVNmeXc?oc=5). High-tech manufacturing continued to outperform traditional heavy industry [investingLive](https://news.google.com/rss/articles/CBMiswFBVV95cUxPaTZ5eUFTQjJfRlBkWE0yODRXXzlPa2dxODVDb3pWVlNnRWp2a0FxRHN4TUt6NGhMNy14STlDeXdqZFdBcktFQ2hJcEVTdDR0MUloSkROVnJ4VFFDSnJYcjZheDFYSkQ2TUdLb3RwUzdycHNPeGxyTFl2TmtLMlRjQ2tDcDVMSjNsWTY1M2JKTmhpdkczYVVzdVRSSmQ3bEpVakJiOXZ2c3Vmc0RXYUtTd3YtUQ?oc=5).\n  - **Why It Matters:** Persistent weakness in Chinese manufacturing reflects entrenched domestic demand deficits and real estate drag, dampening regional commodity demand. For global markets, muted Chinese factory gate prices keep export deflators low, mitigating global goods inflation but prolonging industrial earnings weakness across Asian supply chains.\n\n- **US Imposes 15% Import Tariff on Refined Copper Effective January 1, 2027 (31 Dec 2026 · [Economic Times](https://economictimes.indiatimes.com/news/economy/foreign-trade/us-to-impose-15-tariff-on-imports-of-refined-copper-from-january-1-2027/articleshow/137186571.cms)):**\n  - **Numbers & Context:** US President Donald Trump announced a 15% tariff on all imports of refined copper into the United States starting January 1, 2027, with explicit provisions to escalate the duty to 30% on January 1, 2028 [Economic Times](https://economictimes.indiatimes.com/news/economy/foreign-trade/us-to-impose-15-tariff-on-imports-of-refined-copper-from-january-1-2027/articleshow/137186571.cms). The measure is framed under national security executive powers to stimulate domestic smelting, refining, and mining capacity while curtailing import dependence [Economic Times](https://economictimes.indiatimes.com/news/economy/foreign-trade/us-to-impose-15-tariff-on-imports-of-refined-copper-from-january-1-2027/articleshow/137186571.cms).\n  - **Why It Matters:** Copper is an essential input for grid electrification, renewable energy infrastructure, EV manufacturing, and data center buildouts. A 15% tariff immediately creates a regional price premium for US physical copper relative to London Metal Exchange (LME) benchmark pricing. Indian and Asian refined copper exporters face trade flow diversions, while global copper fabricators must recalibrate supply chain routes to avoid double-taxation penalties.\n\n- **India Adjusts Preferential Trade Tariffs for Australia and Norway Effective January 1, 2027 (31 Dec 2026 · [Economic Times](https://economictimes.indiatimes.com/news/economy/foreign-trade/india-revises-customs-duties-on-multiple-imports-from-australia-and-norway/articleshow/137194116.cms)):**\n  - **Numbers & Context:** The Central Board of Indirect Taxes and Customs (CBIC) notified revised customs duty rate schedules for specified imports originating from Australia (under the Economic Cooperation and Trade Agreement - ECTA) and Norway (under the EFTA trade deal), taking effect on January 1, 2027 [Economic Times](https://economictimes.indiatimes.com/news/economy/foreign-trade/india-revises-customs-duties-on-multiple-imports-from-australia-and-norway/articleshow/137194116.cms), [India Briefing](https://news.google.com/rss/articles/CBMimwFBVV95cUxPTG9LbEZLRktqY3haMUNZUkt5RUQ2b1JTUlRkT2NaZExtSTUxUlRpMTlyeE9lMmxmNXVNX2xRNERCcHhOejdtWktJa0hjNk50Z2QwYVJVUjRnZVVhVS1XcmpjLTlYUlZQekZ2amNndlRXQ21felJtRWdLcWsxNGRPLW9OLUpTeDJxYUtSejZnU1BvWEhXMWd0Qy1Yaw?oc=5). The revisions implement scheduled annual tariff reduction tranches across industrial raw materials, critical minerals, and select agricultural lines [Economic Times](https://economictimes.indiatimes.com/news/economy/foreign-trade/india-revises-customs-duties-on-multiple-imports-from-australia-and-norway/articleshow/137194116.cms).\n  - **Why It Matters:** Staggered duty reductions reduce input costs for domestic capital goods, steelmakers, and advanced manufacturing units relying on Australian coking coal, lithium, and Norwegian precision machinery. However, domestic producers of downstream goods face tighter margin competition, underscoring the critical necessity for Indian industry to boost utilization rates of trade agreements [Economic Times](https://economictimes.indiatimes.com/news/economy/foreign-trade/fta-is-not-a-trophy-to-be-displayed-its-an-instrument-to-be-exploited-crf/articleshow/137163885.cms).\n\n---\n\n## 2. Markets, FII/DII & Corporate Deals\n\n- **India IPO Market Achieves Historic ₹1.98 Lakh Crore Fundraising in Calendar 2026 (31 Dec 2026 · [Mint](https://www.livemint.com/market/ipo/ipo-market-2026-141-companies-raise-record-rs-1-98-lakh-crore-jio-platforms-nse-sbi-funds-top-the-list-11798711785853.html)):**\n  - **Numbers & Context:** A total of 141 mainboard companies successfully completed Initial Public Offerings (IPOs) in India during calendar year 2026, mobilizing a record aggregate capital of ₹1.98 lakh crore (~$23.7 billion) [Mint](https://www.livemint.com/market/ipo/ipo-market-2026-141-companies-raise-record-rs-1-98-lakh-crore-jio-platforms-nse-sbi-funds-top-the-list-11798711785853.html), [NDTV Profit](https://news.google.com/rss/articles/CBMi7AFBVV95cUxObG11cnN4YmdkekR3aEdEei1XdHRlRjVmR3FpMkRtWjYxZ2tvMG8zSGNkdXlKcGc4QVZfc0lUcjJ5VlhuZl9YcXR5SlE4TEc3TFpRcENJSzVjZDBxZ21uTWYyQTFnZnFDSlVxeDkwU0wtZG1RRXB0RW5sRUI1YTd5d2swN3pVUkR3M0FyRXV6Vm9GWVZaeld0eENQN0RUSWlmdG9GZ2hCREZ6M0toVWZiaHN4YTVHSjRZNU1KNDlnTUFLODBfZG4tVGNRZ3RCWG1fa2Q4UlluQ2FMcC1wRFF3SzRRb3dVVjFvNU9kRtIB9AFBVV95cUxQaEstWEUtak8yYW5wSjBld3dPVGVmY2l4YVM5UkJiekZodW5JUzNaZGhoSE9WMXU0NzNPSHJhMWVzZ29yV0ZvNUJSN0g4ajNpRUs1V05MRlAwQVh3NF9GSGZNN1BteUlyWkF1Ujd4dkRDUTFmRzRTOUE0c1RicGtBc0FfWW1PUTdhandnT1BLdGNVdU9CZHVpTVNzQVlUWklVUnBCZlNEMGdCSnpiTVVTa1RJZ2RwWXNEampONVVxQTBkd1NTWFdDckhGbmRaSGZpMldEMUJJc1NxbkQ5Ym1TNlVramZ6X29YSHB6akJTaEhfQjk5?oc=5). Mega-issuances by Jio Platforms, National Stock Exchange (NSE), and SBI Funds Management led the capital formation chart [Mint](https://www.livemint.com/market/ipo/ipo-market-2026-141-companies-raise-record-rs-1-98-lakh-crore-jio-platforms-nse-sbi-funds-top-the-list-11798711785853.html). Citigroup topped global investment banking rankings for Indian equity capital markets, leading six major deals worth ₹62,699 crore [Fortune India](https://news.google.com/rss/articles/CBMiigJBVV95cUxOWGljOG1fVkhTdnNlTC1WVFJVenZTOWZ4MVJvRmprb1FHR054ZWV2eUZaZVdIcUlrZ2lwUGxFNzJoSFZrV3g0aGxSam03RWJNakxjdktYNkJYTUhNZV9UaEdvc1g3SUplbEQ4TE9KbWg2NkpkUWVfR21hSWp4WmY2TXQzeWk0WkdldlAzMmN1TV9aZ1RMRTFscW41V2FodHpNaXl0aU1mN05ESlFraXp5MmFka1ZBbXVqRDA5SmswUl9pdHJib2YzcG8zVkxiVUIyZlRMbmhlRmJIQkNUcS1qQ0hlZ3NJX0FmQmVtVlNhaGlwekdqakpVZHNZeEtGWDJobElDTTdKbGViUdIBlwJBVV95cUxNaUNRU29KQ2ktanBEZWQxdGo3V2d2b1VIWWE2Ri1jRklfXzRKZkRMazZNQzRvSnpaaElTa296MVpFa05lQ0trNU9IVkctSTI4U3pvMUViZ19WU2s3R01kcWpiU0hTTDVjTVNDekV0WHdxb05Uekt3WmpsakE3b1I4RkVScVl6RF9hWmRYdVpFQkVWQXpselRHSzdVaU5LX2h6N0V5dGFkb0NLTmJCVHlFTmxoMTd2Nnk4WWw2OUhjSktCZnZaLWVSMC1JY1I5aWxfNWdidGdieXRDUzBwM0dFXzRqeWI5c1V1d0pEX1JJd3ZzLUJiWnZlTjJPRnlQYlBvVm9RN29rRmZ2QXpEenFzOGZfSWJJbEU?oc=5). Market forecasts by merchant bankers suggest primary market activity could scale up to ₹4 lakh crore in 2027 [Business Standard](https://news.google.com/rss/articles/CBMi1AFBVV95cUxQRTJnSld6VUJlal9WbmxiV05hbTRXbEtHeXdReHE4alN5Mnp3LTBELW9BM21fV3FuXzJvUmZSaDgwazU5cjY1eE1kUnpEaEpnZFk3d291aENDb1N0RkZQVWZNZXhkQVM3VnYwS0FXX0txYXVTQVF0M1BKQ1pob3VHT3hMRVRsVlJfdGd2Ujg2bEhjSnJBeWxJbWNId1hPend2bFdYbVp3Qk9mLXlwc255Nk1aRkZrTmFjZTlkVHlDaFRKeDRTeEJXZWhacGVRM290SGdoQdIB2gFBVV95cUxQNGxRR0RVYkRrQmZrOGdtcFJVX2ZIZ2trQ3RsR0xWRXUzU2NkaFBobWpqQUlZYUltOGNCa0dZdlVzVVhOVUNLMmxieElWcnRtUTNMOC1ZbzJ3eFpIUy1OUTBueVBDeWk5VXBSR243OFQ4ckVxT0tuVzhOZUIxbXNYSzlnSThJSF94c0tSbWNaTjVseEI3WTFzNkQzd2hSM1k0WDFZcFU5R0xQdTNTSGNuQXRTLWFoZlFiOVJpWWVDS05tTjEtcnV0Uk9fNWI2N1E4Rl9OQS01OWhidw?oc=5), [The Economic Times](https://news.google.com/rss/articles/CBMi6gFBVV95cUxPcGRSU3FQNDI2QmZTUlNXOUtWTG92TUJKTHVLbkZrV1BhX3J5WmduV2gxY0pxSlVhbW5TOUV0TEFBcEVDSDJOejd4R0VNZmo0Wm1BcFczR21lVjlkaUJ3RGFkNGVDOUxEVkxCbzdQQ0UxbE81cm9LWmNqaHA0YXRReW9PMmFjeW9YZi05Qzk5UFRwUW5teHJpNmV4SHlKbGlGNWpHTV8xc2tIaVhLQTZwUDlXbUNyY3UyUEdLZkhkOFpkd1VyWVZ6WnpyZ0VvTzYzYlluZmJGQ3RlekwzWnRVNmU2Y1VSV1pibUHSAe8BQVVfeXFMTlR2V3k1TkJVMWlnN3NCeXJuMmhpVEJobFU4U0pmaF83cG15aFNYYm5NLWhSZHBjaDJuMUxhTm9UXzJxQXlyYmFST3R5dXYwNTZac1FsZVJ3WjZrQ3lJN1Y0NE1aX3JRUW93SEZxaUZyb0JwSkJTeHBONU5CQjMwVVZVcGctak54MFFIbFZfa2VaUnRoTEYxOHg2ekp1cG1mc1NleXBfYlBxbzkzUWNRRWhtY0NiaDZkNTdUa0tmVU9lYy11R3pSSEFXMDN3Q1pKZkFtZ3hwV1J0NnBVN1dXS1h1ZW1pbU5QRDV3dVgxRWM?oc=5).\n  - **Why It Matters:** The record primary paper absorption demonstrates domestic institutional liquidity depth (driven by mutual fund SIP inflows) capable of absorbing mega-cap listings even amidst foreign institutional investor (FII) net equity selling [Economic Times](https://economictimes.indiatimes.com/markets/forex/forex-news/rupee-falls-14-paise-to-93-85-against-us-dollar-in-early-trade/articleshow/137187895.cms). However, secondary market performance for recent listings remains fragmented, with select tech and defence debutants trading below issue price [Mint](https://www.livemint.com/market/stock-market-news/sagar-defence-shares-fall-over-10-from-listing-price-should-you-stay-invested-or-sell-expert-views-11798708251159.html), [IndiaIPO](https://news.google.com/rss/articles/CBMia0FVX3lxTE1JRllzSW15WUdwZjNqZ1hYNll1NEhpRXVISzg3OEJ4YmhOcm9ibS0wVHJRZ1RKRnZSVkZQcHUwY3VpNGZsbG5iT1NnNzRNUTVnZjNjbWUyVHhidzNUWWVuZ1VmQlB3RlNRcWFN?oc=5), emphasizing that valuation metrics are tightening into 2027.\n\n```\nCY 2026 INDIA IPO MARKET SUMMARY\n├─ Total Mainboard Issuances : 141 Companies [Mint](https://www.livemint.com/market/ipo/ipo-market-2026-141-companies-raise-record-rs-1-98-lakh-crore-jio-platforms-nse-sbi-funds-top-the-list-11798711785853.html)\n├─ Total Capital Raised      : ₹1.98 Lakh Crore (~$23.7Bn) [Mint](https://www.livemint.com/market/ipo/ipo-market-2026-141-companies-raise-record-rs-1-98-lakh-crore-jio-platforms-nse-sbi-funds-top-the-list-11798711785853.html)\n├─ Lead Investment Bank      : Citi (6 deals, ₹62,699 Cr value) [Fortune India](https://news.google.com/rss/articles/CBMiigJBVV95cUxOWGljOG1fVkhTdnNlTC1WVFJVenZTOWZ4MVJvRmprb1FHR054ZWV2eUZaZVdIcUlrZ2lwUGxFNzJoSFZrV3g0aGxSam03RWJNakxjdktYNkJYTUhNZV9UaEdvc1g3SUplbEQ4TE9KbWg2NkpkUWVfR21hSWp4WmY2TXQzeWk0WkdldlAzMmN1TV9aZ1RMRTFscW41V2FodHpNaXl0aU1mN05ESlFraXp5MmFka1ZBbXVqRDA5SmswUl9pdHJib2YzcG8zVkxiVUIyZlRMbmhlRmJIQkNUcS1qQ0hlZ3NJX0FmQmVtVlNhaGlwekdqakpVZHNZeEtGWDJobElDTTdKbGViUdIBlwJBVV95cUxNaUNRU29KQ2ktanBEZWQxdGo3V2d2b1VIWWE2Ri1jRklfXzRKZkRMazZNQzRvSnpaaElTa296MVpFa05lQ0trNU9IVkctSTI4U3pvMUViZ19WU2s3R01kcWpiU0hTTDVjTVNDekV0WHdxb05Uekt3WmpsakE3b1I4RkVScVl6RF9hWmRYdVpFQkVWQXpselRHSzdVaU5LX2h6N0V5dGFkb0NLTmJCVHlFTmxoMTd2Nnk4WWw2OUhjSktCZnZaLWVSMC1JY1I5aWxfNWdidGdieXRDUzBwM0dFXzRqeWI5c1V1d0pEX1JJd3ZzLUJiWnZlTjJPRnlQYlBvVm9RN29rRmZ2QXpEenFzOGZfSWJJbEU?oc=5)\n└─ Top Issuers               : Jio Platforms, NSE, SBI Funds [Mint](https://www.livemint.com/market/ipo/ipo-market-2026-141-companies-raise-record-rs-1-98-lakh-crore-jio-platforms-nse-sbi-funds-top-the-list-11798711785853.html)\n```\n\n- **Indian Benchmark Bond Yield Rises 70 bps in 2026 as Year-End Trading Buckles (31 Dec 2026 · [Economic Times](https://economictimes.indiatimes.com/markets/bonds/india-bonds-buckle-on-last-day-of-worst-year-in-four/articleshow/137189462.cms)):**\n  - **Numbers & Context:** On the final trading session of 2026, the Indian benchmark 6.94% 2036 bond yield rose 2.5 basis points to 7.2964% [Economic Times](https://economictimes.indiatimes.com/markets/bonds/india-bonds-buckle-on-last-day-of-worst-year-in-four/articleshow/137189462.cms). Over the full calendar year 2026, Indian sovereign benchmark yields rose by 70 basis points—marking the worst annual performance for domestic debt in four years [Economic Times](https://economictimes.indiatimes.com/markets/bonds/india-bonds-buckle-on-last-day-of-worst-year-in-four/articleshow/137189462.cms). The yield spike was driven by volatile global crude prices (Brent at $88.90/bbl) [Snapshot], tight domestic banking system liquidity, hawkish Federal Reserve minutes pushing US 10-year yields to 5.06% [Snapshot], and RBI repo rate adjustments from 5.25% to 6.00% [Economic Times](https://economictimes.indiatimes.com/markets/bonds/india-bonds-buckle-on-last-day-of-worst-year-in-four/articleshow/137189462.cms), [Economic Times](https://economictimes.indiatimes.com/markets/stocks/news/from-liquidity-to-leverage-how-2026-changed-the-risk-return-equation-for-indian-bonds/articleshow/137188740.cms).\n  - **Why It Matters:** The 70 bps mark-to-market yield expansion inflicts portfolio losses on bank treasury books, reducing treasury income across commercial lenders. Corporate bond issuers face structurally higher borrowing rates entering 2027, accelerating the reliance on private placement loans and external commercial borrowings (ECBs).\n\n- **NTPC Green Energy Prepares ₹3,000 Crore 10-Year Bond Sale for January 2027 (31 Dec 2026 · [Economic Times](https://economictimes.indiatimes.com/markets/bonds/ntpc-green-energy-plans-second-debt-sale-for-fy27-in-january-bankers-say/articleshow/137187540.cms)):**\n  - **Numbers & Context:** NTPC Green Energy Limited (NGEL), the renewable energy subsidiary of state-owned NTPC Ltd, is finalizing plans to raise ₹3,000 crore ($360 million) through a 10-year rupee bond issuance in January 2027 [Economic Times](https://economictimes.indiatimes.com/markets/bonds/ntpc-green-energy-plans-second-debt-sale-for-fy27-in-january-bankers-say/articleshow/137187540.cms). This represents the company's second onshore debt issuance of FY27 [Economic Times](https://economictimes.indiatimes.com/markets/bonds/ntpc-green-energy-plans-second-debt-sale-for-fy27-in-january-bankers-say/articleshow/137187540.cms). The debt instruments hold AAA credit ratings from CRISIL and India Ratings, backed by parent support and long-term Power Purchase Agreements (PPAs) [Economic Times](https://economictimes.indiatimes.com/markets/bonds/ntpc-green-energy-plans-second-debt-sale-for-fy27-in-january-bankers-say/articleshow/137187540.cms).\n  - **Why It Matters:** Deep institutional appetite for long-dated, AAA-rated renewable energy bonds highlights clear market segmentation. While lower-rated corporates face elevated spreads [Economic Times](https://economictimes.indiatimes.com/markets/stocks/news/from-liquidity-to-leverage-how-2026-changed-the-risk-return-equation-for-indian-bonds/articleshow/137188740.cms), clean energy utilities backed by sovereign PSUs can lock in 10-year capital at competitive pricing to fund capital-intensive solar and green hydrogen capacity creation.\n\n- **Vedanta Aluminium Board Approves ₹3,400 Crore Equity Share Buyback at 21% Premium (31 Dec 2026 · [Mint](https://www.livemint.com/market/stock-market-news/vedanta-aluminium-buyback-opens-on-january-1-check-closing-date-buyback-price-size-ratio-premium-stock-returns-11798702539357.html)):**\n  - **Numbers & Context:** Vedanta Aluminium announced a tender-offer buyback of up to 8 crore equity shares at a fixed price of ₹425 per share, aggregating to ₹3,400 crore [Mint](https://www.livemint.com/market/stock-market-news/vedanta-aluminium-buyback-opens-on-january-1-check-closing-date-buyback-price-size-ratio-premium-stock-returns-11798702539357.html). The buyback offer opens on January 1, 2027, and closes on January 7, 2027 [Mint](https://www.livemint.com/market/stock-market-news/vedanta-aluminium-buyback-opens-on-january-1-check-closing-date-buyback-price-size-ratio-premium-stock-returns-11798702539357.html). The buyback price of ₹425 represents a 21% premium over the stock's closing price of ₹351.20 on December 30 [Mint](https://www.livemint.com/market/stock-market-news/vedanta-aluminium-buyback-opens-on-january-1-check-closing-date-buyback-price-size-ratio-premium-stock-returns-11798702539357.html).\n  - **Why It Matters:** The buyback structure provides tax-efficient liquidity return to shareholders and promoter entities. For the parent conglomerate, participating in downstream cash payouts helps meet holding company debt service obligations while signaling management's confidence in long-term aluminium cash flow generation despite volatile global LME metal pricing.\n\n---\n\n## 3. Direct Tax & Litigation\n\n- **Supreme Court Settles Section 36(1)(v) Gratuity Deductions and Section 37 Warranty Provisions (31 Dec 2026 · [CAclubindia](https://news.google.com/rss/articles/CBMi4AFBVV95cUxNNFFEYzZFZjZwS1RPQWZPQWN0MUVVVjlEWjIxV2h2QjVMRWF3Q2dDUWJ3OV93bGZ6eUkybVE2ZDBYZktZX3F4RmJNWk5yN1AzdGdUb05NcnVrMVJpUkxma0xxWENWWjdMLUV0SVZjVEZDSnZnS0o1TUoxbjVIQkhiQU50anhnV01KVEpDVk9YZWJSWVAtYnpIUjQ1TFk1ME9MNFQ0TXJ1aW0yNlpMRVA5Mm5LaVlOYXZMX2o5blh2ZDNaWnVJbmUzMGNPUi1jYjhobUJ0OEF5dkJiMGRETWJTRw?oc=5), [CAclubindia](https://news.google.com/rss/articles/CBMi7AFBVV95cUxNaUMzQ01oVHptU2tJOEFqZzBUelM5S3VvNUg4OXhlV3R1cV9jY3Bfbzh1UEY4ZExZSUtRbWRSZDBRSUFzUGZZVFo3Z3RRczUtbGNyWWlDOXdpTzdUblZrMTlzQWV4eENFM2xmRGJ2UnNkaDVZeThFVDZjWXM5ajBOSllZakZIMkhSTnNIUDFTd2VTLVBfVHVrVlo1OERjbnlfdmRzT1kzYzR1MXVEUWRnN3pJcEFER1d4V1FBRV9ZQlhOclRMMGYxX0lJdkx2Z2E0WjhrYUEwcVprbE9WeUlEZWIyY3kwQWEtTlVoTw?oc=5)):**\n  - **Numbers & Context:** In two separate landmark rulings, the Supreme Court of India held that:\n    1. Direct payments made by an employer to the Life Insurance Corporation of India (LIC) towards an approved gratuity fund's group scheme qualify for full tax deduction under Section 36(1)(v) of the Income-tax Act [CAclubindia](https://news.google.com/rss/articles/CBMi7AFBVV95cUxNaUMzQ01oVHptU2tJOEFqZzBUelM5S3VvNUg4OXhlV3R1cV9jY3Bfbzh1UEY4ZExZSUtRbWRSZDBRSUFzUGZZVFo3Z3RRczUtbGNyWWlDOXdpTzdUblZrMTlzQWV4eENFM2xmRGJ2UnNkaDVZeThFVDZjWXM5ajBOSllZakZIMkhSTnNIUDFTd2VTLVBfVHVrVlo1OERjbnlfdmRzT1kzYzR1MXVEUWRnN3pJcEFER1d4V1FBRV9ZQlhOclRMMGYxX0lJdkx2Z2E0WjhrYUEwcVprbE9WeUlEZWIyY3kwQWEtTlVoTw?oc=5).\n    2. Provision for warranty claims created by businesses based on robust historical actuarial data constitutes a fully allowable business expenditure under Section 37 [CAclubindia](https://news.google.com/rss/articles/CBMi4AFBVV95cUxNNFFEYzZFZjZwS1RPQWZPQWN0MUVVVjlEWjIxV2h2QjVMRWF3Q2dDUWJ3OV93bGZ6eUkybVE2ZDBYZktZX3F4RmJNWk5yN1AzdGdUb05NcnVrMVJpUkxma0xxWENWWjdMLUV0SVZjVEZDSnZnS0o1TUoxbjVIQkhiQU50anhnV01KVEpDVk9YZWJSWVAtYnpIUjQ1TFk1ME9MNFQ0TXJ1aW0yNlpMRVA5Mm5LaVlOYXZMX2o5blh2ZDNaWnVJbmUzMGNPUi1jYjhobUJ0OEF5dkJiMGRETWJTRw?oc=5).\n  - **Why It Matters:** The rulings eliminate decade-long assessment disputes where Assessing Officers (AOs) routinely disallowed direct LIC premium payments on technical grounds of trust account routing, and treated warranty provisions as \"contingent liabilities.\" Corporate balance sheets can maintain historical actuarial provisioning methods for product warranties without facing tax add-backs and penalty proceedings under Section 270A [TaxGuru](https://taxguru.in/income-tax/section-270a-penalty-quashed-pendency-assessment-appeal-bombay-hc.html), [CAclubindia](https://news.google.com/rss/articles/CBMi4AFBVV95cUxNNFFEYzZFZjZwS1RPQWZPQWN0MUVVVjlEWjIxV2h2QjVMRWF3Q2dDUWJ3OV93bGZ6eUkybVE2ZDBYZktZX3F4RmJNWk5yN1AzdGdUb05NcnVrMVJpUkxma0xxWENWWjdMLUV0SVZjVEZDSnZnS0o1TUoxbjVIQkhiQU50anhnV01KVEpDVk9YZWJSWVAtYnpIUjQ1TFk1ME9MNFQ0TXJ1aW0yNlpMRVA5Mm5LaVlOYXZMX2o5blh2ZDNaWnVJbmUzMGNPUi1jYjhobUJ0OEF5dkJiMGRETWJTRw?oc=5).\n\n- **Supreme Court Narrows Section 9(1)(i) Extraterritorial Taxation of Foreign Enterprise Income (30 Dec 2026 · [TaxGuru](https://news.google.com/rss/articles/CBMiqgFBVV95cUxONFJOVkxrUlpnNEhjX0FRLWdZMkR1cHhlazQyd25iRldsdXI1R0hjVU5KVldOdl96ZWVIMmRSNFdBYXExbDVUZTJqeGo2ZUpyQnhmbE5Lcjl5MlhfLVZETGZaemJPeGZUZndXWXVub3RrX0ozYlAtV282ZGZmV0hGX3dTOWlwdG9EaFlpdEVoWE9MUUZuQUhDQ0d5NS1Vdjcwbi1hRkE4WHNCQQ?oc=5)):**\n  - **Numbers & Context:** The Supreme Court affirmed that under Section 9(1)(i) of the Income-tax Act, 1961, only that portion of income which is directly attributable to operations carried out by a foreign enterprise in India can be deemed to accrue or arise in India and subjected to tax [TaxGuru](https://news.google.com/rss/articles/CBMiqgFBVV95cUxONFJOVkxrUlpnNEhjX0FRLWdZMkR1cHhlazQyd25iRldsdXI1R0hjVU5KVldOdl96ZWVIMmRSNFdBYXExbDVUZTJqeGo2ZUpyQnhmbE5Lcjl5MlhfLVZETGZaemJPeGZUZndXWXVub3RrX0ozYlAtV282ZGZmV0hGX3dTOWlwdG9EaFlpdEVoWE9MUUZuQUhDQ0d5NS1Vdjcwbi1hRkE4WHNCQQ?oc=5). The ruling reinforced that the mere presence of a branch, liaison office, or subsidiary in India does not grant the Revenue authority rights to tax total global receipts or non-Indian operations [The Bar Bulletin](https://news.google.com/rss/articles/CBMivAFBVV95cUxOdEp6YVpkejFmcHlMQUlCVU9jTkRWcDhtLUk3U0F3aGk4TEh1N0k4X1NTS29qcGQxMTNId0xjLVhYc3lZelpNZm9VT0xDSXd4ZFVzTlBmTEhYcENpVDNUUVJBMTNKby1HMHNJUkg5Z2hEWjRnNGpNMW5EZ3UwcE5CazVLbU9oQ0FHQVlEUmRLMnFsQTM0SmxaLWJaczhyeEQxRWlWdi1fZFh5cmZhMkRtVW1KNmR0RXVPTzg4Qg?oc=5), [TaxGuru](https://news.google.com/rss/articles/CBMiqgFBVV95cUxONFJOVkxrUlpnNEhjX0FRLWdZMkR1cHhlazQyd25iRldsdXI1R0hjVU5KVldOdl96ZWVIMmRSNFdBYXExbDVUZTJqeGo2ZUpyQnhmbE5Lcjl5MlhfLVZETGZaemJPeGZUZndXWXVub3RrX0ozYlAtV282ZGZmV0hGX3dTOWlwdG9EaFlpdEVoWE9MUUZuQUhDQ0d5NS1Vdjcwbi1hRkE4WHNCQQ?oc=5).\n  - **Why It Matters:** This judgment fortifies protection for multinational corporations operating cross-border structures. Assessing Officers cannot make broad-brush profit attribution adjustments on global revenue streams unless a direct, documented nexus to Indian physical or operational activities is established through Transfer Pricing documentation.\n\n- **ITAT Deletes ₹28 Crore Tax Additions on Offshore Software and Technical Design Sales (30 Dec 2026 · [The Bar Bulletin](https://news.google.com/rss/articles/CBMivAFBVV95cUxOdEp6YVpkejFmcHlMQUlCVU9jTkRWcDhtLUk3U0F3aGk4TEh1N0k4X1NTS29qcGQxMTNId0xjLVhYc3lZelpNZm9VT0xDSXd4ZFVzTlBmTEhYcENpVDNUUVJBMTNKby1HMHNJUkg5Z2hEWjRnNGpNMW5EZ3UwcE5CazVLbU9oQ0FHQVlEUmRLMnFsQTM0SmxaLWJaczhyeEQxRWlWdi1fZFh5cmZhMkRtVW1KNmR0RXVPTzg4Qg?oc=5), [TaxGuru](https://news.google.com/rss/articles/CBMiqwFBVV95cUxQSC1vcEhMcjNhQ2hfVWhCRG4xLU1EdmRsazZ6NkFicl9KcG12QmYwTEFsM3BoenUzSTFmYnRnX1F6bWR4ejNsenpqdjctX01wSE95ajk1RzVLclpOTUViVVJsTGlncFVyWDdFLXI4M19fSmg2TVhwWGdCSmljb2tfVThGWFIyRTYtUlM5cGpaY2FoV2cxbDdzMTJIaUJ4by1YRlI5empxU3RMb00?oc=5)):**\n  - **Numbers & Context:** The Income Tax Appellate Tribunal (ITAT) Kolkata and Hyderabad Benches deleted tax demand adjustments exceeding ₹28 crore raised against non-resident corporate entities [The Bar Bulletin](https://news.google.com/rss/articles/CBMivAFBVV95cUxOdEp6YVpkejFmcHlMQUlCVU9jTkRWcDhtLUk3U0F3aGk4TEh1N0k4X1NTS29qcGQxMTNId0xjLVhYc3lZelpNZm9VT0xDSXd4ZFVzTlBmTEhYcENpVDNUUVJBMTNKby1HMHNJUkg5Z2hEWjRnNGpNMW5EZ3UwcE5CazVLbU9oQ0FHQVlEUmRLMnFsQTM0SmxaLWJaczhyeEQxRWlWdi1fZFh5cmZhMkRtVW1KNmR0RXVPTzg4Qg?oc=5), [TaxGuru](https://news.google.com/rss/articles/CBMiqwFBVV95cUxQSC1vcEhMcjNhQ2hfVWhCRG4xLU1EdmRsazZ6NkFicl9KcG12QmYwTEFsM3BoenUzSTFmYnRnX1F6bWR4ejNsenpqdjctX01wSE95ajk1RzVLclpOTUViVVJsTGlncFVyWDdFLXI4M19fSmg2TVhwWGdCSmljb2tfVThGWFIyRTYtUlM5cGpaY2FoV2cxbDdzMTJIaUJ4by1YRlI5empxU3RMb00?oc=5). The Tribunal ruled that offshore sales of technical designs, engineering drawings, and software licenses executed outside India—where title and risk pass overseas—cannot be taxed in India as Business Profits or Royalty/Fees for Technical Services (FTS) in the absence of a Permanent Establishment (PE) in India under applicable Double Taxation Avoidance Agreements (DTAAs) [TaxGuru](https://news.google.com/rss/articles/CBMiugFBVV95cUxQNy1hRXItSHV4MmJnVXhvT0RvY0ZPcVRtVjQzZjc2UENWYzZwNlVra3E0OF9HaVFBODVzLU9UbmV3QlR3Q05oT285UUJoM011UlJrOVI5X3VoczN2ckZmbUhBTXZHemEwZFk4MF85cmRyVUJJYk1tUVgzc3FPMXR0Q2lqUjF6ZkR3U0NkTEt1SGhvSXNDb2YxcDFDTEUwNDBISVItTTV5RS03ejJXenRMOU1aX3dWTHhzSWc?oc=5), [TaxGuru](https://news.google.com/rss/articles/CBMiqwFBVV95cUxQSC1vcEhMcjNhQ2hfVWhCRG4xLU1EdmRsazZ6NkFicl9KcG12QmYwTEFsM3BoenUzSTFmYnRnX1F6bWR4ejNsenpqdjctX01wSE95ajk1RzVLclpOTUViVVJsTGlncFVyWDdFLXI4M19fSmg2TVhwWGdCSmljb2tfVThGWFIyRTYtUlM5cGpaY2FoV2cxbDdzMTJIaUJ4by1YRlI5empxU3RMb00?oc=5).\n  - **Why It Matters:** Confirms treaty superiority over domestic tax provisions under Section 90(2). Foreign original equipment manufacturers (OEMs) exporting engineering assets and technology solutions to Indian industrial customers retain tax immunity on offshore supply components, limiting tax exposure strictly to onshore installation or service activities.\n\n- **Supreme Court Quashes Faceless Assessment Rejections Caused by Technical Portal Button Omissions (26 Dec 2026 · [Legal 500](https://news.google.com/rss/articles/CBMi_AFBVV95cUxQU2Q0U01DTWFRSGFXdDlmT1oyaVNLZUZ1SFpJZlhHTGlCNHJDd0ctSnd0RnA0ckxwbG1zcm1JVklMSFRCTG1JUFBxb0VkbTFxbE9MeUc3X2VZTUpDcUk1NURQTlgxYzhDTmZfVW0yWDJKTUVpVlJKaERzVk9BTTFNdks5TThvUnJONlhGMHZUWFllQmZCNkppMXAxZzB3NzkzVTNiMlY5V1JOa2piYmhWYjJFaGpUX0k2bEVPOFFwSi10eUVfVnFLNy1BZ1IwNGpQMnVqUUJSdXpJTWJqRXFpaG9HckhuamZsT2tsUjBKa09UWjdsZFI0em1LWkc?oc=5)):**\n  - **Numbers & Context:** The Supreme Court ruled that a formal written request for a personal/video hearing submitted by a taxpayer during faceless assessment proceedings cannot be rejected by the Income Tax Department merely because the assessee failed to click a specific \"hyperlink button\" on the e-filing portal [Legal 500](https://news.google.com/rss/articles/CBMi_AFBVV95cUxQU2Q0U01DTWFRSGFXdDlmT1oyaVNLZUZ1SFpJZlhHTGlCNHJDd0ctSnd0RnA0ckxwbG1zcm1JVklMSFRCTG1JUFBxb0VkbTFxbE9MeUc3X2VZTUpDcUk1NURQTlgxYzhDTmZfVW0yWDJKTUVpVlJKaERzVk9BTTFNdks5TThvUnJONlhGMHZUWFllQmZCNkppMXAxZzB3NzkzVTNiMlY5V1JOa2piYmhWYjJFaGpUX0k2bEVPOFFwSi10eUVfVnFLNy1BZ1IwNGpQMnVqUUJSdXpJTWJqRXFpaG9HckhuamZsT2tsUjBKa09UWjdsZFI0em1LWkc?oc=5). The Court held that substantive natural justice rights cannot be defeated by procedural or technological portal glitches [TaxGuru](https://taxguru.in/income-tax/technical-glitches-cannot-justify-penalty-pending-assessment-appeal-bombay-hc.html), [Legal 500](https://news.google.com/rss/articles/CBMi_AFBVV95cUxQU2Q0U01DTWFRSGFXdDlmT1oyaVNLZUZ1SFpJZlhHTGlCNHJDd0ctSnd0RnA0ckxwbG1zcm1JVklMSFRCTG1JUFBxb0VkbTFxbE9MeUc3X2VZTUpDcUk1NURQTlgxYzhDTmZfVW0yWDJKTUVpVlJKaERzVk9BTTFNdks5TThvUnJONlhGMHZUWFllQmZCNkppMXAxZzB3NzkzVTNiMlY5V1JOa2piYmhWYjJFaGpUX0k2bEVPOFFwSi10eUVfVnFLNy1BZ1IwNGpQMnVqUUJSdXpJTWJqRXFpaG9HckhuamZsT2tsUjBKa09UWjdsZFI0em1LWkc?oc=5).\n  - **Why It Matters:** The ruling places strict accountability on the National Faceless Assessment Centre (NFAC). Assessment orders passed without granting an explicit video hearing—where requested in written submissions—are rendered legally void *ab initio* for violation of natural justice, providing a strong precedent for pending writ petitions in High Courts [TaxGuru](https://taxguru.in/income-tax/technical-glitches-cannot-justify-penalty-pending-assessment-appeal-bombay-hc.html), [Legal 500](https://news.google.com/rss/articles/CBMi_AFBVV95cUxQU2Q0U01DTWFRSGFXdDlmT1oyaVNLZUZ1SFpJZlhHTGlCNHJDd0ctSnd0RnA0ckxwbG1zcm1JVklMSFRCTG1JUFBxb0VkbTFxbE9MeUc3X2VZTUpDcUk1NURQTlgxYzhDTmZfVW0yWDJKTUVpVlJKaERzVk9BTTFNdks5TThvUnJONlhGMHZUWFllQmZCNkppMXAxZzB3NzkzVTNiMlY5V1JOa2piYmhWYjJFaGpUX0k2bEVPOFFwSi10eUVfVnFLNy1BZ1IwNGpQMnVqUUJSdXpJTWJqRXFpaG9HckhuamZsT2tsUjBKa09UWjdsZFI0em1LWkc?oc=5).\n\n---\n\n## 4. Indirect Tax, GST & Customs\n\n- **GSTAT Lucknow Quashes ₹2.14 Crore GST Demand Based Solely on Electricity Consumption Norms (31 Dec 2026 · [TaxGuru](https://taxguru.in/goods-and-service-tax/gst-demand-based-solely-electricity-consumption-unsustainable-gstat-lucknow.html)):**\n  - **Numbers & Context:** The Lucknow Bench of the Goods and Services Tax Appellate Tribunal (GSTAT), in *Ghanshyam Gupta Vs Raghuveer Ispat Private Limited*, set aside a demand of ₹2,13,61,435 (tax, interest, and Section 74 penalties) raised against an M.S. angle manufacturer [TaxGuru](https://taxguru.in/goods-and-service-tax/gst-demand-based-solely-electricity-consumption-unsustainable-gstat-lucknow.html). The Revenue had calculated alleged suppressed production of 1,627 metric tonnes (valued at ₹4.39 crore) by applying third-party power consumption formulas (derived from an external Ahmedabad unit) to the unit's Meter Reading Instrument (MRI) data of 9,04,790 units [TaxGuru](https://taxguru.in/goods-and-service-tax/gst-demand-based-solely-electricity-consumption-unsustainable-gstat-lucknow.html). The Tribunal held that estimating production solely on power consumption—while ignoring verified statutory stock books, raw material registers, and auxiliary power needs (lighting, coal pulverization, furnace reheating)—is legally unsustainable [TaxGuru](https://taxguru.in/goods-and-service-tax/gst-demand-based-solely-electricity-consumption-unsustainable-gstat-lucknow.html).\n  - **Why It Matters:** Establishes a crucial evidentiary threshold under Section 35(1) and Rule 56(12) of CGST Rules. Tax authorities cannot issue arbitrary clandestine removal notices based on theoretical mathematical ratios or utility consumption metrics without corroborating evidence of unrecorded raw material purchases, freight movements, or illicit cash receipts.\n\n- **GSTAT Pune Rules GST Export Refunds Depend on Actual GSTR-3B Availment, Not GSTR-2A Invoice Dates (31 Dec 2026 · [TaxGuru](https://taxguru.in/goods-and-service-tax/gst-refund-depends-itc-availment-not-invoice-dates-gstat-pune.html)):**\n  - **Numbers & Context:** The Pune Bench of GSTAT, in *Principal Commissioner of Central Tax Vs BNY Mellon Technology Private Limited*, rejected the Department's appeal seeking to recover ₹40.81 lakh of sanctioned export refunds [TaxGuru](https://taxguru.in/goods-and-service-tax/gst-refund-depends-itc-availment-not-invoice-dates-gstat-pune.html). The Department argued that Net Input Tax Credit (ITC) for zero-rated supply refunds under Rule 89(4) must be restricted strictly to vendor invoices dated within the specific refund period as shown in FORM GSTR-2A [TaxGuru](https://taxguru.in/goods-and-service-tax/gst-refund-depends-itc-availment-not-invoice-dates-gstat-pune.html). The Tribunal ruled that under Section 16(4) of the CGST Act and CBIC Circulars 125/44/2019 and 135/05/2020, Net ITC means eligible credit *actually availed* in FORM GSTR-3B during the period, regardless of whether invoice issuance dates fell in prior months [TaxGuru](https://taxguru.in/goods-and-service-tax/gst-refund-depends-itc-availment-not-invoice-dates-gstat-pune.html).\n  - **Why It Matters:** Protects working capital for IT/ITeS, pharma, and manufacturing exporters. Vendors frequently upload invoices with a time lag; this decision confirms that exporters can aggregate accumulated legitimate ITC in their GSTR-3B returns and claim zero-rated refund claims without losing credit eligibility due to timing mismatches between vendor filing dates and refund filing windows.\n\n- **GSTAT Mumbai Declares Export of Alcoholic Liquor Qualifies as Zero-Rated Supply Entitling ITC Refund (31 Dec 2026 · [TaxGuru](https://taxguru.in/goods-and-service-tax/gst-paid-inputs-liquor-exports-refundable-gstat-mumbai.html)):**\n  - **Numbers & Context:** The Mumbai Bench of GSTAT, in *United Spirits Limited Vs Commissioner of CGST*, set aside a departmental recovery order and restored refunds of ₹67.32 lakh and ₹93.41 lakh [TaxGuru](https://taxguru.in/goods-and-service-tax/gst-paid-inputs-liquor-exports-refundable-gstat-mumbai.html). The Department contended that because alcoholic liquor for human consumption is excluded from the GST levy under Article 366(12A) of the Constitution and Section 9(1) of the CGST Act, its export could not qualify as a \"zero-rated supply\" under Section 16 of the IGST Act [TaxGuru](https://taxguru.in/goods-and-service-tax/gst-paid-inputs-liquor-exports-refundable-gstat-mumbai.html). The Tribunal held that non-taxable goods remain \"goods\" under Section 2(5) of the IGST Act, and their export constitutes a zero-rated supply, entitling the exporter to a full refund of GST paid on input goods and services (packaging, glass bottles, logistics) under Section 54(3) [TaxGuru](https://taxguru.in/goods-and-service-tax/gst-paid-inputs-liquor-exports-refundable-gstat-mumbai.html).\n  - **Why It Matters:** Opens the door for domestic liquor manufacturers to claim input tax credit refunds on all domestic procurement used for international exports. By explicitly separating \"non-taxable supply\" from \"exclusion from zero-rating benefits,\" the Tribunal prevents tax cascading on exported goods, bolstering India's liquor export competitiveness.\n\n```\nGSTAT MUMBAI RULING: LIQUOR EXPORT ITC REFUND\n┌──────────────────────────────┐     ┌──────────────────────────────┐\n│  Article 366(12A) Exclusion  │ ──► │  Qualifies as \"Goods\" Export │\n│ Non-taxable under CGST Sec 9 │     │ IGST Act Section 2(5)        │\n└──────────────────────────────┘     └──────────────────────────────┘\n                                                    │\n                                                    ▼\n┌──────────────────────────────┐     ┌──────────────────────────────┐\n│  Zero-Rated Supply Status    │ ──► │ Full Section 54(3) Refund    │\n│ IGST Act Section 16(1)(a)    │     │ Validated for Input & Service│\n└──────────────────────────────┘     └──────────────────────────────┘\n```\n\n- **CESTAT Kolkata Directs Modvat Credit Adjustment Against Retrospective Excise Demand (31 Dec 2026 · [TaxGuru](https://taxguru.in/excise-duty/ssi-manufacturer-entitled-modvat-credit-against-demand-cestat-kolkata.html)):**\n  - **Numbers & Context:** The Kolkata Bench of CESTAT, in *Olivine Mercantiles (P) Ltd Vs Commissioner of CGST & Central Excise*, reviewed a 28-year-old excise dispute (demand of ₹4,11,077 for the period November 1995 to May 1997) stemming from Small Scale Industry (SSI) exemption disallowance on branded washing powder manufacturing [TaxGuru](https://taxguru.in/excise-duty/ssi-manufacturer-entitled-modvat-credit-against-demand-cestat-kolkata.html). The Tribunal sustained the core duty liability of ₹4.11 lakh but directed that admissible Modvat (now CENVAT/ITC) credit of ₹1,94,994 on duty-paid raw material inputs be offset against the demand, leaving a net liability of ₹2,16,083 [TaxGuru](https://taxguru.in/excise-duty/ssi-manufacturer-entitled-modvat-credit-against-demand-cestat-kolkata.html). Furthermore, citing severe departmental adjudication delays of nearly seven years post-remand, the Tribunal quashed all interest and penal levies [TaxGuru](https://taxguru.in/excise-duty/ssi-manufacturer-entitled-modvat-credit-against-demand-cestat-kolkata.html).\n  - **Why It Matters:** Reaffirms the foundational principle that when an unassisted exemption is denied retrospectively, the taxpayer cannot be denied the benefit of input tax credits that would have been available had normal tax assessment applied. It also reinforces judicial discipline against unreasonable administrative delays by setting aside interest and penalties.\n\n## 5. Corporate Law, SEBI, IBC & FEMA\n\n- **RBI Digitizes Legacy FC-GPR Records & Enables e-FIA Generation on FIRMS Portal (31 Dec 2026 · [RBI](https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64295), [RBI](https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13819&Mode=0)):**\n  - **Numbers & Context:** The Reserve Bank of India (RBI) has completed the digitization of physical Foreign Currency Gross Provisional Return (FC-GPR) acknowledgement records filed by Indian companies between 1 June 2000 and 31 August 2018 `[RBI](https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64295)`. To operationalize this digitized repository, the central bank is enabling an ‘e-FIA (electronic Foreign Investment Acknowledgement) request’ feature on the FIRMS (Foreign Investment Reporting and Management System) portal effective 1 January 2027 `[RBI](https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64295), [RBI](https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13819&Mode=0)`. Under the streamlined process, foreign investors or investee entities can submit an e-FIA request through any Category-I Authorised Dealer (AD) bank, which will verify the credentials and generate the electronic acknowledgement directly from the uploaded legacy database `[RBI](https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13819&Mode=0)`.\n  - **Why It Matters:** Prior to this initiative, market participants seeking proof of historical Foreign Direct Investment (FDI) compliance were required to physically approach regional offices of the RBI where paper records or legacy software packages were archived `[RBI](https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13819&Mode=0)`. Digitizing 18 years of historical FC-GPR filings significantly reduces administrative friction during cross-border M&A due diligence, title verification for brownfield investments, secondary share transfers, and corporate restructurings. It establishes a verifiable, central digital audit trail for legacy foreign equity caps and compliance validation.\n\n- **RBI Formalizes Structured Customer Service Interface across FED Offices Effective January 1, 2027 (31 Dec 2026 · [RBI](https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64294)):**\n  - **Numbers & Context:** Following its Monetary Policy announcement on 4 December 2026, the RBI has institutionalized a structured customer service interface mechanism across all regional offices of its Foreign Exchange Department (FED), effective 1 January 2027 `[RBI](https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64294)`. Each regional FED office will operate a dedicated daily help desk for one hour (3:30 PM to 4:30 PM IST) for in-person consultations with authorized dealer representatives, corporate treasurers, and retail market participants `[RBI](https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64294)`. Additionally, the Central Office of FED will conduct monthly virtual interactive sessions on the final working day of each month `[RBI](https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64294)`.\n  - **Why It Matters:** Cross-border trade settlements, foreign currency account operations, and capital-account transactions under FEMA frequently experience execution delays due to interpretive ambiguities at the AD Bank branch level. Establishing direct, scheduled institutional access to central bank foreign exchange officers will standardize regulatory interpretations surrounding Liberalised Remittance Scheme (LRS) limits, External Commercial Borrowings (ECB), and Foreign Portfolio Investment (FPI) operational guidelines.\n\n- **MCA Extends Annual Statutory Filing Deadlines for FY 2025-26 without Additional Fees (31 Dec 2026 · [A2Z Taxcorp LLP](https://news.google.com/rss/articles/CBMitAJBVV95cUxNZWhaQWVHbDRtX09RTlRuTHRscGhEdm1yUVk5MThrb1h4Szl3RkRtQU5wTkZ2TGJLQTRNcVlOZmgteHJncTJZYnJEQWJuRFppLWdPU0JrR1VZaDBlNDRoWVBSMUVRSVd5dXFZRlhUeE9aQnhndW5EZEU0aWlleVVCY1ZFSDBpQmk1OUxKRm1YT3BoLXZ6T1FYWmdTZHFPZUh3cW1BQnJwRlJUYnNfQWZyRHBFOWxkaU9CRVlxUkFBbEhWbmhmcXNnaU9IaFF3RTFEcDhoeGtra2hTbzA0YzByS3ZaODdnOUNqSG95VmR5LTMtWnFoNGxWUzhNdWxkUFlDMy1ST3pqTDV3MGg5aVR4emJzaDF0Tlg2czB3eDI3OTRxX09DVTZMVk1ZaTd0VkJnVmpEaw?oc=5), [SAG Infotech Official Tax Blog](https://news.google.com/rss/articles/CBMikwFBVV95cUxOMDk5TVZlWjV0QzM3SEQwUzgxUWs1YkFsODU4aHMxSlhJem9QTUFNTG1Ubk1DQ3ZzVkRhbmRSYjhIM2NoS3J6VUh0SzVnMFBMN2YtMDgzN3JzRWdXMi1xdmo3a2lyTVlhSEtHSDhUTEl2NkJLVHFuSWx3SF9mR3J5emZNTzNFNURUR2lGNXBjMFlWZ1E?oc=5)):**\n  - **Numbers & Context:** The Ministry of Corporate Affairs (MCA) has issued an administrative relaxation extending the due dates for filing annual financial statements and annual returns for Financial Year 2025-26 `[A2Z Taxcorp LLP](https://news.google.com/rss/articles/CBMitAJBVV95cUxNZWhaQWVHbDRtX09RTlRuTHRscGhEdm1yUVk5MThrb1h4Szl3RkRtQU5wTkZ2TGJLQTRNcVlOZmgteHJncTJZYnJEQWJuRFppLWdPU0JrR1VZaDBlNDRoWVBSMUVRSVd5dXFZRlhUeE9aQnhndW5EZEU0aWlleVVCY1ZFSDBpQmk1OUxKRm1YT3BoLXZ6T1FYWmdTZHFPZUh3cW1BQnJwRlJUYnNfQWZyRHBFOWxkaU9CRVlxUkFBbEhWbmhmcXNnaU9IaFF3RTFEcDhoeGtra2hTbzA0YzByS3ZaODdnOUNqSG95VmR5LTMtWnFoNGxWUzhNdWxkUFlDMy1ST3pqTDV3MGg5aVR4emJzaDF0Tlg2czB3eDI3OTRxX09DVTZMVk1ZaTd0VkJnVmpEaw?oc=5)`. Form AOC-4 (financial statements) can now be filed up to 31 December 2026, while Form MGT-7 and MGT-7A (annual returns) have been extended to 31 January 2027 without attracting additional late fees `[A2Z Taxcorp LLP](https://news.google.com/rss/articles/CBMitAJBVV95cUxNZWhaQWVHbDRtX09RTlRuTHRscGhEdm1yUVk5MThrb1h4Szl3RkRtQU5wTkZ2TGJLQTRNcVlOZmgteHJncTJZYnJEQWJuRFppLWdPU0JrR1VZaDBlNDRoWVBSMUVRSVd5dXFZRlhUeE9aQnhndW5EZEU0aWlleVVCY1ZFSDBpQmk1OUxKRm1YT3BoLXZ6T1FYWmdTZHFPZUh3cW1BQnJwRlJUYnNfQWZyRHBFOWxkaU9CRVlxUkFBbEhWbmhmcXNnaU9IaFF3RTFEcDhoeGtra2hTbzA0YzByS3ZaODdnOUNqSG95VmR5LTMtWnFoNGxWUzhNdWxkUFlDMy1ST3pqTDV3MGg5aVR4emJzaDF0Tlg2czB3eDI3OTRxX09DVTZMVk1ZaTd0VkJnVmpEaw?oc=5), [SAG Infotech Official Tax Blog](https://news.google.com/rss/articles/CBMikwFBVV95cUxOMDk5TVZlWjV0QzM3SEQwUzgxUWs1YkFsODU4aHMxSlhJem9QTUFNTG1Ubk1DQ3ZzVkRhbmRSYjhIM2NoS3J6VUh0SzVnMFBMN2YtMDgzN3JzRWdXMi1xdmo3a2lyTVlhSEtHSDhUTEl2NkJLVHFuSWx3SF9mR3J5emZNTzNFNURUR2lGNXBjMFlWZ1E?oc=5)`. Crucially, the MCA clarified that no extension has been granted for holding Annual General Meetings (AGMs), which remain subject to standard statutory timelines under the Companies Act, 2013 `[A2Z Taxcorp LLP](https://news.google.com/rss/articles/CBMitAJBVV95cUxNZWhaQWVHbDRtX09RTlRuTHRscGhEdm1yUVk5MThrb1h4Szl3RkRtQU5wTkZ2TGJLQTRNcVlOZmgteHJncTJZYnJEQWJuRFppLWdPU0JrR1VZaDBlNDRoWVBSMUVRSVd5dXFZRlhUeE9aQnhndW5EZEU0aWlleVVCY1ZFSDBpQmk1OUxKRm1YT3BoLXZ6T1FYWmdTZHFPZUh3cW1BQnJwRlJUYnNfQWZyRHBFOWxkaU9CRVlxUkFBbEhWbmhmcXNnaU9IaFF3RTFEcDhoeGtra2hTbzA0YzByS3ZaODdnOUNqSG95VmR5LTMtWnFoNGxWUzhNdWxkUFlDMy1ST3pqTDV3MGg5aVR4emJzaDF0Tlg2czB3eDI3OTRxX09DVTZMVk1ZaTd0VkJnVmpEaw?oc=5)`.\n  - **Why It Matters:** The relief alleviates year-end filing congestion on the MCA21 portal for corporate compliance teams and statutory auditors. However, maintaining rigid AGM deadlines ensures that shareholder approval cycles remain uncompromised, separating corporate governance requirements from technical filing schedules.\n\n- **Bank Recovery Rates Under IBC Drop to 19.9% in FY26 as NCLT Capacity Bottlenecks Persist (30 Dec 2026 · [The Economic Times](https://news.google.com/rss/articles/CBMi2gFBVV95cUxPSTM2U3dNR1JBZ1JnR21hcm9jcGVzaDh3alBaNm1MVlNIU05fRkhneTdoR1ZvOW9Va2ZRdTBTMVQzVVBMNjFReW55TU9NZlFWcXNDd2hOMHhzdXp3WjRRVUY5djJrVTk0MlJvaU9YQTFYYVEtd2FRcFpqSWhETmZIZFVfZzhPQzBJdUlWbTZWZm83ZHJLZHZsYUllSEQ4Q3hSX0IwWWV3MFE5QWhyTDdCcjhxWFRhQnVnZUR6TWtkb183WXNjM29FSUdmRWZYWnFsczE0eGVsa0Vyd9IB3wFBVV95cUxOd2tsY2ViYzhFcTRwX3FpVWpRekZHc1NQZ2dPYWZIU09RUHZLSWFKYi1CNFo2WkIxUE1aRmJKUTJjZW5NZElEdGRkcGhxMGJZdVo3cTJxZnN1MDdIbl9YTUo4STVmcEZnX2I4UFl6WHpNTUxlM3FMUVdZeE9wak5qQ3J1a0hMV1J6VW1BMy1HTURUSDQxNWl0MmZGNHFyV0J0N3NZSVE0WnpUWGo0aF9RLVJsT2VMbDV3amZ6Q2Y4WUQ3WjBaU1kyVHdlT3M3RVRzUG5fYUp1M3FhX3RZRjBB?oc=5), [KNN India](https://news.google.com/rss/articles/CBMiyAFBVV95cUxPQnVQRFgxX2drZ1lPSWhld19kV1VKNzFMSzR6THAxQzZHNUZMamFEcGRSX0ZLOXIxNXNqNXlCTkh1aW1zQWNtQ1RjUTU5WGx3SFROV3FocnFZOHBaTjFHS1E2V1YyU05QM0JvNW10b21jZnFXUFlJR2FUUnVqVTE3RDB2a3ZHZ1NjXzl4Y2tkNVVyb3ExNmZNaWhpdDlRU2VVRTloMmpnQWNOTWxIR2VneXNFQ0lBQkZ0RVVTTW9TLTZtZzJZeVhObQ?oc=5), [The Times of India](https://news.google.com/rss/articles/CBMi1gFBVV95cUxQV2g0ZTNDbFYtZ1ptZkVONGlhN0o0LXk0MjFJNXA4R1FkZllONi1WX2RkWHNYY3BvOWR0NWdHWGl5dTZ5RnlqRmo4WGVfTVUwdDVuVHllVjRSd05IbGpJamFWaUgzUER1TV9YWlFJS01pU1JqQnBReTF1QnZrTTBoeGNkdTRFcDlaLS04ZW4zVkktdDYyTVZoV0EwZ0xYYVJLdTNxR3pId0E0NWtRYlpKMDUxU0lIVzd6V0lEQ0Z5a0dqT0lZLS0wTWZpTDlKTjRSRGpJM0tn0gHbAUFVX3lxTE93TjRfM05WS3owcjRRcWh6QVZWX2tUM1hTd1piSkJOUDNkcWw3WWktR01pRVpFTW5uWnExLVZQTktibDRfalpQc0dRVk1XSG1xZ0lvUTZ0Mk05SzJKNmw4R2dYQ21namZtaUtxSDZxdTdRTEU4cTlhYmVBb1ZxeEpaWWliR3pEUVB2VHBHQmJGM1NpWm93SDNLc1Z6WUZDN2hRcndZT2JjYy14U2dSbmxLLUpQaWcxbDg4dWFISmVCRmJYdUZqNGQ1T0hiOGpIOFJoQ2FaMmNoVXdUWQ?oc=5), [Insolvency Tracker](https://news.google.com/rss/articles/CBMilwFBVV95cUxObU5UVEYxV2ZrVV9LMFd4OG9HelE5VDFMcllRZWZtQVdXS1F4MU04ejJvelBFQU1yU3NfSmhFcVhNM0RzR29ZRXdxbmp3RTlDMHJ5UEpFVFFmNnZDSVlwaEtJQ1kxeFpoZUVxTTJ5RGFIQUp1STZTTXg0aU9tdFcxR3RGTzdveS1Kdkp0dVRMTUVFd2ZSYVk0?oc=5)):**\n  - **Numbers & Context:** Data highlighted by the RBI shows bank recovery rates under the Insolvency and Bankruptcy Code (IBC) declined to 19.9% of total admitted claims in FY26, down sharply from historical averages `[KNN India](https://news.google.com/rss/articles/CBMiyAFBVV95cUxPQnVQRFgxX2drZ1lPSWhld19kV1VKNzFMSzR6THAxQzZHNUZMamFEcGRSX0ZLOXIxNXNqNXlCTkh1aW1zQWNtQ1RjUTU5WGx3SFROV3FocnFZOHBaTjFHS1E2V1YyU05QM0JvNW10b21jZnFXUFlJR2FUUnVqVTE3RDB2a3ZHZ1NjXzl4Y2tkNVVyb3ExNmZNaWhpdDlRU2VVRTloMmpnQWNOTWxIR2VneXNFQ0lBQkZ0RVVTTW9TLTZtZzJZeVhObQ?oc=5), [The Times of India](https://news.google.com/rss/articles/CBMi1gFBVV95cUxQV2g0ZTNDbFYtZ1ptZkVONGlhN0o0LXk0MjFJNXA4R1FkZllONi1WX2RkWHNYY3BvOWR0NWdHWGl5dTZ5RnlqRmo4WGVfTVUwdDVuVHllVjRSd05IbGpJamFWaUgzUER1TV9YWlFJS01pU1JqQnBReTF1QnZrTTBoeGNkdTRFcDlaLS04ZW4zVkktdDYyTVZoV0EwZ0xYYVJLdTNxR3pId0E0NWtRYlpKMDUxU0lIVzd6V0lEQ0Z5a0dqT0lZLS0wTWZpTDlKTjRSRGpJM0tn0gHbAUFVX3lxTE93TjRfM05WS3owcjRRcWh6QVZWX2tUM1hTd1piSkJOUDNkcWw3WWktR01pRVpFTW5uWnExLVZQTktibDRfalpQc0dRVk1XSG1xZ0lvUTZ0Mk05SzJKNmw4R2dYQ21namZtaUtxSDZxdTdRTEU4cTlhYmVBb1ZxeEpaWWliR3pEUVB2VHBHQmJGM1NpWm93SDNLc1Z6WUZDN2hRcndZT2JjYy14U2dSbmxLLUpQaWcxbDg4dWFISmVCRmJYdUZqNGQ1T0hiOGpIOFJoQ2FaMmNoVXdUWQ?oc=5)`. Conversely, enforcement under the Securitisation and Reconstruction of Financial Assets and Enforcement of Security Interest (SARFAESI) Act achieved a higher recovery rate of 38.4% over the same period `[KNN India](https://news.google.com/rss/articles/CBMiyAFBVV95cUxPQnVQRFgxX2drZ1lPSWhld19kV1VKNzFMSzR6THAxQzZHNUZMamFEcGRSX0ZLOXIxNXNqNXlCTkh1aW1zQWNtQ1RjUTU5WGx3SFROV3FocnFZOHBaTjFHS1E2V1YyU05QM0JvNW10b21jZnFXUFlJR2FUUnVqVTE3RDB2a3ZHZ1NjXzl4Y2tkNVVyb3ExNmZNaWhpdDlRU2VVRTloMmpnQWNOTWxIR2VneXNFQ0lBQkZ0RVVTTW9TLTZtZzJZeVhObQ?oc=5)`. For cases relegated to IBC liquidation, financial creditors realized a minimal aggregate recovery of approximately 4% of total claims `[Insolvency Tracker](https://news.google.com/rss/articles/CBMilwFBVV95cUxObU5UVEYxV2ZrVV9LMFd4OG9HelE5VDFMcllRZWZtQVdXS1F4MU04ejJvelBFQU1yU3NfSmhFcVhNM0RzR29ZRXdxbmp3RTlDMHJ5UEpFVFFmNnZDSVlwaEtJQ1kxeFpoZUVxTTJ5RGFIQUp1STZTTXg0aU9tdFcxR3RGTzdveS1Kdkp0dVRMTUVFd2ZSYVk0?oc=5)`. Judicial capacity constraints across National Company Law Tribunal (NCLT) benches remain the primary driver of resolution delays `[The Economic Times](https://news.google.com/rss/articles/CBMi2gFBVV95cUxPSTM2U3dNR1JBZ1JnR21hcm9jcGVzaDh3alBaNm1MVlNIU05fRkhneTdoR1ZvOW9Va2ZRdTBTMVQzVVBMNjFReW55TU9NZlFWcXNDd2hOMHhzdXp3WjRRVUY5djJrVTk0MlJvaU9YQTFYYVEtd2FRcFpqSWhETmZIZFVfZzhPQzBJdUlWbTZWZm83ZHJLZHZsYUllSEQ4Q3hSX0IwWWV3MFE5QWhyTDdCcjhxWFRhQnVnZUR6TWtkb183WXNjM29FSUdmRWZYWnFsczE0eGVsa0Vyd9IB3wFBVV95cUxOd2tsY2ViYzhFcTRwX3FpVWpRekZHc1NQZ2dPYWZIU09RUHZLSWFKYi1CNFo2WkIxUE1aRmJKUTJjZW5NZElEdGRkcGhxMGJZdVo3cTJxZnN1MDdIbl9YTUo4STVmcEZnX2I4UFl6WHpNTUxlM3FMUVdZeE9wak5qQ3J1a0hMV1J6VW1BMy1HTURUSDQxNWl0MmZGNHFyV0J0N3NZSVE0WnpUWGo0aF9RLVJsT2VMbDV3amZ6Q2Y4WUQ3WjBaU1kyVHdlT3M3RVRzUG5fYUp1M3FhX3RZRjBB?oc=5)`.\n  - **Why It Matters:** Prolonged litigation timelines in the NCLT severely erode the enterprise value of distressed corporate debtors, forcing financial creditors to take steep haircuts on resolution plans. This operational slowdown is driving institutional lenders to bypass corporate insolvency resolution processes (CIRP) in favor of SARFAESI enforcement, pre-packaged restructurings, or direct asset sales to Asset Reconstruction Companies (ARCs). Industry bodies such as the ICSI are advocating for prioritized NCLT hearing tracks dedicated exclusively to corporate restructuring and liquidation approvals in 2027 `[TaxGuru](https://news.google.com/rss/articles/CBMiswFBVV95cUxQS014djhkTktNdzdvZ0NNX0JjUWI5TnpIRWNTMWVXNk01WF9jZ3JtdzRxNWhvYzFSOWJrdUpNSXUwazRTSUJpN0NiVjd0UVJFLXk5ZEVQNmJFSm14eG5qcHV6aTk5bjJpZVRvSG5xYzYyTllyM0F4UTUtcnE1MFdwTm5zVGQzVzF2dDVKc3JOSHVNOEl3Y2UwTDFfZzdHLVJ0bDcyaklvZm5uOUhRMWRjRkEtYw?oc=5)`.\n\n```\n  ┌────────────────────────────────────────────────────────────────────────┐\n  │                 FY26 INDIAN DEBT RECOVERY EFFECTIVENESS                │\n  ├───────────────────────────────┬────────────────────────────────────────┤\n  │ SARFAESI Act Enforcement      │ ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ 38.4%             │\n  │ IBC Corporate Resolution      │ ▓▓▓▓▓▓▓▓▓▓ 19.9%                       │\n  │ IBC Liquidation Realization   │ ▓▓ 4.0%                                │\n  └───────────────────────────────┴────────────────────────────────────────┘\n```\n\n---\n\n## 6. Accounting, Audit & ESG Reporting\n\n- **ICAI Mandates Peer Review Certificate for Audit Firms Effective December 31, 2026, and Issues Revised Guidelines for 2027 (31 Dec 2026 · [The Economic Times](https://news.google.com/rss/articles/CBMi5wFBVV95cUxQdVdGSXd4NGY2SmJON1dJRkxTMU1iSGFvMXU2MUcwRXhYeHpPWjh5VHlNNTNFaGRQR3VLNndtTEM1U0NnVFZsRXZKSXdVWHY4ZWRJWVdRZmZxbC14WFcyRWJxMTAxT24yWW1iSmJkUE8zU1dVMnI5c01la015NXAyV3BXdGlXZzdZd294azIwR2kwTmpyalR3Qy1XM0Nka0lYNDR2QWZSN184cUZJVklVWl80aGplVXBaZUtxQnZPV195ZjdkTWJKTk51VVY1blFiVWtIQU9XY2RKNFRFUVJmWlpCaUFxYUXSAecBQVVfeXFMUHVXRkl3eDRmNkpiTjdXSUZMUzFNYkhhbzF1NjFHMEV4WHh6T1o4eVR5TTUzRWhkUEd1SzZ3bUxDNVNDZ1RWbEV2Skl3VVh2OGVkSVlXUWZmcWwteFhXMkVicTEwMU9uMlltYkpiZFBPM1NXVTJyOXNNZWtNeTVwMldwV3RpV2c3WXdveGsyMEdpME5qcmpUd0MtVzNDZGtJWDQ0dkFmUjdfOHFGSVZJVVpfNGhqZVVwWmVLcUJ2T1dfeWY3ZE1iSk5OdVVWNW5RYlVrSEFPV2NkSjRURVFSZlpaQmlBcWFF?oc=5), [CAclubindia](https://news.google.com/rss/articles/CBMiqgFBVV95cUxNTHJVNVNCMGNQOTZKMGNjLXhiZnl6WHphZ2FyVjIyX0VSMkw1TzZjWDE2ZlRGR1VUZjMtUnRFYjBxNjVDQ3p2RTVwSWdDamFQT2dHLXpIdXFJUEsyUUxoRnF4bC1iX3hHZndvNEpDdlVoWlVCV2x1am9Fb0h6OTVWMURWS0g0WTJfM2VfMVY3ZGh0dzBpNkh4ZTlJc3B3NGdmN200YjhpZjJtUQ?oc=5)):**\n  - **Numbers & Context:** The Institute of Chartered Accountants of India (ICAI) has enforced a mandatory requirement that practice units auditing listed companies, major unlisted public entities, and financial sector intermediaries must hold a valid Peer Review Certificate as of 31 December 2026 `[CAclubindia](https://news.google.com/rss/articles/CBMiqgFBVV95cUxNTHJVNVNCMGNQOTZKMGNjLXhiZnl6WHphZ2FyVjIyX0VSMkw1TzZjWDE2ZlRGR1VUZjMtUnRFYjBxNjVDQ3p2RTVwSWdDamFQT2dHLXpIdXFJUEsyUUxoRnF4bC1iX3hHZndvNEpDdlVoWlVCV2x1am9Fb0h6OTVWMURWS0g0WTJfM2VfMVY3ZGh0dzBpNkh4ZTlJc3B3NGdmN200YjhpZjJtUQ?oc=5)`. Concurrently, the ICAI released revised Peer Review Guidelines taking effect on 1 January 2027 `[The Economic Times](https://news.google.com/rss/articles/CBMi5wFBVV95cUxQdVdGSXd4NGY2SmJON1dJRkxTMU1iSGFvMXU2MUcwRXhYeHpPWjh5VHlNNTNFaGRQR3VLNndtTEM1U0NnVFZsRXZKSXdVWHY4ZWRJWVdRZmZxbC14WFcyRWJxMTAxT24yWW1iSmJkUE8zU1dVMnI5c01la015NXAyV3BXdGlXZzdZd294azIwR2kwTmpyalR3Qy1XM0Nka0lYNDR2QWZSN184cUZJVklVWl80aGplVXBaZUtxQnZPV195ZjdkTWJKTk51VVY1blFiVWtIQU9XY2RKNFRFUVJmWlpCaUFxYUXSAecBQVVfeXFMUHVXRkl3eDRmNkpiTjdXSUZMUzFNYkhhbzF1NjFHMEV4WHh6T1o4eVR5TTUzRWhkUEd1SzZ3bUxDNVNDZ1RWbEV2Skl3VVh2OGVkSVlXUWZmcWwteFhXMkVicTEwMU9uMlltYkpiZFBPM1NXVTJyOXNNZWtNeTVwMldwV3RpV2c3WXdveGsyMEdpME5qcmpUd0MtVzNDZGtJWDQ0dkFmUjdfOHFGSVZJVVpfNGhqZVVwWmVLcUJ2T1dfeWY3ZE1iSk5OdVVWNW5RYlVrSEFPV2NkSjRURVFSZlpaQmlBcWFF?oc=5)`. These updated rules strengthen quality control evaluations, enhance oversight of audit documentation standards, and mandate rigorous compliance reviews for firms issuing statutory audit reports for Public Interest Entities (PIEs) `[The Economic Times](https://news.google.com/rss/articles/CBMi5wFBVV95cUxQdVdGSXd4NGY2SmJON1dJRkxTMU1iSGFvMXU2MUcwRXhYeHpPWjh5VHlNNTNFaGRQR3VLNndtTEM1U0NnVFZsRXZKSXdVWHY4ZWRJWVdRZmZxbC14WFcyRWJxMTAxT24yWW1iSmJkUE8zU1dVMnI5c01la015NXAyV3BXdGlXZzdZd294azIwR2kwTmpyalR3Qy1XM0Nka0lYNDR2QWZSN184cUZJVklVWl80aGplVXBaZUtxQnZPV195ZjdkTWJKTk51VVY1blFiVWtIQU9XY2RKNFRFUVJmWlpCaUFxYUXSAecBQVVfeXFMUHVXRkl3eDRmNkpiTjdXSUZMUzFNYkhhbzF1NjFHMEV4WHh6T1o4eVR5TTUzRWhkUEd1SzZ3bUxDNVNDZ1RWbEV2Skl3VVh2OGVkSVlXUWZmcWwteFhXMkVicTEwMU9uMlltYkpiZFBPM1NXVTJyOXNNZWtNeTVwMldwV3RpV2c3WXdveGsyMEdpME5qcmpUd0MtVzNDZGtJWDQ0dkFmUjdfOHFGSVZJVVpfNGhqZVVwWmVLcUJ2T1dfeWY3ZE1iSk5OdVVWNW5RYlVrSEFPV2NkSjRURVFSZlpaQmlBcWFF?oc=5)`.\n  - **Why It Matters:** Mandatory peer reviews raise compliance quality benchmarks across Indian audit firms, aligning domestic oversight with international audit quality frameworks. By restricting non-reviewed audit firms from signing PIE financial statements, the ICAI and National Financial Reporting Authority (NFRA) aim to reduce structural reporting errors, strengthen independent audit independence, and prevent systemic audit failures.\n\n- **Corporate Preparation Escalates for Ind AS 118 Mandatory Implementation Effective April 1, 2027 (31 Dec 2026 · [India Briefing](https://news.google.com/rss/articles/CBMirAFBVV95cUxQTWp5YzU2QThJd2JyajlwWGVSZm15a2t2eHpqZ05YLWNTYUEtaUFmLV9uY1M3SVl3OF9KNk16N0hLLXBvQ3JuUURzdmNPYW16d1BscFlWSzlZUmUyN2huUVZGR3dLeGdvb2VfdlJMTmxJOFl5TW9JVklsV3JEZ3RMQTljTVhmdV9jV2dJZ2U0TVB5Snh0TTJ2SlQ4bHI1b1R3cU1tSnNFZ21aelhY?oc=5), [cfo.economictimes.indiatimes.com](https://news.google.com/rss/articles/CBMi7gFBVV95cUxOdHp1dGRGX2RLYzVDZXJZUm9uUG5SVXRVSFlIcUptY3lPTUxrWHIwOG8tZG5pOEJ4THZ0LTMyRlJlbjQ4elpvTXRzWk9QUndEUV9xVEloOTQ0YndDTVlNOUpZWlJzeFA0c24yaWdKVVJEMHEtckxYLVJHcGFJaGgxY0NsZm55eXh2SjhjNm5mc0NXSVhtT1hhMVkxY0JqeGh0MVRTUF90OHpjTkpSQjBWd3E0akUta0ZYYlBZZGhaMGU4SzJ5a1RTN3hWOTVwWnhSczV3TXp1cldxTHhob1MtaTl2MlgwMVRLMXhkWS1n0gHzAUFVX3lxTE9fMm1tN3k4RTdUc3lJQjVnRlJDdDcwVlcyQktBUUhDeWlmRjFLRnpJTjJjV1pPYWZJUzFBVUljOTFneTk0U1I5R3Uyd0Q1WGY0MzltS19aYUktYlVSeXpXMjA3VjhvNGwzd1VQb0NHbU41VWJVaGlRVVNxck1KZE9JM2hDSmNyVnVrcWZzMGNFR18wekJNcDF2MGc1cVM3Wi1rRnNvcDVpQTNRT3YyTWhhWjd1aXM0S3BPRE5meWpVLWdDYm1hT2RST0RkS0FRazhQWEQ0UmVheUM5eFpQcGJsSGFDTXR1bGV3R3pSRnlGMzNXbw?oc=5), [TaxCorp AI](https://news.google.com/rss/articles/CBMiqwFBVV95cUxPMWFibVdSeGFFU3YwVV96bl96U01XUVNSNF9sYWdTcnZYSkx4MzJ4ZVdORFRCS0tibVM2cXlQVHZkQTFTemZZSHN4SzdWTldDYVE4MFJPVzhxQnhJcW5pVElpSGpYM1kyVWk3N2V2UmN0WHBMTDhJUGtRbW1pYVdsckJleUY4YnY3YUdEWTgtbmxjbmhPQU9BQm9nTVgzM29uWGFUSV9mc29uYzQ?oc=5)):**\n  - **Numbers & Context:** Indian finance teams are restructuring general ledgers ahead of the mandatory implementation of Ind AS 118 (*Presentation and Disclosure in Financial Statements*), which replaces Ind AS 1 effective 1 April 2027 `[India Briefing](https://news.google.com/rss/articles/CBMirAFBVV95cUxQTWp5YzU2QThJd2JyajlwWGVSZm15a2t2eHpqZ05YLWNTYUEtaUFmLV9uY1M3SVl3OF9KNk16N0hLLXBvQ3JuUURzdmNPYW16d1BscFlWSzlZUmUyN2huUVZGR3dLeGdvb2VfdlJMTmxJOFl5TW9JVklsV3JEZ3RMQTljTVhmdV9jV2dJZ2U0TVB5Snh0TTJ2SlQ4bHI1b1R3cU1tSnNFZ21aelhY?oc=5), [TaxCorp AI](https://news.google.com/rss/articles/CBMiqwFBVV95cUxPMWFibVdSeGFFU3YwVV96bl96U01XUVNSNF9sYWdTcnZYSkx4MzJ4ZVdORFRCS0tibVM2cXlQVHZkQTFTemZZSHN4SzdWTldDYVE4MFJPVzhxQnhJcW5pVElpSGpYM1kyVWk3N2V2UmN0WHBMTDhJUGtRbW1pYVdsckJleUY4YnY3YUdEWTgtbmxjbmhPQU9BQm9nTVgzM29uWGFUSV9mc29uYzQ?oc=5)`. The standard requires companies to categorize P&L income and expenses into five distinct, standardized categories: Operating, Investing, Financing, Income Taxes, and Discontinued Operations `[TaxCorp AI](https://news.google.com/rss/articles/CBMiqwFBVV95cUxPMWFibVdSeGFFU3YwVV96bl96U01XUVNSNF9sYWdTcnZYSkx4MzJ4ZVdORFRCS0tibVM2cXlQVHZkQTFTemZZSHN4SzdWTldDYVE4MFJPVzhxQnhJcW5pVElpSGpYM1kyVWk3N2V2UmN0WHBMTDhJUGtRbW1pYVdsckJleUY4YnY3YUdEWTgtbmxjbmhPQU9BQm9nTVgzM29uWGFUSV9mc29uYzQ?oc=5)`. Additionally, it mandates explicit disclosures for Management-defined Performance Measures (MPMs)—such as custom EBITDA variants—requiring full reconciliations back to standardized P&L sub-totals `[TaxCorp AI](https://news.google.com/rss/articles/CBMiqwFBVV95cUxPMWFibVdSeGFFU3YwVV96bl96U01XUVNSNF9sYWdTcnZYSkx4MzJ4ZVdORFRCS0tibVM2cXlQVHZkQTFTemZZSHN4SzdWTldDYVE4MFJPVzhxQnhJcW5pVElpSGpYM1kyVWk3N2V2UmN0WHBMTDhJUGtRbW1pYVdsckJleUY4YnY3YUdEWTgtbmxjbmhPQU9BQm9nTVgzM29uWGFUSV9mc29uYzQ?oc=5)`.\n  - **Why It Matters:** Ind AS 118 eliminates subjective classification of operating vs. non-operating income, forcing CFOs to standardise key financial reporting metrics `[cfo.economictimes.indiatimes.com](https://news.google.com/rss/articles/CBMi7gFBVV95cUxOdHp1dGRGX2RLYzVDZXJZUm9uUG5SVXRVSFlIcUptY3lPTUxrWHIwOG8tZG5pOEJ4THZ0LTMyRlJlbjQ4elpvTXRzWk9QUndEUV9xVEloOTQ0YndDTVlNOUpZWlJzeFA0c24yaWdKVVJEMHEtckxYLVJHcGFJaGgxY0NsZm55eXh2SjhjNm5mc0NXSVhtT1hhMVkxY0JqeGh0MVRTUF90OHpjTkpSQjBWd3E0akUta0ZYYlBZZGhaMGU4SzJ5a1RTN3hWOTVwWnhSczV3TXp1cldxTHhob1MtaTl2MlgwMVRLMXhkWS1n0gHzAUFVX3lxTE9fMm1tN3k4RTdUc3lJQjVnRlJDdDcwVlcyQktBUUhDeWlmRjFLRnpJTjJjV1pPYWZJUzFBVUljOTFneTk0U1I5R3Uyd0Q1WGY0MzltS19aYUktYlVSeXpXMjA3VjhvNGwzd1VQb0NHbU41VWJVaGlRVVNxck1KZE9JM2hDSmNyVnVrcWZzMGNFR18wekJNcDF2MGc1cVM3Wi1rRnNvcDVpQTNRT3YyTWhhWjd1aXM0S3BPRE5meWpVLWdDYm1hT2RST0RkS0FRazhQWEQ0UmVheUM5eFpQcGJsSGFDTXR1bGV3R3pSRnlGMzNXbw?oc=5), [TaxCorp AI](https://news.google.com/rss/articles/CBMiqwFBVV95cUxPMWFibVdSeGFFU3YwVV96bl96U01XUVNSNF9sYWdTcnZYSkx4MzJ4ZVdORFRCS0tibVM2cXlQVHZkQTFTemZZSHN4SzdWTldDYVE4MFJPVzhxQnhJcW5pVElpSGpYM1kyVWk3N2V2UmN0WHBMTDhJUGtRbW1pYVdsckJleUY4YnY3YUdEWTgtbmxjbmhPQU9BQm9nTVgzM29uWGFUSV9mc29uYzQ?oc=5)`. Companies relying on tailored EBITDA definitions to present core earnings will face strict transparency standards. Statutory auditors must verify MPM definitions and line-item allocations, increasing corporate audit preparation workloads and technology integration costs throughout 2027 `[cfo.economictimes.indiatimes.com](https://news.google.com/rss/articles/CBMi7gFBVV95cUxOdHp1dGRGX2RLYzVDZXJZUm9uUG5SVXRVSFlIcUptY3lPTUxrWHIwOG8tZG5pOEJ4THZ0LTMyRlJlbjQ4elpvTXRzWk9QUndEUV9xVEloOTQ0YndDTVlNOUpZWlJzeFA0c24yaWdKVVJEMHEtckxYLVJHcGFJaGgxY0NsZm55eXh2SjhjNm5mc0NXSVhtT1hhMVkxY0JqeGh0MVRTUF90OHpjTkpSQjBWd3E0akUta0ZYYlBZZGhaMGU4SzJ5a1RTN3hWOTVwWnhSczV3TXp1cldxTHhob1MtaTl2MlgwMVRLMXhkWS1n0gHzAUFVX3lxTE9fMm1tN3k4RTdUc3lJQjVnRlJDdDcwVlcyQktBUUhDeWlmRjFLRnpJTjJjV1pPYWZJUzFBVUljOTFneTk0U1I5R3Uyd0Q1WGY0MzltS19aYUktYlVSeXpXMjA3VjhvNGwzd1VQb0NHbU41VWJVaGlRVVNxck1KZE9JM2hDSmNyVnVrcWZzMGNFR18wekJNcDF2MGc1cVM3Wi1rRnNvcDVpQTNRT3YyTWhhWjd1aXM0S3BPRE5meWpVLWdDYm1hT2RST0RkS0FRazhQWEQ0UmVheUM5eFpQcGJsSGFDTXR1bGV3R3pSRnlGMzNXbw?oc=5)`.\n\n- **Cross-Border Accounting Divergence Highlighted by Bitdeer IFRS vs. US GAAP Financial Results (25 Dec 2026 · [PrimeXBT](https://news.google.com/rss/articles/CBMiqwFBVV95cUxOalJza0g0VVJmQkR5T01SbXdWNVhaX0pFWTNKc1R6bzZHNkNIU1JFV1d0Qms1TUFsaHY5dXoxY3J4SjlodFlheHVGV0hqLS0xM2FPejRvU0lBRk1NVDhOSVIwODNtck40MFoweTdqUEd1MGFiME9iZ3llWnRHV0YxS3BPbWxhRER6TTFVSV9ic0JtUUY0OVItcXRkWDJtQkw0cWM0NE9nS2pZV1U?oc=5)):**\n  - **Numbers & Context:** Technology and digital infrastructure provider Bitdeer reported financial results demonstrating extreme variance between accounting frameworks: under International Financial Reporting Standards (IFRS), the company registered a net profit of $65.6 million, whereas under US GAAP rules, the same operating period produced a net loss of $179.2 million `[PrimeXBT](https://news.google.com/rss/articles/CBMiqwFBVV95cUxOalJza0g0VVJmQkR5T01SbXdWNVhaX0pFWTNKc1R6bzZHNkNIU1JFV1d0Qms1TUFsaHY5dXoxY3J4SjlodFlheHVGV0hqLS0xM2FPejRvU0lBRk1NVDhOSVIwODNtck40MFoweTdqUEd1MGFiME9iZ3llWnRHV0YxS3BPbWxhRER6TTFVSV9ic0JtUUY0OVItcXRkWDJtQkw0cWM0NE9nS2pZV1U?oc=5)`. The $244.8 million earnings divergence stemmed primarily from differing accounting treatments for fair-value adjustments on digital asset holdings, structured financial instruments, and non-operating valuation marks `[PrimeXBT](https://news.google.com/rss/articles/CBMiqwFBVV95cUxOalJza0g0VVJmQkR5T01SbXdWNVhaX0pFWTNKc1R6bzZHNkNIU1JFV1d0Qms1TUFsaHY5dXoxY3J4SjlodFlheHVGV0hqLS0xM2FPejRvU0lBRk1NVDhOSVIwODNtck40MFoweTdqUEd1MGFiME9iZ3llWnRHV0YxS3BPbWxhRER6TTFVSV9ic0JtUUY0OVItcXRkWDJtQkw0cWM0NE9nS2pZV1U?oc=5)`.\n  - **Why It Matters:** This stark divergence underscores the reporting complexities facing dual-listed entities and cross-border corporate structures. As global standard setters like the IASB and FASB update rules for digital assets and mark-to-market accounting, valuation differences between IFRS/Ind AS and US GAAP will impact multinational earnings comparability, debt covenant calculations, and institutional equity valuations.\n\n```\n  ┌────────────────────────────────────────────────────────────────────────┐\n  │         CROSS-BORDER ACCOUNTING DIVERGENCE (BITDEER CASE STUDY)        │\n  ├────────────────────────────────────────────────────────────────────────┤\n  │ IFRS Net Income     : ░░░░░░░░░░░░░░░░░░░░ +$65.6 Million              │\n  │ US GAAP Net Income  : ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ -$179.2 Million     │\n  │ Net Divergence      : $244.8 Million Variance across Frameworks        │\n  └───────────────────────────────┴────────────────────────────────────────┘\n```\n\n---\n\n## 7. Real Estate, REITs & Infrastructure\n\n- **Indian Office Commercial Real Estate Enters 2027 Strong Driven by GCC Expansion and Enterprise Demand (28 Dec 2026 · [Nasscom](https://news.google.com/rss/articles/CBMixwFBVV95cUxQTURiVS1PR1RLYUVzX0FhT2prb3JsaHRJUk5CMUJVemJkMFJjY1hPb3JYMWMtemFuSjExRmNuNnVBaDEzR0ZhaGFtcXR6dkJHeTFUb255aWtjN0hRclN4TTJpa1ptaGtlZFdLMlJ2aWhFcktDcUZLQUlRUzRCSzdZMWtIVUdSa0pvcGhoVlhFWjhpNDNoMm9KVW5aZVNuV21Uc1ZFYUZ2cHJodVJXNTJTdzRFekdpcFlna0g3Wi1MLV9YWUplNG1Z?oc=5), [The Economic Times](https://news.google.com/rss/articles/CBMijwJBVV95cUxOeEtkNlFGTTB3OEdmX2c0SUswZ2d2MVcteldvdU90OF83ZmdlT0Q3V0xPQ0g2MHp2djFqZzYyaGhYTERRQm9RVTlIRmFCTXNPN0p5T2JkTExTTWNiUWQ2VG5tbGhqdG1XZUdxMFJxSTRnMUR4WWpubXBBaGpHUW5BbGM4SER2UnJUWnFFY0FNeXd4WnBNd2t2eklJLTMtRGtaejNrYUxPSTZwcnRROUVQaktHV2ZNWkcza1lTS0RzZTEtT05iT0hlU2VIa0lQNFZTMmFOOVcyRzJaS1N4dllEMERHWEtodFVrRllMV0w3LVM2WDY5XzUzQTdhSzFyZFdvLUdLb3NyN2xoSHhYem1z0gGUAkFVX3lxTE90SnpieUk0Y0hRR3hYRjg3bDNVV1YxdEdKVml1LUpkZVhTcVpIcUxQSWV2RENJekw5OVRKUThEd1cyUWI3dmpsZ0hUVjlZYUZod2c2STlTZXN6SHNfd19YM3lLeTRUR1NWa2hscmpKckVrQmcwQkM1VDQ5dU5IMEU2a2YySElTYVVscWpDazkyMWR3S0Vja2ozbS0zQTZIbFZHa0ExQW8xT0xnZVJDV3R4U050cWpLUWducktrci05Y21XbW9BMHBaRlAzdk5fUzBzWXlsMEFWZ05jd2NnUTVlSUpxUG1CUjJKbFlxRG9lUnZDZEljckoyOWNVNjE5VWZKTllMSVNvSnhDWWFkRkg5dlJERQ?oc=5)):**\n  - **Numbers & Context:** Commercial office absorption across primary Indian tech hubs—Bangalore, Hyderabad, Pune, and the National Capital Region (NCR)—maintained high momentum through the end of 2026 `[The Economic Times](https://news.google.com/rss/articles/CBMijwJBVV95cUxOeEtkNlFGTTB3OEdmX2c0SUswZ2d2MVcteldvdU90OF83ZmdlT0Q3V0xPQ0g2MHp2djFqZzYyaGhYTERRQm9RVTlIRmFCTXNPN0p5T2JkTExTTWNiUWQ2VG5tbGhqdG1XZUdxMFJxSTRnMUR4WWpubXBBaGpHUW5BbGM4SER2UnJUWnFFY0FNeXd4WnBNd2t2eklJLTMtRGtaejNrYUxPSTZwcnRROUVQaktHV2ZNWkcza1lTS0RzZTEtT05iT0hlU2VIa0lQNFZTMmFOOVcyRzJaS1N4dllEMERHWEtodFVrRllMV0w3LVM2WDY5XzUzQTdhSzFyZFdvLUdLb3NyN2xoSHhYem1z0gGUAkFVX3lxTE90SnpieUk0Y0hRR3hYRjg3bDNVV1YxdEdKVml1LUpkZVhTcVpIcUxQSWV2RENJekw5OVRKUThEd1cyUWI3dmpsZ0hUVjlZYUZod2c2STlTZXN6SHNfd19YM3lLeTRUR1NWa2hscmpKckVrQmcwQkM1VDQ5dU5IMEU2a2YySElTYVVscWpDazkyMWR3S0Vja2ozbS0zQTZIbFZHa0ExQW8xT0xnZVJDV3R4U050cWpLUWducktrci05Y21XbW9BMHBaRlAzdk5fUzBzWXlsMEFWZ05jd2NnUTVlSUpxUG1CUjJKbFlxRG9lUnZDZEljckoyOWNVNjE5VWZKTllMSVNvSnhDWWFkRkg5dlJERQ?oc=5)`. Growth was anchored by expanding Global Capability Centres (GCCs) and domestic corporate occupiers `[Nasscom](https://news.google.com/rss/articles/CBMixwFBVV95cUxQTURiVS1PR1RLYUVzX0FhT2prb3JsaHRJUk5CMUJVemJkMFJjY1hPb3JYMWMtemFuSjExRmNuNnVBaDEzR0ZhaGFtcXR6dkJHeTFUb255aWtjN0hRclN4TTJpa1ptaGtlZFdLMlJ2aWhFcktDcUZLQUlRUzRCSzdZMWtIVUdSa0pvcGhoVlhFWjhpNDNoMm9KVW5aZVNuV21Uc1ZFYUZ2cHJodVJXNTJTdzRFekdpcFlna0g3Wi1MLV9YWUplNG1Z?oc=5), [The Economic Times](https://news.google.com/rss/articles/CBMijwJBVV95cUxOeEtkNlFGTTB3OEdmX2c0SUswZ2d2MVcteldvdU90OF83ZmdlT0Q3V0xPQ0g2MHp2djFqZzYyaGhYTERRQm9RVTlIRmFCTXNPN0p5T2JkTExTTWNiUWQ2VG5tbGhqdG1XZUdxMFJxSTRnMUR4WWpubXBBaGpHUW5BbGM4SER2UnJUWnFFY0FNeXd4WnBNd2t2eklJLTMtRGtaejNrYUxPSTZwcnRROUVQaktHV2ZNWkcza1lTS0RzZTEtT05iT0hlU2VIa0lQNFZTMmFOOVcyRzJaS1N4dllEMERHWEtodFVrRllMV0w3LVM2WDY5XzUzQTdhSzFyZFdvLUdLb3NyN2xoSHhYem1z0gGUAkFVX3lxTE90SnpieUk0Y0hRR3hYRjg3bDNVV1YxdEdKVml1LUpkZVhTcVpIcUxQSWV2RENJekw5OVRKUThEd1cyUWI3dmpsZ0hUVjlZYUZod2c2STlTZXN6SHNfd19YM3lLeTRUR1NWa2hscmpKckVrQmcwQkM1VDQ5dU5IMEU2a2YySElTYVVscWpDazkyMWR3S0Vja2ozbS0zQTZIbFZHa0ExQW8xT0xnZVJDV3R4U050cWpLUWducktrci05Y21XbW9BMHBaRlAzdk5fUzBzWXlsMEFWZ05jd2NnUTVlSUpxUG1CUjJKbFlxRG9lUnZDZEljckoyOWNVNjE5VWZKTllMSVNvSnhDWWFkRkg5dlJERQ?oc=5)`. Despite market commentary surrounding potential changes to US trade policies and offshore service models, GCCs continue to lease large-scale, grade-A office spaces for long-term tech development and specialized financial engineering hubs `[Nasscom](https://news.google.com/rss/articles/CBMixwFBVV95cUxQTURiVS1PR1RLYUVzX0FhT2prb3JsaHRJUk5CMUJVemJkMFJjY1hPb3JYMWMtemFuSjExRmNuNnVBaDEzR0ZhaGFtcXR6dkJHeTFUb255aWtjN0hRclN4TTJpa1ptaGtlZFdLMlJ2aWhFcktDcUZLQUlRUzRCSzdZMWtIVUdSa0pvcGhoVlhFWjhpNDNoMm9KVW5aZVNuV21Uc1ZFYUZ2cHJodVJXNTJTdzRFekdpcFlna0g3Wi1MLV9YWUplNG1Z?oc=5), [Upstox](https://news.google.com/rss/articles/CBMivwFBVV95cUxNdEk5SkVLZ1hQNlpqOUNFUFNJUnZzc1Uwc3dOWUlSNEdJNllLcmgzZXFzX3k5RnNJNHhRdEFGUWtGSi11dFk5dUF6MVZxbExvQlhPeTRBUnBGWUc0UDN0WkF1TEtpSm80Z2RhNFNLQXF1akNETjdTTmY0N1pkOWVNemJ1ZF9EcmxXQ0l4YUxSYTMwaGJ2dGdZQnZhaGpxdWtvQkJaQWE5YzNjN3FWT2pJZEdJTHNUbGJkRHFWUnVraw?oc=5), [The New Indian Express](https://news.google.com/rss/articles/CBMivAFBVV95cUxOaGVFcHZmUklJOUQzVzdrcW1wcU82TFRVOUZOM1FQYXdqOHJnZXB3N3NHZDdvMFBQT01GdUwzcEFGcVNWQ2RWb1Bvb0N4RFdjN1N1SnItRHVaaGJQRTNRNldBTmpyS2t1T3hVbmFmMlk4WmZON2czWXFOVGZaRkNqNHZVVXphLUtvdFZaRWlsRWZsdVhjb2Q3akpjTTFpYW41WlpLMUJaNnJLYVE3UjZBSXJxOHNuQU56aTUwbtIBygFBVV95cUxPOXJGQzBWUnpJakxBd0ZYa2E3LUhMN29wcXozcWNXYlEtaF9nVEd5SXNLU1MtbmtLYTc0b3VKSkxnaHQtSmFYYkJ2SFcwLXE2LVhaSzlUVlEyakk1cm83M2dwWFNKZGU2TGJrZnlscDJmQTYtcFJMOVJEanlxakQxSU90blRndV9TRUJ3NmtKR3JMS0duWVB1dmg3Q1hmRGF4M094X0RJTHV5dDgwNjJTVGxLc1lzREMzNnZXY0xRMTVPa3hlbWt2Sy1B?oc=5)`.\n  - **Why It Matters:** Stable corporate leasing supports net operating income (NOI) growth across commercial office portfolios. High tenant retention rates and long-term lease structures insulate prime office developer balance sheets from broader macro volatility, sustaining underlying commercial real estate valuations.\n\n- **Embassy Office Parks REIT Initiated with 'Buy' Rating as Governance Oversight Affirms Management Plans (30 Dec 2026 · [NDTV Profit](https://news.google.com/rss/articles/CBMiwAFBVV95cUxQREk4TFlibjFobWRhVWdHclZSeEVkUkZqTjFFaDY0ZmtvV0p2NklLVlpGZWo0dndVNFZZdHMwMFM3a2laam1UV1pTOGZuZDF3d2FBQW81MkhRNHBJS3JtNnZURVFUWWl4TzBKb1hhcjVTNm8yVnhNT0lCbkpfMGZsLThXd2hseWJINlIxcVVMSk55VFZrejhhZUhYQkU1OGxvSXRXQzZTZXV4azlSZzIyVHB1TEJZVlFxYVBWdVF3d3o?oc=5), [FlipItMoney](https://news.google.com/rss/articles/CBMipgFBVV95cUxQOEtWWmJtdl84b2d0cEt2OUFOeGVGRThkNm1mcE9uZ2JOa0swTU84OVpSbk9QS1lKUk1xNWF0dUwtcGtuU21LbDhOTjVEMGlNRmpCWHF0NGdwN1JGdE8tbU04a0tDUzRSQkxXV2EzRXRtcXFNd185dFZKSm5adVFGV3BCRlhiOWkyWjVJT1Y4eWxSQUhoeVVSNS1UUEt5RlFYU0dDRUVB?oc=5), [scanx.trade](https://news.google.com/rss/articles/CBMiwwFBVV95cUxPOHVCWE96SUtyMW4wdUFCVkxNa1JTNE5tRW05RlhZcXFRbG15a1hUb1RRY2QxUmFnczhWMnJRREJBMXFmS2ZNZnJzalQ5Q2ZTcWI4SDJzUlZIaHNwMjZQbGJSMXIxeWtCbWhYSVp4bTNZc0xUdDJqb2lnYlpTSm13T0RFVms2M1NuWWpjbHJHV2VqdTdEU0s1Q2Q4ZThGTENYMGdmRkNYY0hPcm01dzZ3SlM3Umo1dzNILWE2S3Z2MnYwd2c?oc=5)):**\n  - **Numbers & Context:** Brokerage firm Motilal Oswal initiated coverage on Embassy Office Parks REIT with a 'Buy' recommendation and a target price of ₹500 per unit `[NDTV Profit](https://news.google.com/rss/articles/CBMiwAFBVV95cUxQREk4TFlibjFobWRhVWdHclZSeEVkUkZqTjFFaDY0ZmtvV0p2NklLVlpGZWo0dndVNFZZdHMwMFM3a2laam1UV1pTOGZuZDF3d2FBQW81MkhRNHBJS3JtNnZURVFUWWl4TzBKb1hhcjVTNm8yVnhNT0lCbkpfMGZsLThXd2hseWJINlIxcVVMSk55VFZrejhhZUhYQkU1OGxvSXRXQzZTZXV4azlSZzIyVHB1TEJZVlFxYVBWdVF3d3o?oc=5), [FlipItMoney](https://news.google.com/rss/articles/CBMipgFBVV95cUxQOEtWWmJtdl84b2d0cEt2OUFOeGVGRThkNm1mcE9uZ2JOa0swTU84OVpSbk9QS1lKUk1xNWF0dUwtcGtuU21LbDhOTjVEMGlNRmpCWHF0NGdwN1JGdE8tbU04a0tDUzRSQkxXV2EzRXRtcXFNd185dFZKSm5adVFGV3BCRlhiOWkyWjVJT1Y4eWxSQUhoeVVSNS1UUEt5RlFYU0dDRUVB?oc=5)`. Simultaneously, Embassy REIT’s Audit Committee formally reviewed a deviation in its Chief Executive Officer’s pre-approved trading plan, determining the transaction to be bona fide, executed in compliance with internal trading codes, and free of insider trading violations `[scanx.trade](https://news.google.com/rss/articles/CBMiwwFBVV95cUxPOHVCWE96SUtyMW4wdUFCVkxNa1JTNE5tRW05RlhZcXFRbG15a1hUb1RRY2QxUmFnczhWMnJRREJBMXFmS2ZNZnJzalQ5Q2ZTcWI4SDJzUlZIaHNwMjZQbGJSMXIxeWtCbWhYSVp4bTNZc0xUdDJqb2lnYlpTSm13T0RFVms2M1NuWWpjbHJHV2VqdTdEU0s1Q2Q4ZThGTENYMGdmRkNYY0hPcm01dzZ3SlM3Umo1dzNILWE2S3Z2MnYwd2c?oc=5)`.\n  - **Why It Matters:** Strong institutional coverage reflects market confidence in Indian REIT distribution yields, capital expenditure execution, and office occupancy recovery. Transparent audit committee oversight regarding insider trading compliance helps maintain institutional investor trust and supports capital access in listed real estate vehicles.\n\n- **Adani Wind Secures MNRE ALMM Enlistment for 5 MW Commercial Turbine Platform (31 Dec 2026 · [TaxGuru](https://taxguru.in/finance/business/adani-wind-secures-ministry-approval-for-5-mw-turbine-boosting-indias-energy-self-reliance.html)):**\n  - **Numbers & Context:** Adani New Industries Limited (ANIL), the renewable manufacturing arm of Adani Enterprises Limited, secured enlistment for its MWL-185-5.0 MW wind turbine generator in the Ministry of New and Renewable Energy’s (MNRE) Approved List of Models and Manufacturers (ALMM-Wind) `[TaxGuru](https://taxguru.in/finance/business/adani-wind-secures-ministry-approval-for-5-mw-turbine-boosting-indias-energy-self-reliance.html)`. Designed for low-to-moderate wind regimes, the platform features a 185-metre rotor diameter, 91.2-metre blades, and has received international prototype certification from WindGuard Certification GmbH `[TaxGuru](https://taxguru.in/finance/business/adani-wind-secures-ministry-approval-for-5-mw-turbine-boosting-indias-energy-self-reliance.html)`. Adani Wind has accumulated over 1,000 MW in firm orders for the 5 MW series, while its companion MWL-160-5.2 MW platform has passed 2 GW of operational installations at Khavda, Gujarat `[TaxGuru](https://taxguru.in/finance/business/adani-wind-secures-ministry-approval-for-5-mw-turbine-boosting-indias-energy-self-reliance.html)`.\n  - **Why It Matters:** Commercial deployment of 5 MW-class onshore wind turbines improves power generation efficiency and lowers the levelized cost of energy (LCOE) for clean energy developers. Localized turbine component manufacturing reduces capital equipment import dependence, supporting India's utility-scale renewable energy targets and commercial decarbonization projects.\n\n```\n  ┌────────────────────────────────────────────────────────────────────────┐\n  │                 ADANI WIND 5 MW PLATFORM METRICS                      │\n  ├───────────────────────────────┬────────────────────────────────────────┤\n  │ Platform Model                │ MWL-185-5.0 MW                         │\n  │ Rotor Diameter / Blade Length │ 185 Metres / 91.2 Metres               │\n  │ Accumulated Firm IPP Orders   │ ~1,000 MW                              │\n  │ Khavda 5.2 MW Installations   │ > 2,000 MW (>2 GW)                     │\n  │ Certification Body            │ WindGuard Certification GmbH           │\n  └───────────────────────────────┴────────────────────────────────────────┘\n```\n\n---\n\n## Quick Hits Radar\n\n- **Central Banking Operations:** RBI conducted a 1-day Overnight VRR auction on 31 December 2026, absorbing ₹42,060 crore in bids against a ₹50,000 crore notified amount at a weighted average rate of 6.11% (31 Dec 2026 · [RBI](https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64293), [RBI](https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64290)).\n- **Forex Transparency:** RBI mandated all Authorized Entities offering cross-border retail payment services to disclose explicit transaction fee structures and execution timelines by 15 January 2027 (29 Dec 2026 · [ANI News](https://news.google.com/rss/articles/CBMi5AFBVV95cUxOMnEtMHliMjNrMm1xMkpDaXZLSDR1d3M0UXpIS25DMzB1d1YwVzBCV2xKazNweWlNSGdjZlc4NHp5ZkxXV05RMFBJeUlxTnBrTHJ1OEFuQ2MzRFNKaDZnbktNSGh2Mk5VSndBU2ZBM0hwWG9YN2hmOVJ4OXFKQkkwdFlGSFlZQWV2akpGcXlVMVo4WkpzcjJTWjNOaDQ0QUhCOGVzZjkyeFc4emVYMlYwakFyS04tSVkzb19yQjh2MFRMdUlqbURUbng0RHVib3BYOFFBWm54Zy1BQXFEaFFHN1dtZ3g?oc=5), [The Economic Times](https://news.google.com/rss/articles/CBMi6wFBVV95cUxNMlM0Y0dOcllNbXdXQzF2cWpfZFVTQTVKMU9wN3RuWEYzelp5U0RMcmZodHR1RUo5WklsZ1U0bXdxOHBIcjJVbnVoVGE5c1NNNENlQlFEWWFucDd0NUxPeDV1ZWo1d3VERDN0X2paTkhVQjlHZVYydDZjbjJwaG5vR05nQTNFSTVRc2FGWXhxZXYxcEdsLWRfWDNoNW43MDY3bFRSVE9UclpFU0FKVVZBWnhFSmptdTdvVXY5TG5mc3ZHTHhrYXNYdzFoS0trdER3RlAzbnRUNWRMZ2RXelFSTjFrSGVDVW50cTRB0gHwAUFVX3lxTFBxUldybjR6RHVDb3NUODVfc0JqMkptOTU4SERYdGZjY1FFUnRxMzJzbUwzakpEZGw2SmxxV0U5c2h6UVBRVHhTaUxqQXZKZnl3QVB3SDc4N1dpZVg2eEFKcUo4U3FLSTRjLUxyZW1CUWZMcWdBNWlfN1EtYVBaWHdHVkJJbnhXenBQdVByb0FFSjZqek1kREVkcWlIbkxTVDJEQ0hZM01UQ0tDcmtMZWJqcnVqY2N2eFRCbzhfZnJLbzQzSGxjRXd4T2JTRFpDQUhoOXo4VHdnTkZHams0TVlTRFB3cGRwOXNDb25PRGpvUg?oc=5)).\n- **Cross-Border Corporate Debt:** External Commercial Borrowings (ECB) registered with RBI doubled to $40 billion during April–October FY27, though rising cross-currency swap hedging costs are driving firms toward domestic debt markets (24 Dec 2026 · [cfo.economictimes.indiatimes.com](https://news.google.com/rss/articles/CBMi6wFBVV95cUxPVWVyWHQ4UllETzV0b2dpNnNlcDlOYk9iQ2JGTkpXdXY5ZXdMenI3NHpQTWZBaWE5Z1dUdUlHOThLYUt4QXVEWW5Eb2ZoUkVxMFlXM2VibDVuNDduMkIxUG95QzY0eUMtZGxRc0Vfc2M2Nlo0a3U5aU5fLXVCQzhEN3NCR1VNeVdOZGJFT2QwZWZvM1ZlZ0pOUU1LRzYxbk9JQVNsc3pNcmZwSnQ0Tll1QnRXWktHdHBONGRNckVvNF9SOVlOZUU1VVhnSXZlZl9rTzlBYTdPTHc2V1d0UUtfd3hfQXhzMk1XUUxR0gHwAUFVX3lxTE9rSkRYWTAwN0FIbXRabFptVHN0Q1VvaUhrLUJlUndBXzB0TmZsdzQzc3pMOXI1NFE3Y0MzUmo3WU5LT0hqbDhtQk9EQ0RvTDdOLTl0RWtUQ3ctd1drT0kwSFIyWUZpZ0tTN24zRHh3NWRoeUl2REd1a05RWEZqQS1mcHYySm1xTk1WMEJ0OFh4ME43RzFWVG93TS1qTlVZalcxSXFGS3RZTUZJTnoxeUlYYWVjTXBCZDhONnhhREc3NW1OQms2UEpTZUtLd0w0NjdHM2NLUllPZ24zUEdhVnQxb1A0MHcyR2VqSVk5TlpmXw?oc=5), [The Financial Express](https://news.google.com/rss/articles/CBMiowFBVV95cUxNY1c1YVNaR05zWGs1Tk5xam5maGRkMnZnUVNYMVhzYjcyVWZlTlROVTdNd2h2emF2OFZWTkdvZTRrTDJ4VEk2bS1RcXZaMEdxeTh0X2VNVXh5WnRNSTN6Tk1uTmRhNDFaLTd1Sm5WcVd0ZzA4X0dubzd0ZjFlZTc3QVV0LWJUOGtEWDdpUG9LMWU1Mk93Z3AzSFlHMGlBY1ktOGlR0gGqAUFVX3lxTE1LS29RYkdPMHhVQjlJaE1iSi1qdUhKSTlKOVVub3Vra1pZSFdDQ05uRkFzbHVVZ0RMTTQ4U1U5ZjZmTnZpZUJzMnZiVHlqV3ZJN2N1eHNnemFEMHhpSFR5TGQwNWlOM0dOeVYxVWRFYVlTZlNtWHVUdk9HNmJQeVdaV01pbkxXZUtQS2RhYUExOXIyVjg0b2lCRTZLVEwxaEhlSUNyRmdSb2lR?oc=5)).\n- **Outward Remittances:** Outward remittances under the RBI’s Liberalised Remittance Scheme (LRS) grew 6% year-on-year to $18.2 billion during the April–October FY27 period (24 Dec 2026 · [Business Standard](https://news.google.com/rss/articles/CBMiygFBVV95cUxQX1pTZ1cxTHNHazc5Z2pTSmtOSHNJWlkxSUxRNXZlSHlpbE1SWm4tLUxUVEVpM0VoWEVwaENWQzlsNGxPVWtIZF9hazJVOWNGcDJ2OVllTW92U00zaGZ3SWFZbTFJbkdMVl9jVnAyTG9HQXVFRHNTRWdWYUlPZy1pczg3VnEwbHJPUzBGZ25KNXk5all4bEFVSkNWZ1A1UEhGMjBaa2k0anc4TFJBTFBTUkpIM1Byc1JtQmh6aUtkSkdfRTdveUJhQTJB0gHPAUFVX3lxTE5tcFBsRlJDZVdRZnpqcmdoT2N1VXRSaXdJMFN5THI0a2pWM2swd2k2R3YzbjFaZWlwSkV0WUZyZGVaMVhORjVNeUVyT0VKX0YxYkRrSWVldllXNUdkWGdDTTRrZWdFNEN5SzZzajJ6MkFnM0JyRWd5UUhIWlpRRTNRb0FNTW1XSmZpeFVVZ1pyWkFnSGZIb2FxTDk5RzJ6TkpUNGxmSkZsN0FhQS1kSWhUbFpORVl5YjMxNHl3bmlTcXdsU0kybW5jajd3bjllQQ?oc=5)).\n- **SEBI Regulatory Framework:** SEBI issued multiple updates on 31 December 2026, including the ICDR Second Amendment, LODR Fourth Amendment, and AIF Fourth Amendment Regulations (31 Dec 2026 · [SEBI](https://www.sebi.gov.in/legal/regulations/dec-2026/securities-and-exchange-board-of-india-issue-of-capital-and-disclosure-requirements-second-amendment-regulations-2026_106564.html), [SEBI](https://www.sebi.gov.in/legal/regulations/dec-2026/securities-and-exchange-board-of-india-listing-obligations-and-disclosure-requirements-fourth-amendment-regulations-2026_106562.html), [SEBI](https://www.sebi.gov.in/legal/regulations/dec-2026/securities-and-exchange-board-of-india-alternative-investment-funds-fourth-amendment-regulations-2026_106555.html)).\n- **Judicial Restructuring Reforms:** The Institute of Company Secretaries of India (ICSI) petitioned NCLT leadership to establish dedicated priority benches for corporate restructuring schemes, fast-track mergers, and voluntary liquidations (31 Dec 2026 · [TaxGuru](https://news.google.com/rss/articles/CBMiswFBVV95cUxQS014djhkTktNdzdvZ0NNX0JjUWI5TnpIRWNTMWVXNk01WF9jZ3JtdzRxNWhvYzFSOWJrdUpNSXUwazRTSUJpN0NiVjd0UVJFLXk5ZEVQNmJFSm14eG5qcHV6aTk5bjJpZVRvSG5xYzYyTllyM0F4UTUtcnE1MFdwTm5zVGQzVzF2dDVKc3JOSHVNOEl3Y2UwTDFfZzdHLVJ0bDcyaklvZm5uOUhRMWRjRkEtYw?oc=5)).\n- **Appellate Stay Order:** NCLAT issued an interim stay on corporate insolvency resolution proceedings initiated against state-owned Heavy Engineering Corporation (HEC) pending further legal review (30 Dec 2026 · [Moneycontrol.com](https://news.google.com/rss/articles/CBMiwwFBVV95cUxOTGVfNU1xQ1hQWG1JS0NEbUQ3cUR6NENiZklpcDc3aGVHaHYtOFg4UlNmZXVqVFNWOW5waXZaQ1o5TDRtQnd4dXFidk1UNGlVLXEzMEJGbW0xTFFhZjgzajgyMGNsaVpDaUV3c1JEMHpZbmJPOHYwNkRJcVhxUWVNd19aYmxwYW5pd2F5bnVVV1lCUU83M1dLb2JPbERjWktteXVGb1BpTFBHdkQ1NkplcWlVMlB1UDZfS04wVUp1VVE0OW_SAcgBQVVfeXFMT3RCMEh1UmVrMEotNUVzSVI5QlJSR0lIeXlENEFPeEFNd2ZyZEdPU2NiQTR5VW9kamVXeFhmalhucDJ6X3dqRzBBU1QwQkJDNW5jTmxFVjJOZEFoMW5UOEVjSzdzN1M1NFpKUlpFNHVyWlRBdE1FeGFlYTZjajNwMVNxTFpIdE9FU3dEbE4xcVNlczVsdHNXdXdEZWJPLUhpN3ZxX1VzamdUaU9OWUJrUzczejJvNEZ3UkhlTFZqbzF2a0h4Zzg1dlE?oc=5)).\n- **Defense & Clean-Tech Restructuring:** Board of Goodluck India approved the internal amalgamation of its defense and green energy subsidiaries, subject to final NCLT sanction (30 Dec 2026 · [Sahi](https://news.google.com/rss/articles/CBMiuAFBVV95cUxQTWp1RHFQM1BXdkVxSFZ0THNwUXNoZXpMaU9LMnB3VHFXTm5oSGJWM09KSldCYWMwOF9FR1lPX2lhRE15dXQyMzZFa3F5bUtyM19YUERJS3l3M1BjUXVsanB0UGxWS1RDS2NHcnFfQnoxcU5wOWk0c0NmOEF5T3psUmlpczZ4QlY4RmkybmQ3SUpwTjgtWV95VVdKREluSktIVEZURlRueXhSMWFMdnNobEcwQmhJS21C?oc=5)).\n- **Financial Literacy Drive:** ICAI formally submitted a proposal to educational boards recommending the integration of basic commercial and financial literacy into national school curricula starting from Class 6 (31 Dec 2026 · [BW Education](https://news.google.com/rss/articles/CBMirgFBVV95cUxNMi1FbDdrUVV5YzNtTXlaOEVqLW1IZVV5c1V3Y0pORmUxU2loMWgxbHBlSWd2TEJCcmpsZHVSeGxaX0xhUjRhRkw0emFJY29FdUdTUFFIeVpTUlgyVkJVOVBLeUFLd1BJM09GWmstTko2YnlIX2ttUmtBLVdycVJDeV9oZWhzaUdXY3RONWp1NnAyQk8xZVg2Q1lYbC1OaW5QQkNsWkRWOGFBOFFnVlE?oc=5), [ET Education](https://news.google.com/rss/articles/CBMi_gFBVV95cUxOQkxGbzZzd1VxQmhkbE1YMk00cW1qbE1YV3V6dXVaUElmY0NZbnlNaTQ3cWRIU25Lem03Nk1FdTdpWU9PQktqZ1ppd2VYNDM2eWoyZnQzSnFiVFQ0akw3LWNkWG1tQVdpdkNLOXFjN3BvUWxSNFg5ZHV3cWZZSjY4b2pmOERwbFE3S2lXLVNmY00zcXlOOVZ5d3k3TDQxS2Z2WkJyMUtSNFBaazNma0o3MUZxYkVhbXI5QlQ2cE9pZU5VTGRnODA3b2doM3liazVzdmNETlBRSFdnWHhvNDhqVkJXOHROcEtkYm1tWFdmRmhuRnB0TzhQa3NMdHdhUdIBgwJBVV95cUxNb1AzamRHNHQweGdnTDdVcG9USFBKZDdXRmxERmFMV2FrNmFaMlp5ZkFFZENSU1BralM3TEFZVkpIWncyczl3d19sNXMzTWJYdTM2RmE3M2dZQ2FuYk9ydUZLMTdodUtZbDRzRlBjbjBRUEVUZzltQVg3Z21LVzhmRm1SQ2Y0YkZielBEVTlBUGRuYWRCNjNOZXBHU2RGdy1pTWZjdEQ2WjFJaHcxdm96eHpFbWZ2b2RfM2stRUJrSUhJMjNnRDBjSnozR2FvRUVSNWdZTUIwN19JdnZHeUx2a0dDQTZnY1AtbkxCZXZaWjJJVWpoSDEzNHZYZ29nV1BieG1J?oc=5)).\n- **Corporate ESG Assurances:** Adani Ports and Special Economic Zone Limited filed its FY26 Business Responsibility and Sustainability Report (BRSR), featuring third-party compliance verification by TUV India (29 Dec 2026 · [scanx.trade](https://news.google.com/rss/articles/CBMiswFBVV95cUxQWTdwRlQ0TVBVYmZGaWQ2cVdGby1jVElVUVR4QlUxT2FxQzF0S3Q0MXlhU2FUZlhYbTdtUkxVZVg4STdhWG8zVXRLRzE2eGlUOENyWlkyTWhCbWU3LVB0SE1tSm1zZjZNam1yNTJjNEw2a2hnNVMtbGNrX3pzWWVCbS1RRHotc0FhVWxSSndMYlhXLW9yR202d3dfQi1COEZ0ZnZNZDZQR09jWUg2NzNLSnk1OA?oc=5)).\n- **US Accounting Rules:** Financial Accounting Standards Board (FASB) published the 2027 US GAAP Financial Reporting Taxonomies to support public company digital financial filings (26 Dec 2026 · [CPA Practice Advisor](https://news.google.com/rss/articles/CBMilAFBVV95cUxNRWlGSzRnYXEyc2MwYVUxam1CdDNZckpTZHhwTEpPcEZJY294TnFuRzk1ZlQzNEhWel90VlhXcFZ5TkVIVk43QVdfNUZxOFBBTi1nRnFzMkRIOENXU0dacXVnc2VzQnNDZjZyZ0RzdThTWXBXYmxlYmpleDh5QnR1WXJ0Mm1FeGdReU81UHRZT0hERzZX?oc=5)).\n- **Public Company Audit Disclosures:** US Securities and Exchange Commission (SEC) formally approved PCAOB’s expanded auditor reporting standard, requiring detailed operational metrics in public audit reports (25 Dec 2026 · [Legal 500](https://news.google.com/rss/articles/CBMixwFBVV95cUxOQXlBUGpocGtDTmFkRnBuQ28yQkp4ZjROQU1uMUI0MGVqMGFVQmdBNXFSZ1hjLWgtOEs2elFLOFRQb2NnZ0Zma0RjVUc4TjN2Y2hld0lHNWtES0FFeDBESWR5WXB3bXJHdlZ2TEREQldvd0xhazhPUk9ZbnNxaHpZdGNiTDNtNTlPTUtJX1ExVVdaTkwtVzZZeUlDb3JXZWQ5QVdaUDdFR3FleVNTc1FxOGdxd0ROZWpQUGk0eG8zdnBXWGFmUnJV?oc=5)).\n\n---\n\n## Upcoming Dates & Macro Calendar\n\n| Date | Jurisdiction / Body | Event or Due Date | Why It Matters |\n| :--- | :--- | :--- | :--- |\n| 01 Jan 2027 | India / RBI | Implementation of e-FIA Generation on FIRMS Portal | Enables digital retrieval of legacy FDI FC-GPR filings (2000–2018) for corporate compliance [RBI](https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64295), [RBI](https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13819&Mode=0). |\n| 01 Jan 2027 | India / RBI | Launch of Structured Customer Help Desk at FED Offices | Establishes daily in-person and monthly virtual guidance for cross-border forex transactions [RBI](https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64294). |\n| 01 Jan 2027 | India / RBI | Primary Dealer Underwriting Auction for ₹36,000 Cr GS | Tests primary dealer underwriting capacity across long-dated sovereign bonds (7.06% GS 2041 and 7.43% GS 2076) [RBI](https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64292). |\n| 01 Jan 2027 | India / Vedanta | Opening of Vedanta Aluminium ₹3,400 Cr Buyback Offer | Fixed-price tender offer at ₹425/share for 8 crore equity shares opens for equity shareholders. |\n| 06 Jan 2027 | India / ICAI | Expected Announcement of CA Final Nov 2026 Results | Key milestone for accounting profession capacity and institutional hiring [Telegraph India](https://news.google.com/rss/articles/CBMi4gFBVV95cUxNQU02c3BZT3ZWQ051R1FvMm9iSGk1QmVKYk9hU29ncnFpd3ZPWGd0MmNfYTB3T3k5UXJjbjBBelJoNGNwNmdVdWY2bTl0eXNXVHBjY3FEMkJvdXdoUEVEdUQzeVZtS005UXZyRUNBcENJYU1WWjZXX2FHNG8xeVlLV0xhUVBaTksyQjBFSmVRQlhKaERGQWp1SW5HLXNpdGNzRW8wb3NDUFFKeDZ4ZGZrX1h3QmpmN3FJalJhbVNLbHpvVW1MLV9ib1g4NktycDAyOExzRVMyNE1vWGsxRnB4cmVB0gHiAUFVX3lxTE1BTTZzcFlPdlZDTnVHUW8yb2JIaTVCZUpiT2FTb2dycWl3dk9YZ3QyY19hMHdPeTlRcmNuMEF6Umg0Y3A2Z1V1ZjZtOXR5c1dUcGNjcUQyQm91d2hQRUR1RDN5Vm1LTTlRdnJFQ0FwQ0lhTVZaNldfYUc0bzF5WUtXTGFRUFpOSzJCMEVKZVFCWEpoREZBanVJbkctc2l0Y3NFbzBvc0NQUUp4NnhkZmtfWHdCamY3cUlqUmFtU0tsem9VbUwtX2JvWDg2S3JwMDI4THNFUzI0TW9YazFGcHhyZUE?oc=5). |\n| 15 Jan 2027 | India / RBI | Deadline for Forex Fee Disclosures by Authorized Entities | Mandates all forex service providers to publish explicit fee structures and settlement timelines [ANI News](https://news.google.com/rss/articles/CBMi5AFBVV95cUxOMnEtMHliMjNrMm1xMkpDaXZLSDR1d3M0UXpIS25DMzB1d1YwVzBCV2xKazNweWlNSGdjZlc4NHp5ZkxXV05RMFBJeUlxTnBrTHJ1OEFuQ2MzRFNKaDZnbktNSGh2Mk5VSndBU2ZBM0hwWG9YN2hmOVJ4OXFKQkkwdFlGSFlZQWV2akpGcXlVMVo4WkpzcjJTWjNOaDQ0QUhCOGVzZjkyeFc4emVYMlYwakFyS04tSVkzb19yQjh2MFRMdUlqbURUbng0RHVib3BYOFFBWm54Zy1BQXFEaFFHN1dtZ3g?oc=5), [The Economic Times](https://news.google.com/rss/articles/CBMi6wFBVV95cUxNMlM0Y0dOcllNbXdXQzF2cWpfZFVTQTVKMU9wN3RuWEYzelp5U0RMcmZodHR1RUo5WklsZ1U0bXdxOHBIcjJVbnVoVGE5c1NNNENlQlFEWWFucDd0NUxPeDV1ZWo1d3VERDN0X2paTkhVQjlHZVYydDZjbjJwaG5vR05nQTNFSTVRc2FGWXhxZXYxcEdsLWRfWDNoNW43MDY3bFRSVE9UclpFU0FKVVZBWnhFSmptdTdvVXY5TG5mc3ZHTHhrYXNYdzFoS0trdER3RlAzbnRUNWRMZ2RXelFSTjFrSGVDVW50cTRB0gHwAUFVX3lxTFBxUldybjR6RHVDb3NUODVfc0JqMkptOTU4SERYdGZjY1FFUnRxMzJzbUwzakpEZGw2SmxxV0U5c2h6UVBRVHhTaUxqQXZKZnl3QVB3SDc4N1dpZVg2eEFKcUo4U3FLSTRjLUxyZW1CUWZMcWdBNWlfN1EtYVBaWHdHVkJJbnhXenBQdVByb0FFSjZqek1kREVkcWlIbkxTVDJEQ0hZM01UQ0tDcmtMZWJqcnVqY2N2eFRCbzhfZnJLbzQzSGxjRXd4T2JTRFpDQUhoOXo4VHdnTkZHams0TVlTRFB3cGRwOXNDb25PRGpvUg?oc=5). |\n| 31 Jan 2027 | India / MCA | Extended Due Date for Form MGT-7/MGT-7A (FY 2025-26) | Corporate annual return filing extension without late fee penalties [A2Z Taxcorp LLP](https://news.google.com/rss/articles/CBMitAJBVV95cUxNZWhaQWVHbDRtX09RTlRuTHRscGhEdm1yUVk5MThrb1h4Szl3RkRtQU5wTkZ2TGJLQTRNcVlOZmgteHJncTJZYnJEQWJuRFppLWdPU0JrR1VZaDBlNDRoWVBSMUVRSVd5dXFZRlhUeE9aQnhndW5EZEU0aWlleVVCY1ZFSDBpQmk1OUxKRm1YT3BoLXZ6T1FYWmdTZHFPZUh3cW1BQnJwRlJUYnNfQWZyRHBFOWxkaU9CRVlxUkFBbEhWbmhmcXNnaU9IaFF3RTFEcDhoeGtra2hTbzA0YzByS3ZaODdnOUNqSG95VmR5LTMtWnFoNGxWUzhNdWxkUFlDMy1ST3pqTDV3MGg5aVR4emJzaDF0Tlg2czB3eDI3OTRxX09DVTZMVk1ZaTd0VkJnVmpEaw?oc=5). |\n| 01 Apr 2027 | India / MCA & ICAI | Effective Date for Ind AS 118 Mandatory Implementation | Replaces Ind AS 1, establishing 5 mandatory P&L categories and MPM disclosure rules [India Briefing](https://news.google.com/rss/articles/CBMirAFBVV95cUxQTWp5YzU2QThJd2JyajlwWGVSZm15a2t2eHpqZ05YLWNTYUEtaUFmLV9uY1M3SVl3OF9KNk16N0hLLXBvQ3JuUURzdmNPYW16d1BscFlWSzlZUmUyN2huUVZGR3dLeGdvb2VfdlJMTmxJOFl5TW9JVklsV3JEZ3RMQTljTVhmdV9jV2dJZ2U0TVB5Snh0TTJ2SlQ4bHI1b1R3cU1tSnNFZ21aelhY?oc=5), [TaxCorp AI](https://news.google.com/rss/articles/CBMiqwFBVV95cUxPMWFibVdSeGFFU3YwVV96bl96U01XUVNSNF9sYWdTcnZYSkx4MzJ4ZVdORFRCS0tibVM2cXlQVHZkQTFTemZZSHN4SzdWTldDYVE4MFJPVzhxQnhJcW5pVElpSGpYM1kyVWk3N2V2UmN0WHBMTDhJUGtRbW1pYVdsckJleUY4YnY3YUdEWTgtbmxjbmhPQU9BQm9nTVgzM29uWGFUSV9mc29uYzQ?oc=5). |",
   "sources": [
     {
-      "title": "RBI Press Releases: Foreign Direct Investment – Digitisation and Retrieval of Old Records",
-      "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64295"
+      "id": "S1",
+      "title": "Foreign Direct Investment – Digitisation and Retrieval of Old Records",
+      "publisher": "RBI",
+      "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64295",
+      "group": "cited"
     },
     {
-      "title": "RBI Notifications: Centralized Digital Repository of Legacy FC-GPR filings in FIRMS Portal",
-      "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13819&Mode=0"
+      "id": "S2",
+      "title": "Cross-border and FX services – Structured Customer Service interface mechanism with the Reserve Bank of India (RBI)",
+      "publisher": "RBI",
+      "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64294",
+      "group": "cited"
     },
     {
-      "title": "SEBI Circulars & Orders: Securities and Exchange Board of India (Issue of Capital and Disclosure Requirements) (Second Amendment) Regulations, 2026",
-      "url": "https://www.sebi.gov.in/legal/regulations/dec-2026/securities-and-exchange-board-of-india-issue-of-capital-and-disclosure-requirements-second-amendment-regulations-2026_106564.html"
+      "id": "S3",
+      "title": "Result of the Overnight Variable Rate Repo (VRR) auction held on December 31, 2026",
+      "publisher": "RBI",
+      "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64293",
+      "group": "cited"
     },
     {
-      "title": "US Federal Reserve Press Releases: Minutes of the Federal Open Market Committee, December 8-9, 2026",
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261230a.htm"
+      "id": "S4",
+      "title": "Underwriting Auction for sale of Government Securities for ₹36,000 crore on January 01, 2027",
+      "publisher": "RBI",
+      "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64292",
+      "group": "cited"
     },
     {
-      "title": "TaxGuru (Tax, GST, MCA, ITAT): Goods and Services Tax | GST Demand Based Solely on Electricity Consumption Unsustainable: GSTAT Lucknow",
-      "url": "https://taxguru.in/goods-and-service-tax/gst-demand-based-solely-electricity-consumption-unsustainable-gstat-lucknow.html"
+      "id": "S5",
+      "title": "Scheduled Banks’ Statement of Position in India as on December 15, 2026",
+      "publisher": "RBI",
+      "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64291",
+      "group": "cited"
     },
     {
-      "title": "Economic Times Economy: India revises customs duties on multiple imports from Australia and Norway",
-      "url": "https://economictimes.indiatimes.com/news/economy/foreign-trade/india-revises-customs-duties-on-multiple-imports-from-australia-and-norway/articleshow/137194116.cms"
+      "id": "S6",
+      "title": "RBI to conduct Overnight Variable Rate Repo (VRR) auction under LAF on December 31, 2026",
+      "publisher": "RBI",
+      "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64290",
+      "group": "cited"
     },
     {
-      "title": "Economic Times Markets: Meta stock outlook: What should investors watch next?",
-      "url": "https://economictimes.indiatimes.com/markets/us-stocks/wall-street-guide/meta-stock-outlook-what-should-investors-watch-next/slideshow/137190917.cms"
+      "id": "S7",
+      "title": "Money Market Operations as on December 30, 2026",
+      "publisher": "RBI",
+      "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64289",
+      "group": "cited"
     },
     {
-      "title": "Mint Economy: Gold prices set for biggest slump since 2013: Gold loan borrowers face margin calls; could you lose pledged jewellery?",
-      "url": "https://www.livemint.com/economy/gold-prices-set-for-biggest-slump-since-2013-gold-loan-borrowers-face-margin-calls-could-you-lose-pledged-jewellery-11798688633593.html"
+      "id": "S8",
+      "title": "RBI releases the Financial Stability Report, December 2026",
+      "publisher": "RBI",
+      "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64288",
+      "group": "cited"
     },
     {
-      "title": "Mint Markets: Patanjali Foods share price today jumps 8% after brutal 23% single-day fall, stock down 38% in month - What went wrong?",
-      "url": "https://www.livemint.com/market/patanjali-foods-share-price-today-jumps-8-after-brutal-23-single-day-fall-stock-down-38-in-month-what-went-wrong-11798708433655.html"
+      "id": "S11",
+      "title": "Centralized Digital Repository of Legacy FC-GPR filings in FIRMS Portal",
+      "publisher": "RBI",
+      "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13819&Mode=0",
+      "group": "cited"
     },
     {
-      "title": "News: Global Macro (Fed, ECB, China, Gold, Oil): China's manufacturing PMI edges up in December, indicating continued expansion in manufacturing production: exp",
-      "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTFA3elRZWkNzTDRSX28wY2drT0NGWU5hX2ljcmd0WkpCYV8tYlRETjJaeGVpVnFUa19GNFMyaVRqdW1QajdZbTIwZ0gtaVdlQmxreU90T1pkYU8teWVnTWlDd25R?oc=5"
+      "id": "S15",
+      "title": "Securities and Exchange Board of India (Issue of Capital and Disclosure Requirements) (Second Amendment) Regulations, 2026",
+      "publisher": "SEBI",
+      "url": "https://www.sebi.gov.in/legal/regulations/dec-2026/securities-and-exchange-board-of-india-issue-of-capital-and-disclosure-requirements-second-amendment-regulations-2026_106564.html",
+      "group": "cited"
     },
     {
-      "title": "News: FII/DII, Bonds, IPOs & Deals (M&A/PE): India among buzziest IPO mkts; fundraising may hit ₹4 trn in '27: Pantomath - Business Standard",
-      "url": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxQRTJnSld6VUJlal9WbmxiV05hbTRXbEtHeXdReHE4alN5Mnp3LTBELW9BM21fV3FuXzJvUmZSaDgwazU5cjY1eE1kUnpEaEpnZFk3d291aENDb1N0RkZQVWZNZXhkQVM3VnYwS0FXX0txYXVTQVF0M1BKQ1pob3VHT3hMRVRsVlJfdGd2Ujg2bEhjSnJBeWxJbWNId1hPend2bFdYbVp3Qk9mLXlwc255Nk1aRkZrTmFjZTlkVHlDaFRKeDRTeEJXZWhacGVRM290SGdoQdIB2gFBVV95cUxQNGxRR0RVYkRrQmZrOGdtcFJVX2ZIZ2trQ3RsR0xWRXUzU2NkaFBobWpqQUlZYUltOGNCa0dZdlVzVVhOVUNLMmxieElWcnRtUTNMOC1ZbzJ3eFpIUy1OUTBueVBDeWk5VXBSR243OFQ4ckVxT0tuVzhOZUIxbXNYSzlnSThJSF94c0tSbWNaTjVseEI3WTFzNkQzd2hSM1k0WDFZcFU5R0xQdTNTSGNuQXRTLWFoZlFiOVJpWWVDS05tTjEtcnV0Uk9fNWI2N1E4Rl9OQS01OWhidw?oc=5"
+      "id": "S16",
+      "title": "Securities and Exchange Board of India (Listing Obligations and Disclosure Requirements) (Fourth Amendment) Regulations, 2026",
+      "publisher": "SEBI",
+      "url": "https://www.sebi.gov.in/legal/regulations/dec-2026/securities-and-exchange-board-of-india-listing-obligations-and-disclosure-requirements-fourth-amendment-regulations-2026_106562.html",
+      "group": "cited"
     },
     {
-      "title": "News: Direct Tax, CBDT, TDS & ITR: ICAI Proposes Optional Joint Income Tax Filing for Married Couples Ahead of Budget 2027 - CAclubindia",
-      "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxOdkRYOEo5bUxhNlJiQkc5RDViT05vRDVuZnRJSm9peERrZFN5Qm1pdkJBQmdPZGZHTEdfWl9OTW43RGhjSmp1cmFOVUpHOTFGRHB4TnpjdWxXMmItZUFmT2oxb0FleDdEeHU3ZDcybG9yVmRDS29FdldTUElSYndLWDYyQ0hTbWVqUllnbHJrSmhfMjdyTUV4V09zQU1zd0lWVnVGRVRVdGpOY3ZoSXFhbnBjM2gtaVNxUEdGeGd5c05MdVFIdlE0MzJn?oc=5"
+      "id": "S17",
+      "title": "Securities and Exchange Board of India (Alternative Investment Funds) (Fourth Amendment) Regulations, 2026",
+      "publisher": "SEBI",
+      "url": "https://www.sebi.gov.in/legal/regulations/dec-2026/securities-and-exchange-board-of-india-alternative-investment-funds-fourth-amendment-regulations-2026_106555.html",
+      "group": "cited"
     },
     {
-      "title": "News: Tax Litigation (ITAT, HC, SC, Transfer Pricing): Mumbai ITAT Allows Exemption For Capital Gains Under DTAA Without Set-off Of Brought-forward Capital Loss",
-      "url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxPV3pkb0JFRkdFcHVoUE5PN2RSYlRZTE4tQUZITFM3V1BMWXlQaThpWlM2aDdLUm5GTE4wNGR0aEQ1TWJpS2xvR1kxX0lVUFpWbnpHQWV0U1F2NkVWaXEtV05jTmRFRnBEUEhIcjRCQ2RvQmthVDJJM2k0U3RFbHRUX3c1VTlINEJocjVZM3g0ZUdQRU56cGFXM3RuZHROYkc0elQxUmctdW9SSHI3YVBkMHpzQ0xOYUR6NXlDa2d5MjRQSTRTOGU4OGs3OFJSOXNVM3B1cEU2a3M3MzBHamRlc0xlR09PMWpiR2RJ?oc=5"
+      "id": "S25",
+      "title": "Goods and Services Tax | GST Demand Based Solely on Electricity Consumption Unsustainable: GSTAT Lucknow",
+      "publisher": "TaxGuru",
+      "url": "https://taxguru.in/goods-and-service-tax/gst-demand-based-solely-electricity-consumption-unsustainable-gstat-lucknow.html",
+      "group": "cited"
     },
     {
-      "title": "News: Indirect Tax, GST, CBIC & GSTAT: India’s gross GST collections rise 27.2% to Rs 2.16 lakh crore in November; net revenue up 16.8% - DD News",
-      "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNWEJLYkVoOWtVOVJpbm9jQ0NLcHp0S19hTWFvTTZjaGk0Y2oyYkwwRUd0Y1NzZkxPdHJXNXdZNGJfSU5xdU4wUjlnamtFelpmSjBZbHFwTG1lWkxTMS14bVFMTUVkNWdDYkFkeHRsU2xwMEJiYzV4aTIxeC1NNjdPZ3ZXTUI4SUxZOFF4dGtKekFjR2VsZTNvTmdDSG1qWm1JdnlKSGxBdFA4a2xLWkk2LTlhSHM5VXgzbVE?oc=5"
+      "id": "S26",
+      "title": "Business | Adani Wind secures ministry approval for 5 MW turbine, boosting India’s energy self-reliance",
+      "publisher": "TaxGuru",
+      "url": "https://taxguru.in/finance/business/adani-wind-secures-ministry-approval-for-5-mw-turbine-boosting-indias-energy-self-reliance.html",
+      "group": "cited"
     },
     {
-      "title": "News: IBC, IBBI, NCLT, NCLAT & Insolvency: NCLT capacity crunch slows insolvency closures; reforms to gather pace in 2027 - The Economic Times",
-      "url": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxPSTM2U3dNR1JBZ1JnR21hcm9jcGVzaDh3alBaNm1MVlNIU05fRkhneTdoR1ZvOW9Va2ZRdTBTMVQzVVBMNjFReW55TU9NZlFWcXNDd2hOMHhzdXp3WjRRVUY5djJrVTk0MlJvaU9YQTFYYVEtd2FRcFpqSWhETmZIZFVfZzhPQzBJdUlWbTZWZm83ZHJLZHZsYUllSEQ4Q3hSX0IwWWV3MFE5QWhyTDdCcjhxWFRhQnVnZUR6TWtkb183WXNjM29FSUdmRWZYWnFsczE0eGVsa0Vyd9IB3wFBVV95cUxOd2tsY2ViYzhFcTRwX3FpVWpRekZHc1NQZ2dPYWZIU09RUHZLSWFKYi1CNFo2WkIxUE1aRmJKUTJjZW5NZElEdGRkcGhxMGJZdVo3cTJxZnN1MDdIbl9YTUo4STVmcEZnX2I4UFl6WHpNTUxlM3FMUVdZeE9wak5qQ3J1a0hMV1J6VW1BMy1HTURUSDQxNWl0MmZGNHFyV0J0N3NZSVE0WnpUWGo0aF9RLVJsT2VMbDV3amZ6Q2Y4WUQ3WjBaU1kyVHdlT3M3RVRzUG5fYUp1M3FhX3RZRjBB?oc=5"
+      "id": "S27",
+      "title": "Goods and Services Tax | GST Refund Depends on ITC Availment, Not Invoice Dates: GSTAT Pune",
+      "publisher": "TaxGuru",
+      "url": "https://taxguru.in/goods-and-service-tax/gst-refund-depends-itc-availment-not-invoice-dates-gstat-pune.html",
+      "group": "cited"
     },
     {
-      "title": "News: FEMA, ODI, LRS, ECB & Cross-Border: Beyond ECB: Can India’s Single Access Route Change Corporate Funding? - TaxGuru",
-      "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxOeDA4cXBIU0F5bkFhWGlLak5BZjQxN1U3ZnNHY2U4dDR6YTBuc0JVSkhobE5FOV9fZC0wOXRjNExkUWZxS055Q2Q4WDBkenJpVGItYy12WnFickFsRy11UV9tQ1hEYmQzYVpmVzJYd0JiN1RDenFCLU5heWd3Q0lJUkdhR3JWN0NlMEVn?oc=5"
+      "id": "S28",
+      "title": "Goods and Services Tax | GST Paid on Inputs Used in Liquor Exports Refundable: GSTAT Mumbai",
+      "publisher": "TaxGuru",
+      "url": "https://taxguru.in/goods-and-service-tax/gst-paid-inputs-liquor-exports-refundable-gstat-mumbai.html",
+      "group": "cited"
     },
     {
-      "title": "News: Ind AS, NFRA, Audit Standards & CARO: Transitioning to Ind AS 118: New Accounting Standard for Financial Reporting Effective 1 April 2027 - India Briefing",
-      "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQTWp5YzU2QThJd2JyajlwWGVSZm15a2t2eHpqZ05YLWNTYUEtaUFmLV9uY1M3SVl3OF9KNk16N0hLLXBvQ3JuUURzdmNPYW16d1BscFlWSzlZUmUyN2huUVZGR3dLeGdvb2VfdlJMTmxJOFl5TW9JVklsV3JEZ3RMQTljTVhmdV9jV2dJZ2U0TVB5Snh0TTJ2SlQ4bHI1b1R3cU1tSnNFZ21aelhY?oc=5"
+      "id": "S29",
+      "title": "Excise Duty | SSI Manufacturer Entitled to Modvat Credit Against Demand: CESTAT Kolkata",
+      "publisher": "TaxGuru",
+      "url": "https://taxguru.in/excise-duty/ssi-manufacturer-entitled-modvat-credit-against-demand-cestat-kolkata.html",
+      "group": "cited"
     },
     {
-      "title": "News: IFRS, IASB, FASB US GAAP, PCAOB & BRSR/ESG: From BRSR to CBAM: India's Carbon-Accounting Gap - The Policy Edge",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE1KM2tDYTBSLXUwNW1JdlRpbGE0R25obmxYOGgzOF94anN2UGpwX1N1ZHBaeTBzeGhTSkFEXzZVNm5DU2RPQ0VwaWhnOWRWa3dTS0ZsemdDcjFuR0EtbWpQQk9NYUk5cGdibUNYSVRWR0tHdzE3cDVnOFd1dEVLWGc?oc=5"
+      "id": "S33",
+      "title": "Income Tax | Technical Glitches Cannot Justify Penalty During Pending Assessment Appeal: Bombay HC",
+      "publisher": "TaxGuru",
+      "url": "https://taxguru.in/income-tax/technical-glitches-cannot-justify-penalty-pending-assessment-appeal-bombay-hc.html",
+      "group": "cited"
     },
     {
-      "title": "News: Real Estate, REITs, GCC Office, RERA & US CRE: Buy Embassy Office Parks REIT; target of Rs 500: Motilal Oswal - TradingView",
-      "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxNNHBQUzdaOF8wcTlmZTBRb01UNmF1NDNrRzRmRFcwMlZycVdBeUxUTnJYZVVJWDhmTFFaLWY3a254OUdoMkFwU2p3aFVwSUFaZDloZFBCcWVoTTRJQmh0bzVWUDZqdkhyOVFuSVRPX3J2cElkcUJsa2RaUi1pLVNVbFppVmxIVmY2QnFHWlpKeVZrY2lwa1lwMXRTODhhb0FvVjBzOUEwd2hFejBXdHYxUnRtaGhzZk9jUzdnZmFuUGQ?oc=5"
+      "id": "S34",
+      "title": "Income Tax | Section 270A Penalty Quashed During Pendency of Assessment Appeal: Bombay HC",
+      "publisher": "TaxGuru",
+      "url": "https://taxguru.in/income-tax/section-270a-penalty-quashed-pendency-assessment-appeal-bombay-hc.html",
+      "group": "cited"
     },
     {
-      "title": "RBI Press Releases: Cross-border and FX services – Structured Customer Service interface mechanism with the Reserve Bank of India (RBI)",
-      "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64294"
+      "id": "S44",
+      "title": "India revises customs duties on multiple imports from Australia and Norway",
+      "publisher": "Economic Times",
+      "url": "https://economictimes.indiatimes.com/news/economy/foreign-trade/india-revises-customs-duties-on-multiple-imports-from-australia-and-norway/articleshow/137194116.cms",
+      "group": "cited"
     },
     {
-      "title": "RBI Notifications: Reserve Bank of India (Rural Co-operative Banks – Digital Banking Channels Authorisation) Amendment Directions, 2026",
-      "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13818&Mode=0"
+      "id": "S46",
+      "title": "US to impose 15% tariff on imports of refined copper from January 1, 2027",
+      "publisher": "Economic Times",
+      "url": "https://economictimes.indiatimes.com/news/economy/foreign-trade/us-to-impose-15-tariff-on-imports-of-refined-copper-from-january-1-2027/articleshow/137186571.cms",
+      "group": "cited"
     },
     {
-      "title": "SEBI Circulars & Orders: Securities and Exchange Board of India (Listing Obligations and Disclosure Requirements) (Fourth Amendment) Regulations, 2026",
-      "url": "https://www.sebi.gov.in/legal/regulations/dec-2026/securities-and-exchange-board-of-india-listing-obligations-and-disclosure-requirements-fourth-amendment-regulations-2026_106562.html"
+      "id": "S49",
+      "title": "FTA is not a trophy to be displayed; it's an instrument to be exploited: CRF",
+      "publisher": "Economic Times",
+      "url": "https://economictimes.indiatimes.com/news/economy/foreign-trade/fta-is-not-a-trophy-to-be-displayed-its-an-instrument-to-be-exploited-crf/articleshow/137163885.cms",
+      "group": "cited"
     },
     {
-      "title": "US Federal Reserve Press Releases: Agencies release annual asset-size thresholds under Community Reinvestment Act regulations",
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/bcreg20261229a.htm"
+      "id": "S57",
+      "title": "India bonds buckle on last day of worst year in four",
+      "publisher": "Economic Times",
+      "url": "https://economictimes.indiatimes.com/markets/bonds/india-bonds-buckle-on-last-day-of-worst-year-in-four/articleshow/137189462.cms",
+      "group": "cited"
     },
     {
-      "title": "TaxGuru (Tax, GST, MCA, ITAT): Business | Adani Wind secures ministry approval for 5 MW turbine, boosting India’s energy self-reliance",
-      "url": "https://taxguru.in/finance/business/adani-wind-secures-ministry-approval-for-5-mw-turbine-boosting-indias-energy-self-reliance.html"
+      "id": "S60",
+      "title": "From Liquidity to Leverage: How 2026 changed the risk-return equation for Indian bonds",
+      "publisher": "Economic Times",
+      "url": "https://economictimes.indiatimes.com/markets/stocks/news/from-liquidity-to-leverage-how-2026-changed-the-risk-return-equation-for-indian-bonds/articleshow/137188740.cms",
+      "group": "cited"
     },
     {
-      "title": "Economic Times Economy: What did India actually build in 2026? 10 big infra stories of the year",
-      "url": "https://economictimes.indiatimes.com/news/economy/infrastructure/what-did-india-actually-build-in-2026-10-big-infra-stories-of-the-year/videoshow/137192652.cms"
+      "id": "S62",
+      "title": "Rupee falls 14 paise to 93.85 against US dollar in early trade",
+      "publisher": "Economic Times",
+      "url": "https://economictimes.indiatimes.com/markets/forex/forex-news/rupee-falls-14-paise-to-93-85-against-us-dollar-in-early-trade/articleshow/137187895.cms",
+      "group": "cited"
     },
     {
-      "title": "Economic Times Markets: India bonds buckle on last day of worst year in four",
-      "url": "https://economictimes.indiatimes.com/markets/bonds/india-bonds-buckle-on-last-day-of-worst-year-in-four/articleshow/137189462.cms"
+      "id": "S65",
+      "title": "NTPC Green Energy plans second debt sale for FY27 in January, bankers say",
+      "publisher": "Economic Times",
+      "url": "https://economictimes.indiatimes.com/markets/bonds/ntpc-green-energy-plans-second-debt-sale-for-fy27-in-january-bankers-say/articleshow/137187540.cms",
+      "group": "cited"
     },
     {
-      "title": "Mint Economy: Will 2027 be a year of tailwinds for India’s economy?",
-      "url": "https://www.livemint.com/economy/india-2027-economy-outlook-inflation-trade-deals-capex-11798620645420.html"
+      "id": "S71",
+      "title": "Rooftop solar plan set for a ₹1.2 trillion push, battery storage mandate",
+      "publisher": "Mint",
+      "url": "https://www.livemint.com/economy/pm-suryaghar-2-0-allocation-budget-renewable-energy-bess-11798620063677.html",
+      "group": "cited"
     },
     {
-      "title": "Mint Markets: Sagar Defence shares fall over 10% from listing price | Should you stay invested or sell? Expert views",
-      "url": "https://www.livemint.com/market/stock-market-news/sagar-defence-shares-fall-over-10-from-listing-price-should-you-stay-invested-or-sell-expert-views-11798708251159.html"
+      "id": "S74",
+      "title": "Funding pressures, protection gap to test banks and insurers in 2027",
+      "publisher": "Mint",
+      "url": "https://www.livemint.com/economy/funding-pressures-protection-gap-to-test-banks-and-insurers-in-2027-11797442335528.html",
+      "group": "cited"
     },
     {
-      "title": "News: Global Macro (Fed, ECB, China, Gold, Oil): China factory activity contracts for third month in December, PMI shows - Business Standard",
-      "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxOT1VWeEtIQlBfblpkMTV0MXlsbVJNU2FTdWJFc1pjTVk4SFZwRkhqRml5d3ktb1ZNRkJZOHI0X29tRkdFSjNDa1dySFcwX29yYjREaERCam9DV0xIWUJGUldXR3RHOHg1c1gydHNneUU1bG5Pc2hnSkpPRDRCaEctWTVPWlluSW1UVmxuNnRERzMwUU9ZUDE1TW5YeXBzdmNFazhwRXlQTmJEMUpvN2ZqTVdGb3prb2FVbk9WbHB5WDlBQ1FnTHFMVTdnYjg5c01H0gHWAUFVX3lxTE5EX1FlSlR0ODA3X0hoaTVFcUJGUXZkaHNoOFptN3RTcWt2QXlsLTRqOVI3aEJrT2MyTWpDd2ZyR29YNzFyTlIyREpoTXlzdTBvbWpSTEstY1ZRajFQUlhBUG5JaW04X2JxR2RCZDEtZXE2Y1VOTEUyYk4zZEVCVXp6NVhOVkUyVlJNNDVDM0JmNTBpOWo5VHNSWWRGLU5aMHZWLVlDWW5vZkpBTEotRzZZR3RiVTh4T08ybGVpbllPT1VteTMwQVlwWnpFV0c3UU1JaURSYUE?oc=5"
+      "id": "S80",
+      "title": "IPO market 2026: 141 companies raise record ₹1.98 lakh crore; Jio Platforms, NSE, SBI Funds top the list",
+      "publisher": "Mint",
+      "url": "https://www.livemint.com/market/ipo/ipo-market-2026-141-companies-raise-record-rs-1-98-lakh-crore-jio-platforms-nse-sbi-funds-top-the-list-11798711785853.html",
+      "group": "cited"
     },
     {
-      "title": "News: FII/DII, Bonds, IPOs & Deals (M&A/PE): Flashback 2026: Most active private equity-style investors in India - VCCircle",
-      "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxPQ2EyYVZtbHZDZ1h2WVNvbVpna1VCYzBkU3p6dEhOSGxEa0o4N0Jrc3l3OVVwc3NDbGszVmxlbU56SjhjRVNQUy1oN1VDZUphdkNXdzNfM3BhQ1l5aUhsVXVVd2VZRnZ6TVlneExOYmUwRGlvUFUyT3BSblEyN3hKZm9lcGNKWGxsRFVWZXA0cXk5Qm110gGcAUFVX3lxTFAzbjhQNnBUTi0wNmhwVDZRcGlyWUttQnFlZS1Cb25QaUMyNU92Zy1tZWpzTWZ3U0VJWEZfbkh2cjFQMy1sTzlNblVEaW8zcEVVemFFOUI4d1BHTnVTd2p4aHhCN3c0TnBGVVpKWi1Jb2xfc1FaVE44YXRUOWtSSVVjeVhubmQyXzNBYWJMZWxVcHJPOWtOSEN0SVJLRA?oc=5"
+      "id": "S84",
+      "title": "Sagar Defence shares fall over 10% from listing price | Should you stay invested or sell? Expert views",
+      "publisher": "Mint",
+      "url": "https://www.livemint.com/market/stock-market-news/sagar-defence-shares-fall-over-10-from-listing-price-should-you-stay-invested-or-sell-expert-views-11798708251159.html",
+      "group": "cited"
     },
     {
-      "title": "News: Direct Tax, CBDT, TDS & ITR: ITR AY 2026-27 Not Filed Yet? Waiting Past December 31 Could Raise Your Tax Bill - NiftyTrader",
-      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE9xdWxhdnQySmZXQ3lYQXJFNlFDcTZYbnV0bnlaYlBuRy0wN2NHMXZLZGZmX1NkeDhubnZBN0ZDN1MyM05Kb2V0ZE5xcnh2X0JPMm1weU9fTWVFLUJvRENjMmpfa1pPVHlyNDBMMnl1M1JDZw?oc=5"
+      "id": "S87",
+      "title": "Vedanta Aluminium buyback opens on January 1: Check closing date, buyback price, size, ratio, premium, stock returns",
+      "publisher": "Mint",
+      "url": "https://www.livemint.com/market/stock-market-news/vedanta-aluminium-buyback-opens-on-january-1-check-closing-date-buyback-price-size-ratio-premium-stock-returns-11798702539357.html",
+      "group": "cited"
     },
     {
-      "title": "News: Tax Litigation (ITAT, HC, SC, Transfer Pricing): Absence of FTS Article in DTAA Does Not Automatically Make Payments Business Profits: ITAT Hyderabad - Ta",
-      "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxQNy1hRXItSHV4MmJnVXhvT0RvY0ZPcVRtVjQzZjc2UENWYzZwNlVra3E0OF9HaVFBODVzLU9UbmV3QlR3Q05oT285UUJoM011UlJrOVI5X3VoczN2ckZmbUhBTXZHemEwZFk4MF85cmRyVUJJYk1tUVgzc3FPMXR0Q2lqUjF6ZkR3U0NkTEt1SGhvSXNDb2YxcDFDTEUwNDBISVItTTV5RS03ejJXenRMOU1aX3dWTHhzSWc?oc=5"
+      "id": "S90",
+      "title": "China factory activity contracts for third month in December, PMI shows",
+      "publisher": "Business Standard",
+      "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxOT1VWeEtIQlBfblpkMTV0MXlsbVJNU2FTdWJFc1pjTVk4SFZwRkhqRml5d3ktb1ZNRkJZOHI0X29tRkdFSjNDa1dySFcwX29yYjREaERCam9DV0xIWUJGUldXR3RHOHg1c1gydHNneUU1bG5Pc2hnSkpPRDRCaEctWTVPWlluSW1UVmxuNnRERzMwUU9ZUDE1TW5YeXBzdmNFazhwRXlQTmJEMUpvN2ZqTVdGb3prb2FVbk9WbHB5WDlBQ1FnTHFMVTdnYjg5c01H0gHWAUFVX3lxTE5EX1FlSlR0ODA3X0hoaTVFcUJGUXZkaHNoOFptN3RTcWt2QXlsLTRqOVI3aEJrT2MyTWpDd2ZyR29YNzFyTlIyREpoTXlzdTBvbWpSTEstY1ZRajFQUlhBUG5JaW04X2JxR2RCZDEtZXE2Y1VOTEUyYk4zZEVCVXp6NVhOVkUyVlJNNDVDM0JmNTBpOWo5VHNSWWRGLU5aMHZWLVlDWW5vZkpBTEotRzZZR3RiVTh4T08ybGVpbllPT1VteTMwQVlwWnpFV0c3UU1JaURSYUE?oc=5",
+      "group": "cited"
     },
     {
-      "title": "News: Indirect Tax, GST, CBIC & GSTAT: India revises customs duties on multiple imports from Australia and Norway - The Economic Times",
-      "url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxPbXpDUWRJZnNaS3pzSTlWRTJiVTRZczl5a2wwZVNPMFUxX3BFd2VBV3ZTT0t2UUUxYlEwYUhOdWtFMDhqQnFsaXRzeU5NTFgxRXNjVWJSYzFJOF9NZi1zbktRSFdPZFEyR25JRGdCaENiM1o5WU50VEhsVmVzdXJkZzd1S3haVVk2bXBLYVNYSkZoQkt2dWtYaXVWU0p5V2ZEeHZvLXJvQmQ2OFVselNrYVJtYVhNcjlBeUprc09ZLXN4N0hTRE1SUUowLXMycHNUS2JmM3BPaElDQkZQQlFYQS1nN1lQNlQzQjJB0gHwAUFVX3lxTFBmalV4clhZNGIzZWJ0UVpQLXZTRGsyXzBlOG0yY19mUXBvYjNzbkx1M3BENExpTTBnRHh6Y1Z6TkxFNUNmUm1UdEVva1RhdDNzazFOWVhKYzl0VHFOZmpmR0w0U2lBQ0drNUd5ZVk2VEpaaGwtOWRhdS1Ub29LZzNEeUdsd0k2bU9vc1RfbTVjZlZPTDNnTkxXOFJoSGZReGNEMFBzcWVVckVDVmhjV3NiaU1KXzV3V0lRQW5lUTlUZHpOZGFtRG1vajc3dF8xU1c1SnRScC16YkF3TEZTcU5PZ1cydzNnLVhWTVFXVEQwSw?oc=5"
+      "id": "S91",
+      "title": "China's NBS manufacturing PMI edges up to 49.5 in December; composite hits 3-month high",
+      "publisher": "TradingView",
+      "url": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxNTWVzTmQxQXNtZnBKbndQVTY2RWhTc1d2cllONUN4dG1zWkx2R1NJOU9EY1FjRDM0SU9zUE1QVkMwTnh2RmJNWk00bHRuRHJfdF9xWmFfU1FlaHlmclQwcFpGV0dOQ0JYZGlpLThjWF91REpzM3lGNWNOT3ZBdml5SEFoeE9mMFdreWtWVFljQ21YYXFGT3NESzFvR082aGNqUXZoZ2JuVjJCa1g0QlJyU1NIWXZicFpSNktQNU5ITGxVRFJmYmc3T1lXVmd6RjRmQlhFRnVoLVRRMkEwV2w4cmFNVQ?oc=5",
+      "group": "cited"
     },
     {
-      "title": "News: Corporate Law, MCA, Companies Act & ICAI: How the 2026 Banking Corporate Governance Bill Threatens Indias Social Banking - TheWire.in",
-      "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNaUo3UTJCNHFNWTI4TGx3dFFpaHZrUGVvLXd3VjFwODZRTXotVEVBSmxnZnNWRUF2MlNzTzY4Rl9BYng3RXl6dGZEbWFqU1R2ektQVlk3bVkzYlZKUllNeDVnbnVoZ3FqNlJTNlJEdi1rSVg4V0Y0NWZRREFtd1RTYXpWUjltQjJzWXRHSFJ2Ui1GTHhtTVJJdEdTYlI3QlBRMWRaSV9hSk1uR3NUTnlQcDRzVDVQd9IBuwFBVV95cUxNNnFRQXNVNlM3Zkcway1MdUdrUHdVaHhHQ25GT3pkTS1nNWRqV0dMQ2xVcUtiQkRIeEc5aG9XZHBEM0cwRDBYbWptX1gtazFzRUt4aHBaZ1p3LTV2MW1nLVgzQkpqLTRuc3BVaDRJMFY1b0JOZGdQZ1hCQkgzZ3pLMWJQU0JXSm0xZXgxbUJ2bXZJRHJ5Rzl0cjFFV2Q1d2ZwOGY1VU5hVkpDeEh0YlhSQ0xPVDIxd2NSTy1Z?oc=5"
+      "id": "S93",
+      "title": "China's NBS Manufacturing PMI rises to 49.5 in December, Non-Manufacturing PMI improves to 50",
+      "publisher": "FXStreet",
+      "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxPc1pONHZldWhIOXJZSm9PbmRDWUMxNG43LXI0d1NUYnFSaTJrdGxpWDctaURJZ2FTTmFNWWRmbW1XWGJXQ3dqTEtDaElhaTc2TndJblhVM1RhU3EwbUpWR2NXdHAyQ1NiX3lsaVRwaXE3Y1BJZGhsZ0RMcVBZSWplZzZpMFY1M01YWWlmcGQ4aFdUcVp0TnhrZjVQWlBIaFFRYTA3X184V3QyM3d0Z1ctb0FTam9JY0s2MmczdWMwdkpFM01lWDhiV1NtLXg2Zw?oc=5",
+      "group": "cited"
     },
     {
-      "title": "News: IBC, IBBI, NCLT, NCLAT & Insolvency: Photo Album - Press Information Bureau",
-      "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTFA2TEpXaW5vYzdiUGxkb28xcjhRaE5ITHFDQ3k2QlE2Ym10NmhBRUtDS1VEZnp2LWM1d1J3T3pPUzhnLThrMy1Yb3FoOXJTRVBKekdOUXZ4ZWZCY3Y4NzhsVW92M1BvcC00LThJQ1RNV3Vrdnc?oc=5"
+      "id": "S96",
+      "title": "China’s factory activity contracts for 3rd straight month as demand weakens",
+      "publisher": "Anadolu Ajansı",
+      "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxOQllVSzZudWg1cUZEcUEyRnZzLW16Uno1cGF6amIzT2d3b0JtWmtmVE1zbFVncWluS0pEdUtscnZuaXJwYVlBNzMzM3ZsQVZVV0JpR2E4TW5ObWt4MXVpUWMtdFNobk9GU3VramlYY2JldmJ3MHNEWEJCc25JLUh1ZHhXS3hqZ21fVUpTZnVTcjNIM1FJN3NVOWdhSHI4VWxpQ3Ayc3JQdWIwZGJvSmN4RU5QUG5vNnM?oc=5",
+      "group": "cited"
     },
     {
-      "title": "News: FEMA, ODI, LRS, ECB & Cross-Border: RBI Eases EDF Rules for Freelancers and Service Exporters - Elets BFSI",
-      "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE9mVlpkanNpRl9oN1ktNER5LXkwOE82VElKbE5zRnliXzk4NXFsMDB4QU10bVJfQ2RMRU5Sb0FabUQ3TG5RcG5FeDhpTHp3ZGRRZHNlaHl0NUI3aDktM21iTG9XRi1vdw?oc=5"
+      "id": "S97",
+      "title": "China's December non-manufacturing PMI rises to 50, buoyed by services rebound",
+      "publisher": "Xinhua",
+      "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE10Mm13X0Q2S0xSZjhwbUxuTWVTQ0JjazB0amlPWDByQnZ0Wi10T1czbW9SUVpPRTFjN3B4T0JyQm9MeDRPQkk2bDhXb0tkRHkwN3o3UHZmYWowMllmeE5vbnhzZ2xTbzU3TGl2djJtbmZSZ2NsX2Y4TVNmeXc?oc=5",
+      "group": "cited"
     },
     {
-      "title": "News: Ind AS, NFRA, Audit Standards & CARO: DPDP, GST, Ind AS 118: CFOs see high compliance costs and ops hurdles in 2027 - cfo.economictimes.indiatimes.com",
-      "url": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxOdHp1dGRGX2RLYzVDZXJZUm9uUG5SVXRVSFlIcUptY3lPTUxrWHIwOG8tZG5pOEJ4THZ0LTMyRlJlbjQ4elpvTXRzWk9QUndEUV9xVEloOTQ0YndDTVlNOUpZWlJzeFA0c24yaWdKVVJEMHEtckxYLVJHcGFJaGgxY0NsZm55eXh2SjhjNm5mc0NXSVhtT1hhMVkxY0JqeGh0MVRTUF90OHpjTkpSQjBWd3E0akUta0ZYYlBZZGhaMGU4SzJ5a1RTN3hWOTVwWnhSczV3TXp1cldxTHhob1MtaTl2MlgwMVRLMXhkWS1n0gHzAUFVX3lxTE9fMm1tN3k4RTdUc3lJQjVnRlJDdDcwVlcyQktBUUhDeWlmRjFLRnpJTjJjV1pPYWZJUzFBVUljOTFneTk0U1I5R3Uyd0Q1WGY0MzltS19aYUktYlVSeXpXMjA3VjhvNGwzd1VQb0NHbU41VWJVaGlRVVNxck1KZE9JM2hDSmNyVnVrcWZzMGNFR18wekJNcDF2MGc1cVM3Wi1rRnNvcDVpQTNRT3YyTWhhWjd1aXM0S3BPRE5meWpVLWdDYm1hT2RST0RkS0FRazhQWEQ0UmVheUM5eFpQcGJsSGFDTXR1bGV3R3pSRnlGMzNXbw?oc=5"
+      "id": "S98",
+      "title": "China's factories shrink for a third month, but high-tech makers are still growing",
+      "publisher": "investingLive",
+      "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPaTZ5eUFTQjJfRlBkWE0yODRXXzlPa2dxODVDb3pWVlNnRWp2a0FxRHN4TUt6NGhMNy14STlDeXdqZFdBcktFQ2hJcEVTdDR0MUloSkROVnJ4VFFDSnJYcjZheDFYSkQ2TUdLb3RwUzdycHNPeGxyTFl2TmtLMlRjQ2tDcDVMSjNsWTY1M2JKTmhpdkczYVVzdVRSSmQ3bEpVakJiOXZ2c3Vmc0RXYUtTd3YtUQ?oc=5",
+      "group": "cited"
     },
     {
-      "title": "News: IFRS, IASB, FASB US GAAP, PCAOB & BRSR/ESG: From BRSR to CBAM: India's carbon-accounting gap - climate.economictimes.indiatimes.com",
-      "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxQWnVWa1h3aG9tVEFlQ1BrR0VnN3Q2RXVlbHRHVmlfeHlvYUpubmlJSzRCUVlNSFFKR1U4QUJ1RXNRTzV6clBDU3dneHVxN3RramdvNWZUQzZ4eVZQZkJFay1leUZWTDlRVUNRRnJlZU5CYVNiQklLSnY4bmpZS0p6bGg2ZnFMeF93X213NVYtQzlwaXFBT2Jrcy1JNkxPQ0RiNi1ZdnRKN1JqQlBmUGtIdU1GTkhzSm14dEwzaHNxYmdkU1ZMS3lTZ3oyalBfd9IB0wFBVV95cUxOclNvTFJIdkl5X3JmOHdaanNwVU9oeFhtbUpUdll1V3FlZGlMSFNOMmI3eUkzdmRwekFZSG9RSkZaRmtSanRnb3FjMngwOGlnTWxIX3R1S01UMWhtRUEwMDkxdGhBNTBKeEE1N3JOV1JGVXV6bmFVNkZjQ0Y4QUZlaEFOZWhtTkF6NGtDUkdKWXZBTFhhTWo3cWxuR0ozWGdvWGxRTmY4VGpvMEtCZHlqUl9rRklsSVoyRGhDY1h6T0ZTaEFBMlZQc19TclFua0lSeHhJ?oc=5"
+      "id": "S100",
+      "title": "India among buzziest IPO mkts; fundraising may hit ₹4 trn in '27: Pantomath",
+      "publisher": "Business Standard",
+      "url": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxQRTJnSld6VUJlal9WbmxiV05hbTRXbEtHeXdReHE4alN5Mnp3LTBELW9BM21fV3FuXzJvUmZSaDgwazU5cjY1eE1kUnpEaEpnZFk3d291aENDb1N0RkZQVWZNZXhkQVM3VnYwS0FXX0txYXVTQVF0M1BKQ1pob3VHT3hMRVRsVlJfdGd2Ujg2bEhjSnJBeWxJbWNId1hPend2bFdYbVp3Qk9mLXlwc255Nk1aRkZrTmFjZTlkVHlDaFRKeDRTeEJXZWhacGVRM290SGdoQdIB2gFBVV95cUxQNGxRR0RVYkRrQmZrOGdtcFJVX2ZIZ2trQ3RsR0xWRXUzU2NkaFBobWpqQUlZYUltOGNCa0dZdlVzVVhOVUNLMmxieElWcnRtUTNMOC1ZbzJ3eFpIUy1OUTBueVBDeWk5VXBSR243OFQ4ckVxT0tuVzhOZUIxbXNYSzlnSThJSF94c0tSbWNaTjVseEI3WTFzNkQzd2hSM1k0WDFZcFU5R0xQdTNTSGNuQXRTLWFoZlFiOVJpWWVDS05tTjEtcnV0Uk9fNWI2N1E4Rl9OQS01OWhidw?oc=5",
+      "group": "cited"
     },
     {
-      "title": "News: Real Estate, REITs, GCC Office, RERA & US CRE: Embassy REIT Finds Room To Grow As Motilal Oswal Initiates 'Buy'; Check Target Price - NDTV Profit",
-      "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxQREk4TFlibjFobWRhVWdHclZSeEVkUkZqTjFFaDY0ZmtvV0p2NklLVlpGZWo0dndVNFZZdHMwMFM3a2laam1UV1pTOGZuZDF3d2FBQW81MkhRNHBJS3JtNnZURVFUWWl4TzBKb1hhcjVTNm8yVnhNT0lCbkpfMGZsLThXd2hseWJINlIxcVVMSk55VFZrejhhZUhYQkU1OGxvSXRXQzZTZXV4azlSZzIyVHB1TEJZVlFxYVBWdVF3d3o?oc=5"
+      "id": "S103",
+      "title": "Citi leads six Indian IPOs worth ₹62,699 crore, including Jio, NSE, Carlsberg and OYO; tops global IPO rankings with 54 deals in 2026",
+      "publisher": "Fortune India",
+      "url": "https://news.google.com/rss/articles/CBMiigJBVV95cUxOWGljOG1fVkhTdnNlTC1WVFJVenZTOWZ4MVJvRmprb1FHR054ZWV2eUZaZVdIcUlrZ2lwUGxFNzJoSFZrV3g0aGxSam03RWJNakxjdktYNkJYTUhNZV9UaEdvc1g3SUplbEQ4TE9KbWg2NkpkUWVfR21hSWp4WmY2TXQzeWk0WkdldlAzMmN1TV9aZ1RMRTFscW41V2FodHpNaXl0aU1mN05ESlFraXp5MmFka1ZBbXVqRDA5SmswUl9pdHJib2YzcG8zVkxiVUIyZlRMbmhlRmJIQkNUcS1qQ0hlZ3NJX0FmQmVtVlNhaGlwekdqakpVZHNZeEtGWDJobElDTTdKbGViUdIBlwJBVV95cUxNaUNRU29KQ2ktanBEZWQxdGo3V2d2b1VIWWE2Ri1jRklfXzRKZkRMazZNQzRvSnpaaElTa296MVpFa05lQ0trNU9IVkctSTI4U3pvMUViZ19WU2s3R01kcWpiU0hTTDVjTVNDekV0WHdxb05Uekt3WmpsakE3b1I4RkVScVl6RF9hWmRYdVpFQkVWQXpselRHSzdVaU5LX2h6N0V5dGFkb0NLTmJCVHlFTmxoMTd2Nnk4WWw2OUhjSktCZnZaLWVSMC1JY1I5aWxfNWdidGdieXRDUzBwM0dFXzRqeWI5c1V1d0pEX1JJd3ZzLUJiWnZlTjJPRnlQYlBvVm9RN29rRmZ2QXpEenFzOGZfSWJJbEU?oc=5",
+      "group": "cited"
     },
     {
-      "title": "RBI Press Releases: Result of the Overnight Variable Rate Repo (VRR) auction held on December 31, 2026",
-      "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64293"
+      "id": "S104",
+      "title": "141 Companies, Rs 1.98 Lakh Crore Raised: India's IPO Market Hits Record In 2026; PhonePe, Razorpay Among Big IPOs In 2027",
+      "publisher": "NDTV Profit",
+      "url": "https://news.google.com/rss/articles/CBMi7AFBVV95cUxObG11cnN4YmdkekR3aEdEei1XdHRlRjVmR3FpMkRtWjYxZ2tvMG8zSGNkdXlKcGc4QVZfc0lUcjJ5VlhuZl9YcXR5SlE4TEc3TFpRcENJSzVjZDBxZ21uTWYyQTFnZnFDSlVxeDkwU0wtZG1RRXB0RW5sRUI1YTd5d2swN3pVUkR3M0FyRXV6Vm9GWVZaeld0eENQN0RUSWlmdG9GZ2hCREZ6M0toVWZiaHN4YTVHSjRZNU1KNDlnTUFLODBfZG4tVGNRZ3RCWG1fa2Q4UlluQ2FMcC1wRFF3SzRRb3dVVjFvNU9kRtIB9AFBVV95cUxQaEstWEUtak8yYW5wSjBld3dPVGVmY2l4YVM5UkJiekZodW5JUzNaZGhoSE9WMXU0NzNPSHJhMWVzZ29yV0ZvNUJSN0g4ajNpRUs1V05MRlAwQVh3NF9GSGZNN1BteUlyWkF1Ujd4dkRDUTFmRzRTOUE0c1RicGtBc0FfWW1PUTdhandnT1BLdGNVdU9CZHVpTVNzQVlUWklVUnBCZlNEMGdCSnpiTVVTa1RJZ2RwWXNEampONVVxQTBkd1NTWFdDckhGbmRaSGZpMldEMUJJc1NxbkQ5Ym1TNlVramZ6X29YSHB6akJTaEhfQjk5?oc=5",
+      "group": "cited"
     },
     {
-      "title": "RBI Notifications: Reserve Bank of India (Urban Co-operative Banks – Digital Banking Channels Authorisation) Amendment Directions, 2026",
-      "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13817&Mode=0"
+      "id": "S105",
+      "title": "After a Rs 2 lakh crore IPO party, can Dalal Street handle twice the rush in 2027?",
+      "publisher": "The Economic Times",
+      "url": "https://news.google.com/rss/articles/CBMi6gFBVV95cUxPcGRSU3FQNDI2QmZTUlNXOUtWTG92TUJKTHVLbkZrV1BhX3J5WmduV2gxY0pxSlVhbW5TOUV0TEFBcEVDSDJOejd4R0VNZmo0Wm1BcFczR21lVjlkaUJ3RGFkNGVDOUxEVkxCbzdQQ0UxbE81cm9LWmNqaHA0YXRReW9PMmFjeW9YZi05Qzk5UFRwUW5teHJpNmV4SHlKbGlGNWpHTV8xc2tIaVhLQTZwUDlXbUNyY3UyUEdLZkhkOFpkd1VyWVZ6WnpyZ0VvTzYzYlluZmJGQ3RlekwzWnRVNmU2Y1VSV1pibUHSAe8BQVVfeXFMTlR2V3k1TkJVMWlnN3NCeXJuMmhpVEJobFU4U0pmaF83cG15aFNYYm5NLWhSZHBjaDJuMUxhTm9UXzJxQXlyYmFST3R5dXYwNTZac1FsZVJ3WjZrQ3lJN1Y0NE1aX3JRUW93SEZxaUZyb0JwSkJTeHBONU5CQjMwVVZVcGctak54MFFIbFZfa2VaUnRoTEYxOHg2ekp1cG1mc1NleXBfYlBxbzkzUWNRRWhtY0NiaDZkNTdUa0tmVU9lYy11R3pSSEFXMDN3Q1pKZkFtZ3hwV1J0NnBVN1dXS1h1ZW1pbU5QRDV3dVgxRWM?oc=5",
+      "group": "cited"
     },
     {
-      "title": "SEBI Circulars & Orders: Securities and Exchange Board of India (Alternative Investment Funds) (Fourth Amendment) Regulations, 2026",
-      "url": "https://www.sebi.gov.in/legal/regulations/dec-2026/securities-and-exchange-board-of-india-alternative-investment-funds-fourth-amendment-regulations-2026_106555.html"
+      "id": "S109",
+      "title": "Records without returns",
+      "publisher": "IndiaIPO",
+      "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE1JRllzSW15WUdwZjNqZ1hYNll1NEhpRXVISzg3OEJ4YmhOcm9ibS0wVHJRZ1RKRnZSVkZQcHUwY3VpNGZsbG5iT1NnNzRNUTVnZjNjbWUyVHhidzNUWWVuZ1VmQlB3RlNRcWFN?oc=5",
+      "group": "cited"
     },
     {
-      "title": "US Federal Reserve Press Releases: Federal Reserve Board announces that its additional capital requirement for the largest and most complex banks will be mainta",
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/bcreg20261221a.htm"
+      "id": "S126",
+      "title": "Absence of FTS Article in DTAA Does Not Automatically Make Payments Business Profits: ITAT Hyderabad",
+      "publisher": "TaxGuru",
+      "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxQNy1hRXItSHV4MmJnVXhvT0RvY0ZPcVRtVjQzZjc2UENWYzZwNlVra3E0OF9HaVFBODVzLU9UbmV3QlR3Q05oT285UUJoM011UlJrOVI5X3VoczN2ckZmbUhBTXZHemEwZFk4MF85cmRyVUJJYk1tUVgzc3FPMXR0Q2lqUjF6ZkR3U0NkTEt1SGhvSXNDb2YxcDFDTEUwNDBISVItTTV5RS03ejJXenRMOU1aX3dWTHhzSWc?oc=5",
+      "group": "cited"
     },
     {
-      "title": "TaxGuru (Tax, GST, MCA, ITAT): Goods and Services Tax | GST Refund Depends on ITC Availment, Not Invoice Dates: GSTAT Pune",
-      "url": "https://taxguru.in/goods-and-service-tax/gst-refund-depends-itc-availment-not-invoice-dates-gstat-pune.html"
+      "id": "S127",
+      "title": "Indian Branch Presence Alone Cannot Tax Foreign Receipts: ITAT Deletes ₹28 Crore Adjustments",
+      "publisher": "The Bar Bulletin",
+      "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxOdEp6YVpkejFmcHlMQUlCVU9jTkRWcDhtLUk3U0F3aGk4TEh1N0k4X1NTS29qcGQxMTNId0xjLVhYc3lZelpNZm9VT0xDSXd4ZFVzTlBmTEhYcENpVDNUUVJBMTNKby1HMHNJUkg5Z2hEWjRnNGpNMW5EZ3UwcE5CazVLbU9oQ0FHQVlEUmRLMnFsQTM0SmxaLWJaczhyeEQxRWlWdi1fZFh5cmZhMkRtVW1KNmR0RXVPTzg4Qg?oc=5",
+      "group": "cited"
     },
     {
-      "title": "Economic Times Economy: US to impose 15% tariff on imports of refined copper from January 1, 2027",
-      "url": "https://economictimes.indiatimes.com/news/economy/foreign-trade/us-to-impose-15-tariff-on-imports-of-refined-copper-from-january-1-2027/articleshow/137186571.cms"
+      "id": "S128",
+      "title": "Offshore Sale of Designs and Drawings Not Taxable Without PE in India: ITAT Kolkata",
+      "publisher": "TaxGuru",
+      "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQSC1vcEhMcjNhQ2hfVWhCRG4xLU1EdmRsazZ6NkFicl9KcG12QmYwTEFsM3BoenUzSTFmYnRnX1F6bWR4ejNsenpqdjctX01wSE95ajk1RzVLclpOTUViVVJsTGlncFVyWDdFLXI4M19fSmg2TVhwWGdCSmljb2tfVThGWFIyRTYtUlM5cGpaY2FoV2cxbDdzMTJIaUJ4by1YRlI5empxU3RMb00?oc=5",
+      "group": "cited"
     },
     {
-      "title": "Economic Times Markets: Top FMCG stocks to buy for 2027: ITC, HUL, Godrej Consumer among analysts' picks",
-      "url": "https://economictimes.indiatimes.com/markets/stocks/news/top-fmcg-stocks-to-buy-for-2027-itc-hul-godrej-consumer-among-analysts-picks/slideshow/137189770.cms"
+      "id": "S129",
+      "title": "Supreme Court: Written Request For Video Hearing In Faceless Assessment Cannot Be Rejected For Not Clicking Portal Button",
+      "publisher": "Legal 500",
+      "url": "https://news.google.com/rss/articles/CBMi_AFBVV95cUxQU2Q0U01DTWFRSGFXdDlmT1oyaVNLZUZ1SFpJZlhHTGlCNHJDd0ctSnd0RnA0ckxwbG1zcm1JVklMSFRCTG1JUFBxb0VkbTFxbE9MeUc3X2VZTUpDcUk1NURQTlgxYzhDTmZfVW0yWDJKTUVpVlJKaERzVk9BTTFNdks5TThvUnJONlhGMHZUWFllQmZCNkppMXAxZzB3NzkzVTNiMlY5V1JOa2piYmhWYjJFaGpUX0k2bEVPOFFwSi10eUVfVnFLNy1BZ1IwNGpQMnVqUUJSdXpJTWJqRXFpaG9HckhuamZsT2tsUjBKa09UWjdsZFI0em1LWkc?oc=5",
+      "group": "cited"
     },
     {
-      "title": "Mint Economy: Plain Facts: The data, charts and stories that explained India in 2026",
-      "url": "https://www.livemint.com/economy/plain-facts-the-data-charts-and-stories-that-explained-india-in-2026-11798625222285.html"
+      "id": "S131",
+      "title": "Only Income Attributable to Indian Operations Taxable Under Section 9(1)(i): Supreme Court",
+      "publisher": "TaxGuru",
+      "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxONFJOVkxrUlpnNEhjX0FRLWdZMkR1cHhlazQyd25iRldsdXI1R0hjVU5KVldOdl96ZWVIMmRSNFdBYXExbDVUZTJqeGo2ZUpyQnhmbE5Lcjl5MlhfLVZETGZaemJPeGZUZndXWXVub3RrX0ozYlAtV282ZGZmV0hGX3dTOWlwdG9EaFlpdEVoWE9MUUZuQUhDQ0d5NS1Vdjcwbi1hRkE4WHNCQQ?oc=5",
+      "group": "cited"
     },
     {
-      "title": "Mint Markets: Best AI stocks to buy in India: Netweb, Persistent Systems, TCS, Anant Raj, Techno Electric, Hitachi Energy, Coforge",
-      "url": "https://www.livemint.com/market/stock-market-news/best-ai-stocks-to-buy-in-india-netweb-persistent-systems-tcs-anant-raj-techno-electric-hitachi-energy-coforge-11798705907440.html"
+      "id": "S132",
+      "title": "Income Tax: Provision for warranty claims based on historical data is deductible under Section 37 - SC",
+      "publisher": "CAclubindia",
+      "url": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxNNFFEYzZFZjZwS1RPQWZPQWN0MUVVVjlEWjIxV2h2QjVMRWF3Q2dDUWJ3OV93bGZ6eUkybVE2ZDBYZktZX3F4RmJNWk5yN1AzdGdUb05NcnVrMVJpUkxma0xxWENWWjdMLUV0SVZjVEZDSnZnS0o1TUoxbjVIQkhiQU50anhnV01KVEpDVk9YZWJSWVAtYnpIUjQ1TFk1ME9MNFQ0TXJ1aW0yNlpMRVA5Mm5LaVlOYXZMX2o5blh2ZDNaWnVJbmUzMGNPUi1jYjhobUJ0OEF5dkJiMGRETWJTRw?oc=5",
+      "group": "cited"
     },
     {
-      "title": "News: Global Macro (Fed, ECB, China, Gold, Oil): China's factory slump persists in December as demand sags - Reuters",
-      "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNQXpiUkVPdXBINDdHM2VMMEE5YzEyMVpUd1FGN2J0Q183OXBxS2ZrZE1pSmZ3akN1cFFGVHFTOVAySmkwMVVCb2tRcU9leGZLYmd6UmxOZnFZVEgteU5FODk4Ql9JSUNVaVB3dGd0VkhJR0tESHV2YmpmOXNDd29kME5mMG4wS2RaUGV2UVBSbHNqVXJhT0I4YWtVVmpHRFAyWk41dQ?oc=5"
+      "id": "S134",
+      "title": "Income Tax: Direct payment to LIC for approved gratuity fund's group scheme allowable under Section 36(1)(v) - SC",
+      "publisher": "CAclubindia",
+      "url": "https://news.google.com/rss/articles/CBMi7AFBVV95cUxNaUMzQ01oVHptU2tJOEFqZzBUelM5S3VvNUg4OXhlV3R1cV9jY3Bfbzh1UEY4ZExZSUtRbWRSZDBRSUFzUGZZVFo3Z3RRczUtbGNyWWlDOXdpTzdUblZrMTlzQWV4eENFM2xmRGJ2UnNkaDVZeThFVDZjWXM5ajBOSllZakZIMkhSTnNIUDFTd2VTLVBfVHVrVlo1OERjbnlfdmRzT1kzYzR1MXVEUWRnN3pJcEFER1d4V1FBRV9ZQlhOclRMMGYxX0lJdkx2Z2E0WjhrYUEwcVprbE9WeUlEZWIyY3kwQWEtTlVoTw?oc=5",
+      "group": "cited"
     },
     {
-      "title": "News: FII/DII, Bonds, IPOs & Deals (M&A/PE): Citi leads six Indian IPOs worth ₹62,699 crore, including Jio, NSE, Carlsberg and OYO; tops global IPO rankings wit",
-      "url": "https://news.google.com/rss/articles/CBMiigJBVV95cUxOWGljOG1fVkhTdnNlTC1WVFJVenZTOWZ4MVJvRmprb1FHR054ZWV2eUZaZVdIcUlrZ2lwUGxFNzJoSFZrV3g0aGxSam03RWJNakxjdktYNkJYTUhNZV9UaEdvc1g3SUplbEQ4TE9KbWg2NkpkUWVfR21hSWp4WmY2TXQzeWk0WkdldlAzMmN1TV9aZ1RMRTFscW41V2FodHpNaXl0aU1mN05ESlFraXp5MmFka1ZBbXVqRDA5SmswUl9pdHJib2YzcG8zVkxiVUIyZlRMbmhlRmJIQkNUcS1qQ0hlZ3NJX0FmQmVtVlNhaGlwekdqakpVZHNZeEtGWDJobElDTTdKbGViUdIBlwJBVV95cUxNaUNRU29KQ2ktanBEZWQxdGo3V2d2b1VIWWE2Ri1jRklfXzRKZkRMazZNQzRvSnpaaElTa296MVpFa05lQ0trNU9IVkctSTI4U3pvMUViZ19WU2s3R01kcWpiU0hTTDVjTVNDekV0WHdxb05Uekt3WmpsakE3b1I4RkVScVl6RF9hWmRYdVpFQkVWQXpselRHSzdVaU5LX2h6N0V5dGFkb0NLTmJCVHlFTmxoMTd2Nnk4WWw2OUhjSktCZnZaLWVSMC1JY1I5aWxfNWdidGdieXRDUzBwM0dFXzRqeWI5c1V1d0pEX1JJd3ZzLUJiWnZlTjJPRnlQYlBvVm9RN29rRmZ2QXpEenFzOGZfSWJJbEU?oc=5"
+      "id": "S136",
+      "title": "India Revises Customs Duty Schedules for Australian Imports under ECTA",
+      "publisher": "India Briefing",
+      "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPTG9LbEZLRktqY3haMUNZUkt5RUQ2b1JTUlRkT2NaZExtSTUxUlRpMTlyeE9lMmxmNXVNX2xRNERCcHhOejdtWktJa0hjNk50Z2QwYVJVUjRnZVVhVS1XcmpjLTlYUlZQekZ2amNndlRXQ21felJtRWdLcWsxNGRPLW9OLUpTeDJxYUtSejZnU1BvWEhXMWd0Qy1Yaw?oc=5",
+      "group": "cited"
     },
     {
-      "title": "News: Direct Tax, CBDT, TDS & ITR: Revised ITR filing deadline is now March 31, 2027 instead of December 31, 2026, but taxpayers who wait wi - The Times of Indi",
-      "url": "https://news.google.com/rss/articles/CBMi3ANBVV95cUxPY3hid1NBLUlfWDBUd054TV9MTG1acDdPd3BVblVUd01fR1lkSE1lWFdZNXlYVGdLWDVXbFJJYU9BRFQ5NGl6YkVtd19kbm4yclhNRzJVUVBBVXY5NnQwWTMzdTAtYjFCT3ZyTzYwMmhwdDRHakZJakNXSXNQOVNDMVhLZGM2OUJDWWItd3lGQ3lhbUl6djBhdGQxS0Rob2c1THJwQUV0a1lBX2Nxb0o2V0hYWkFRMTRFd1lGQzd6anZVRmMyaWp5c0VlQXZ6aGYtSFdyT085Zk1ZU25QT01NM0FlS3I2MTA0YU9yT2ZvOVQyS1FfVFRtMFN4cmtDYjRvUEZodHlvNC01SzFKekgzcTFDTEZ0cEpnQzhhbEFQRVZkUGZNZTVseGpReDdrdmp6dWFhbmhELVBOUVNHeWlhNDdGd3ZiSFJEYVJPc1FTc1M2U2FxNUUwNFpGQWVPMVE2VTNvYUJEa0Q2UnB3WE85U182UC00aFRVd3JMU290Ym5mUUpTeVd4ckNnckhvRmJfQTZsMGRwc2IzMENxc0x1c1R0UTBJU1NiVHhMMEh1aVZPOWstYW1fVEdQMjJBOWhRRHV6cFFkSmFyNmhMLXBWc21pMGpwQzg3UldVY9IB4gNBVV95cUxQc2laTjllU19TZDBLbXhWSHB4Y1NfR0wtaC1RSjY1QkVTdjhnTnU1TndKTEdGMi0tdTA4M193T2ZPUjAyR1pxQ29Kd0x5UTlCUlljem9QVnhvUmp4Qk02RVhRSjhMaGtncFgySGRSbTIyLTBiZ0ZNZjlHaW1jOGo3OU9lUXVDZlNaTXJ2ckJKYk04aTJveUJvUlBoT2hQd0RHY3VLemdIeGlBNGJhQ1BvVWRpN2ZUZmxjbFpTd1dkRklYQklkRlNXanpjZzhOWnhzUEFqVXBBS21VbVNqRm0xMkpId3ppaXV5M3NXTTgwODkweHo2Qmg1NFJwQ3VGZERHNU56R0swOU1XNVRxMEdxTmRZNFlLWWZWQUFlYlJfM2tWamVzSVBGemF2N0lxS3lLOWY0TEJ3cGY2YnEzVGVZWF9QNTR6ZVZuNTFLMzFreG8xQUFLNUdsaEg1N1FjN3UydklqZG9xZmNDckx0d01hSEFOMmFlWVVHTl9FUXpkUHVrOTQ5elpCcjhiMTkxRDFHd245QTdrQWlPNGFTUjd4aGpGSmhDZll1S0EwVGhwWEN0d0xXRm5XWTB4STdFTW9YejNwMnhhUFBBV29lZ3BrNEt1ZHl4X0ltdDVEZk9ZM011UQ?oc=5"
+      "id": "S148",
+      "title": "ICAI Seeks To Introduce Commerce Education From Class 6 In Schools",
+      "publisher": "BW Education",
+      "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNMi1FbDdrUVV5YzNtTXlaOEVqLW1IZVV5c1V3Y0pORmUxU2loMWgxbHBlSWd2TEJCcmpsZHVSeGxaX0xhUjRhRkw0emFJY29FdUdTUFFIeVpTUlgyVkJVOVBLeUFLd1BJM09GWmstTko2YnlIX2ttUmtBLVdycVJDeV9oZWhzaUdXY3RONWp1NnAyQk8xZVg2Q1lYbC1OaW5QQkNsWkRWOGFBOFFnVlE?oc=5",
+      "group": "cited"
     },
     {
-      "title": "News: Tax Litigation (ITAT, HC, SC, Transfer Pricing): Income Tax: Split verdict on Section 197 lower TDS certificate for non-resident; matter referred to large",
-      "url": "https://news.google.com/rss/articles/CBMi8wFBVV95cUxQdUc4NjVwTkVQNlVuRUY2d1M1YjljSmh3dXlmNVg0cmZWRVFHQjQwY2FaaG5CZWxvazJDQXM3b2FURUtFNUd0enJzQndGdG9MWkUxeEIyR1dnb2loNWVCVWhNNi03UTdpbTFDQ3VEajRFcm1pR2hqRmVDVVVsQ2tWUDBaX2l5VHE5WGxsTWpUczBaWjJ6MTczMThubnNJZGFiamI0TlBhMWlIcnppSjUtWm1FUHpFbEVYb3kxZHJFYUNaV1BpT0NoV2dIV3FNcHljS1RnQWFyVFBoZFpPVS1qNVBXYjNVNTZpOGdjTzF6a2M5VnM?oc=5"
+      "id": "S149",
+      "title": "Big Relief For Companies: MCA Extends Annual Filing Deadlines For FY 2025-26 — AOC-4 Till December 31, 2026 And MGT-7/MGT-7A Till January 31, 2027 Without Additional Fees; No extension for holding Annual General Meetings (AGMs)",
+      "publisher": "A2Z Taxcorp LLP",
+      "url": "https://news.google.com/rss/articles/CBMitAJBVV95cUxNZWhaQWVHbDRtX09RTlRuTHRscGhEdm1yUVk5MThrb1h4Szl3RkRtQU5wTkZ2TGJLQTRNcVlOZmgteHJncTJZYnJEQWJuRFppLWdPU0JrR1VZaDBlNDRoWVBSMUVRSVd5dXFZRlhUeE9aQnhndW5EZEU0aWlleVVCY1ZFSDBpQmk1OUxKRm1YT3BoLXZ6T1FYWmdTZHFPZUh3cW1BQnJwRlJUYnNfQWZyRHBFOWxkaU9CRVlxUkFBbEhWbmhmcXNnaU9IaFF3RTFEcDhoeGtra2hTbzA0YzByS3ZaODdnOUNqSG95VmR5LTMtWnFoNGxWUzhNdWxkUFlDMy1ST3pqTDV3MGg5aVR4emJzaDF0Tlg2czB3eDI3OTRxX09DVTZMVk1ZaTd0VkJnVmpEaw?oc=5",
+      "group": "cited"
     },
     {
-      "title": "News: Indirect Tax, GST, CBIC & GSTAT: India Revises Customs Duty Schedules for Australian Imports under ECTA - India Briefing",
-      "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPTG9LbEZLRktqY3haMUNZUkt5RUQ2b1JTUlRkT2NaZExtSTUxUlRpMTlyeE9lMmxmNXVNX2xRNERCcHhOejdtWktJa0hjNk50Z2QwYVJVUjRnZVVhVS1XcmpjLTlYUlZQekZ2amNndlRXQ21felJtRWdLcWsxNGRPLW9OLUpTeDJxYUtSejZnU1BvWEhXMWd0Qy1Yaw?oc=5"
+      "id": "S150",
+      "title": "Amid global layoffs, CAs remain in demand; ICAI pushes for inclusion of Commerce in school education",
+      "publisher": "ET Education",
+      "url": "https://news.google.com/rss/articles/CBMi_gFBVV95cUxOQkxGbzZzd1VxQmhkbE1YMk00cW1qbE1YV3V6dXVaUElmY0NZbnlNaTQ3cWRIU25Lem03Nk1FdTdpWU9PQktqZ1ppd2VYNDM2eWoyZnQzSnFiVFQ0akw3LWNkWG1tQVdpdkNLOXFjN3BvUWxSNFg5ZHV3cWZZSjY4b2pmOERwbFE3S2lXLVNmY00zcXlOOVZ5d3k3TDQxS2Z2WkJyMUtSNFBaazNma0o3MUZxYkVhbXI5QlQ2cE9pZU5VTGRnODA3b2doM3liazVzdmNETlBRSFdnWHhvNDhqVkJXOHROcEtkYm1tWFdmRmhuRnB0TzhQa3NMdHdhUdIBgwJBVV95cUxNb1AzamRHNHQweGdnTDdVcG9USFBKZDdXRmxERmFMV2FrNmFaMlp5ZkFFZENSU1BralM3TEFZVkpIWncyczl3d19sNXMzTWJYdTM2RmE3M2dZQ2FuYk9ydUZLMTdodUtZbDRzRlBjbjBRUEVUZzltQVg3Z21LVzhmRm1SQ2Y0YkZielBEVTlBUGRuYWRCNjNOZXBHU2RGdy1pTWZjdEQ2WjFJaHcxdm96eHpFbWZ2b2RfM2stRUJrSUhJMjNnRDBjSnozR2FvRUVSNWdZTUIwN19JdnZHeUx2a0dDQTZnY1AtbkxCZXZaWjJJVWpoSDEzNHZYZ29nV1BieG1J?oc=5",
+      "group": "cited"
     },
     {
-      "title": "News: Corporate Law, MCA, Companies Act & ICAI: IIPA, ICAI join hands to strengthen municipal financial governance; Jitendra Singh calls for evidence - DD News",
-      "url": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxNWGpoUmRWb0xZS3NheTFmQmlGZUM5ellSVy12SGc5Q2Y2MGNWdGFLcXcxbl9XZmhRYnNXM1R5S0RmSHlwQVVnRFBpTjVxbHZZUGFLbExGYWFkQ1h5bm1VclZKYWdpZUppd3RfUmFhQVF5b29YU044b25MSF9pWU5xcDZtVFVyTDBKZmNqbXBGMFpacDI1eTBVbXdtTjVyUkUxLUdBXzRLVTVrV01IVE1meXJnMjBFV29hSEppQWJUV1BVRktGeHUyMFM4SmJDaUs3Uy1zRFZtMVBUNFZGZEE?oc=5"
+      "id": "S152",
+      "title": "ICAI CA Final November 2026 Result Likely on January 6; Check Official Announcement Here",
+      "publisher": "Telegraph India",
+      "url": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxNQU02c3BZT3ZWQ051R1FvMm9iSGk1QmVKYk9hU29ncnFpd3ZPWGd0MmNfYTB3T3k5UXJjbjBBelJoNGNwNmdVdWY2bTl0eXNXVHBjY3FEMkJvdXdoUEVEdUQzeVZtS005UXZyRUNBcENJYU1WWjZXX2FHNG8xeVlLV0xhUVBaTksyQjBFSmVRQlhKaERGQWp1SW5HLXNpdGNzRW8wb3NDUFFKeDZ4ZGZrX1h3QmpmN3FJalJhbVNLbHpvVW1MLV9ib1g4NktycDAyOExzRVMyNE1vWGsxRnB4cmVB0gHiAUFVX3lxTE1BTTZzcFlPdlZDTnVHUW8yb2JIaTVCZUpiT2FTb2dycWl3dk9YZ3QyY19hMHdPeTlRcmNuMEF6Umg0Y3A2Z1V1ZjZtOXR5c1dUcGNjcUQyQm91d2hQRUR1RDN5Vm1LTTlRdnJFQ0FwQ0lhTVZaNldfYUc0bzF5WUtXTGFRUFpOSzJCMEVKZVFCWEpoREZBanVJbkctc2l0Y3NFbzBvc0NQUUp4NnhkZmtfWHdCamY3cUlqUmFtU0tsem9VbUwtX2JvWDg2S3JwMDI4THNFUzI0TW9YazFGcHhyZUE?oc=5",
+      "group": "cited"
     },
     {
-      "title": "News: IBC, IBBI, NCLT, NCLAT & Insolvency: Bank of India serves fresh SARFAESI notice on Samarth Infrabuild for Rs 95.22 crore, 12 years after loan turned bad -",
-      "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxQQzlFUWVjVlE3azRXQXBITUlOYzVZN1dzX2FYMFBJMllhc3JacFFnMDFYN1FNWGVYa1p4ZHllTjBPb0w5Y3dad0hza254eldRWS03eXVMNHBJMkI1SVpjMDRsRFQ4U3JobUljNUp4YmlMRzVNQUU1c3F3S3JVUTBZRDlqbU9xU25McFRweE9pSENGbzNSVzRqMV90SWZRSDI1WG1j?oc=5"
+      "id": "S153",
+      "title": "ICAI issues revised peer review guidelines for audit firms from January 1",
+      "publisher": "The Economic Times",
+      "url": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxQdVdGSXd4NGY2SmJON1dJRkxTMU1iSGFvMXU2MUcwRXhYeHpPWjh5VHlNNTNFaGRQR3VLNndtTEM1U0NnVFZsRXZKSXdVWHY4ZWRJWVdRZmZxbC14WFcyRWJxMTAxT24yWW1iSmJkUE8zU1dVMnI5c01la015NXAyV3BXdGlXZzdZd294azIwR2kwTmpyalR3Qy1XM0Nka0lYNDR2QWZSN184cUZJVklVWl80aGplVXBaZUtxQnZPV195ZjdkTWJKTk51VVY1blFiVWtIQU9XY2RKNFRFUVJmWlpCaUFxYUXSAecBQVVfeXFMUHVXRkl3eDRmNkpiTjdXSUZMUzFNYkhhbzF1NjFHMEV4WHh6T1o4eVR5TTUzRWhkUEd1SzZ3bUxDNVNDZ1RWbEV2Skl3VVh2OGVkSVlXUWZmcWwteFhXMkVicTEwMU9uMlltYkpiZFBPM1NXVTJyOXNNZWtNeTVwMldwV3RpV2c3WXdveGsyMEdpME5qcmpUd0MtVzNDZGtJWDQ0dkFmUjdfOHFGSVZJVVpfNGhqZVVwWmVLcUJ2T1dfeWY3ZE1iSk5OdVVWNW5RYlVrSEFPV2NkSjRURVFSZlpaQmlBcWFF?oc=5",
+      "group": "cited"
     },
     {
-      "title": "News: FEMA, ODI, LRS, ECB & Cross-Border: Outward remittances under LRS rise 6% in Apr-Oct FY27 to $18.2 bn - Business Standard",
-      "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxQX1pTZ1cxTHNHazc5Z2pTSmtOSHNJWlkxSUxRNXZlSHlpbE1SWm4tLUxUVEVpM0VoWEVwaENWQzlsNGxPVWtIZF9hazJVOWNGcDJ2OVllTW92U00zaGZ3SWFZbTFJbkdMVl9jVnAyTG9HQXVFRHNTRWdWYUlPZy1pczg3VnEwbHJPUzBGZ25KNXk5all4bEFVSkNWZ1A1UEhGMjBaa2k0anc4TFJBTFBTUkpIM1Byc1JtQmh6aUtkSkdfRTdveUJhQTJB0gHPAUFVX3lxTE5tcFBsRlJDZVdRZnpqcmdoT2N1VXRSaXdJMFN5THI0a2pWM2swd2k2R3YzbjFaZWlwSkV0WUZyZGVaMVhORjVNeUVyT0VKX0YxYkRrSWVldllXNUdkWGdDTTRrZWdFNEN5SzZzajJ6MkFnM0JyRWd5UUhIWlpRRTNRb0FNTW1XSmZpeFVVZ1pyWkFnSGZIb2FxTDk5RzJ6TkpUNGxmSkZsN0FhQS1kSWhUbFpORVl5YjMxNHl3bmlTcXdsU0kybW5jajd3bjllQQ?oc=5"
+      "id": "S157",
+      "title": "NCLT capacity crunch slows insolvency closures; reforms to gather pace in 2027",
+      "publisher": "The Economic Times",
+      "url": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxPSTM2U3dNR1JBZ1JnR21hcm9jcGVzaDh3alBaNm1MVlNIU05fRkhneTdoR1ZvOW9Va2ZRdTBTMVQzVVBMNjFReW55TU9NZlFWcXNDd2hOMHhzdXp3WjRRVUY5djJrVTk0MlJvaU9YQTFYYVEtd2FRcFpqSWhETmZIZFVfZzhPQzBJdUlWbTZWZm83ZHJLZHZsYUllSEQ4Q3hSX0IwWWV3MFE5QWhyTDdCcjhxWFRhQnVnZUR6TWtkb183WXNjM29FSUdmRWZYWnFsczE0eGVsa0Vyd9IB3wFBVV95cUxOd2tsY2ViYzhFcTRwX3FpVWpRekZHc1NQZ2dPYWZIU09RUHZLSWFKYi1CNFo2WkIxUE1aRmJKUTJjZW5NZElEdGRkcGhxMGJZdVo3cTJxZnN1MDdIbl9YTUo4STVmcEZnX2I4UFl6WHpNTUxlM3FMUVdZeE9wak5qQ3J1a0hMV1J6VW1BMy1HTURUSDQxNWl0MmZGNHFyV0J0N3NZSVE0WnpUWGo0aF9RLVJsT2VMbDV3amZ6Q2Y4WUQ3WjBaU1kyVHdlT3M3RVRzUG5fYUp1M3FhX3RZRjBB?oc=5",
+      "group": "cited"
     },
     {
-      "title": "News: Ind AS, NFRA, Audit Standards & CARO: India considers three-year restriction on consulting for former audit clients - https://www.big4news.com/",
-      "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxQVWxDVXA2c1o0Y1dBTHI5cHpoVjM2RFNLWFBtNkwyR0JUY0ZVS3JoZmsxMzlfQ3VwOXRvdFk0Z3VqWnVxV1dyRjh3TU1vLVZfbGlnVG94UnBnZ1BvMHZ5V3FlMi1VdGpoMUhJNmhlMGhHeFZOdnJSS1ZheUdjaFc0NUFwN3hHTVhaaDZz?oc=5"
+      "id": "S159",
+      "title": "NCLAT stays insolvency proceedings against HEC till further proceedings",
+      "publisher": "Moneycontrol.com",
+      "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxOTGVfNU1xQ1hQWG1JS0NEbUQ3cUR6NENiZklpcDc3aGVHaHYtOFg4UlNmZXVqVFNWOW5waXZaQ1o5TDRtQnd4dXFidk1UNGlVLXEzMEJGbW0xTFFhZjgzajgyMGNsaVpDaUV3c1JEMHpZbmJPOHYwNkRJcVhxUWVNd19aYmxwYW5pd2F5bnVVV1lCUU83M1dLb2JPbERjWktteXVGb1BpTFBHdkQ1NkplcWlVMlB1UDZfS04wVUp1VVE0OW_SAcgBQVVfeXFMT3RCMEh1UmVrMEotNUVzSVI5QlJSR0lIeXlENEFPeEFNd2ZyZEdPU2NiQTR5VW9kamVXeFhmalhucDJ6X3dqRzBBU1QwQkJDNW5jTmxFVjJOZEFoMW5UOEVjSzdzN1M1NFpKUlpFNHVyWlRBdE1FeGFlYTZjajNwMVNxTFpIdE9FU3dEbE4xcVNlczVsdHNXdXdEZWJPLUhpN3ZxX1VzamdUaU9OWUJrUzczejJvNEZ3UkhlTFZqbzF2a0h4Zzg1dlE?oc=5",
+      "group": "cited"
     },
     {
-      "title": "News: IFRS, IASB, FASB US GAAP, PCAOB & BRSR/ESG: Sustainability Disclosure Assurance Japan: A Two-Year Countdown for Finance Leaders - Global Advisory Experts",
-      "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQU2pkcTBCSXJ0bHV4c0l0ZG9YbFhwdW55MTN5azRQVWctdmtGd19WS2RLNk5wTW55bEdDU1pybVhLLUJsTlBadGFFbGRIWkY4Z0hya2Z0MnZHaUQ4c29CbVpjZm1ZUV90MWpiWDNjY2pRY2Y4b0tjcllfaG9uNXNyRkxEbWtOTDFMQklFeEw5Q19SYjlVU0ZfemZTRjRNOHhm?oc=5"
+      "id": "S161",
+      "title": "Banks' IBC Recovery Rate Nearly Halves to 19.9% in FY26, SARFAESI Improves to 38.4%: RBI",
+      "publisher": "KNN India",
+      "url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxPQnVQRFgxX2drZ1lPSWhld19kV1VKNzFMSzR6THAxQzZHNUZMamFEcGRSX0ZLOXIxNXNqNXlCTkh1aW1zQWNtQ1RjUTU5WGx3SFROV3FocnFZOHBaTjFHS1E2V1YyU05QM0JvNW10b21jZnFXUFlJR2FUUnVqVTE3RDB2a3ZHZ1NjXzl4Y2tkNVVyb3ExNmZNaWhpdDlRU2VVRTloMmpnQWNOTWxIR2VneXNFQ0lBQkZ0RVVTTW9TLTZtZzJZeVhObQ?oc=5",
+      "group": "cited"
     },
     {
-      "title": "News: Real Estate, REITs, GCC Office, RERA & US CRE: Buy Embassy Office Parks REIT; target of Rs 500: Motilal Oswal - Moneycontrol.com",
-      "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNbGFpQk44STA3QUVlQTl0RzNOVlJZdXc1MVpKUHc3T0ZxbUc1LU9NWUVvbWctWkQwdmQ3dWIzSXc5X1lrb2x2UDl3SUdKUGtuTG1kLUk3c0gzN244NVZMRVdXNE1IZ29lb2t3Y1dGUFhlcnNtYTMydVZ1bnAtU3pQZmRNTGZXVjlrV2dQY1lNTkw1MkJxVzR3dnpwVEdaMnplTG1oZnR1dXhNSkhLT2pta05EbTNqVlc4QjlpZC1QRjBpQdIBxwFBVV95cUxPNl9LQjdkVDlUZm5valc4Y2l6ejRMa21xV1lFX1hUQW42ZWZVREhnWFpET2U3dmpRRTNLaGpiRzJqSVJLeUstdGdPaVBycGJHLXl2MVBvZTZ4LUtQbGJtSjNuSFBvbE9JNDFaWWY5TzI4M2ZRRm90T2x0Z1ZXVF80di1PMzNVdHJhMlhZdmFLdlo3Sk4wZUs5R2hBN1ViSkp1dDBJcC1oUGNrMEdCWUV3SmF3S3pZU25XXzNfcGVKNnN3NTExeXNv?oc=5"
+      "id": "S162",
+      "title": "IBC recoveries drop to just 20% of loan amount in FY26",
+      "publisher": "The Times of India",
+      "url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxQV2g0ZTNDbFYtZ1ptZkVONGlhN0o0LXk0MjFJNXA4R1FkZllONi1WX2RkWHNYY3BvOWR0NWdHWGl5dTZ5RnlqRmo4WGVfTVUwdDVuVHllVjRSd05IbGpJamFWaUgzUER1TV9YWlFJS01pU1JqQnBReTF1QnZrTTBoeGNkdTRFcDlaLS04ZW4zVkktdDYyTVZoV0EwZ0xYYVJLdTNxR3pId0E0NWtRYlpKMDUxU0lIVzd6V0lEQ0Z5a0dqT0lZLS0wTWZpTDlKTjRSRGpJM0tn0gHbAUFVX3lxTE93TjRfM05WS3owcjRRcWh6QVZWX2tUM1hTd1piSkJOUDNkcWw3WWktR01pRVpFTW5uWnExLVZQTktibDRfalpQc0dRVk1XSG1xZ0lvUTZ0Mk05SzJKNmw4R2dYQ21namZtaUtxSDZxdTdRTEU4cTlhYmVBb1ZxeEpaWWliR3pEUVB2VHBHQmJGM1NpWm93SDNLc1Z6WUZDN2hRcndZT2JjYy14U2dSbmxLLUpQaWcxbDg4dWFISmVCRmJYdUZqNGQ1T0hiOGpIOFJoQ2FaMmNoVXdUWQ?oc=5",
+      "group": "cited"
     },
     {
-      "title": "RBI Press Releases: Underwriting Auction for sale of Government Securities for ₹36,000 crore on January 01, 2027",
-      "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64292"
+      "id": "S163",
+      "title": "IBC liquidation recovery: creditors get just 4% of claims",
+      "publisher": "Insolvency Tracker",
+      "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxObU5UVEYxV2ZrVV9LMFd4OG9HelE5VDFMcllRZWZtQVdXS1F4MU04ejJvelBFQU1yU3NfSmhFcVhNM0RzR29ZRXdxbmp3RTlDMHJ5UEpFVFFmNnZDSVlwaEtJQ1kxeFpoZUVxTTJ5RGFIQUp1STZTTXg0aU9tdFcxR3RGTzdveS1Kdkp0dVRMTUVFd2ZSYVk0?oc=5",
+      "group": "cited"
     },
     {
-      "title": "RBI Notifications: Reserve Bank of India (Regional Rural Banks – Digital Banking Channels Authorisation) Amendment Directions, 2026",
-      "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13816&Mode=0"
+      "id": "S164",
+      "title": "ICSI Seeks Priority NCLT Hearings for Corporate Restructuring and Liquidation Matters",
+      "publisher": "TaxGuru",
+      "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQS014djhkTktNdzdvZ0NNX0JjUWI5TnpIRWNTMWVXNk01WF9jZ3JtdzRxNWhvYzFSOWJrdUpNSXUwazRTSUJpN0NiVjd0UVJFLXk5ZEVQNmJFSm14eG5qcHV6aTk5bjJpZVRvSG5xYzYyTllyM0F4UTUtcnE1MFdwTm5zVGQzVzF2dDVKc3JOSHVNOEl3Y2UwTDFfZzdHLVJ0bDcyaklvZm5uOUhRMWRjRkEtYw?oc=5",
+      "group": "cited"
     },
     {
-      "title": "SEBI Circulars & Orders: Securities Contracts (Regulation) (Stock Exchanges and Clearing Corporations) (Amendment) Regulations, 2026",
-      "url": "https://www.sebi.gov.in/legal/regulations/dec-2026/securities-contracts-regulation-stock-exchanges-and-clearing-corporations-amendment-regulations-2026_106553.html"
+      "id": "S165",
+      "title": "Goodluck India Approves Amalgamation of Defence and Green Energy Arms Pending NCLT Approval",
+      "publisher": "Sahi",
+      "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxQTWp1RHFQM1BXdkVxSFZ0THNwUXNoZXpMaU9LMnB3VHFXTm5oSGJWM09KSldCYWMwOF9FR1lPX2lhRE15dXQyMzZFa3F5bUtyM19YUERJS3l3M1BjUXVsanB0UGxWS1RDS2NHcnFfQnoxcU5wOWk0c0NmOEF5T3psUmlpczZ4QlY4RmkybmQ3SUpwTjgtWV95VVdKREluSktIVEZURlRueXhSMWFMdnNobEcwQmhJS21C?oc=5",
+      "group": "cited"
     },
     {
-      "title": "US Federal Reserve Press Releases: Federal Reserve Board invites comment on proposal to update more than 20 fixed-dollar thresholds across its banking regulatio",
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/bcreg20261217a.htm"
+      "id": "S167",
+      "title": "Outward remittances under LRS rise 6% in Apr-Oct FY27 to $18.2 bn",
+      "publisher": "Business Standard",
+      "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxQX1pTZ1cxTHNHazc5Z2pTSmtOSHNJWlkxSUxRNXZlSHlpbE1SWm4tLUxUVEVpM0VoWEVwaENWQzlsNGxPVWtIZF9hazJVOWNGcDJ2OVllTW92U00zaGZ3SWFZbTFJbkdMVl9jVnAyTG9HQXVFRHNTRWdWYUlPZy1pczg3VnEwbHJPUzBGZ25KNXk5all4bEFVSkNWZ1A1UEhGMjBaa2k0anc4TFJBTFBTUkpIM1Byc1JtQmh6aUtkSkdfRTdveUJhQTJB0gHPAUFVX3lxTE5tcFBsRlJDZVdRZnpqcmdoT2N1VXRSaXdJMFN5THI0a2pWM2swd2k2R3YzbjFaZWlwSkV0WUZyZGVaMVhORjVNeUVyT0VKX0YxYkRrSWVldllXNUdkWGdDTTRrZWdFNEN5SzZzajJ6MkFnM0JyRWd5UUhIWlpRRTNRb0FNTW1XSmZpeFVVZ1pyWkFnSGZIb2FxTDk5RzJ6TkpUNGxmSkZsN0FhQS1kSWhUbFpORVl5YjMxNHl3bmlTcXdsU0kybW5jajd3bjllQQ?oc=5",
+      "group": "cited"
     },
     {
-      "title": "TaxGuru (Tax, GST, MCA, ITAT): Goods and Services Tax | GST Paid on Inputs Used in Liquor Exports Refundable: GSTAT Mumbai",
-      "url": "https://taxguru.in/goods-and-service-tax/gst-paid-inputs-liquor-exports-refundable-gstat-mumbai.html"
+      "id": "S171",
+      "title": "Domestic funding cheaper as hedging costs push up ECB rates: SMFG India Credit CFO",
+      "publisher": "cfo.economictimes.indiatimes.com",
+      "url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxPVWVyWHQ4UllETzV0b2dpNnNlcDlOYk9iQ2JGTkpXdXY5ZXdMenI3NHpQTWZBaWE5Z1dUdUlHOThLYUt4QXVEWW5Eb2ZoUkVxMFlXM2VibDVuNDduMkIxUG95QzY0eUMtZGxRc0Vfc2M2Nlo0a3U5aU5fLXVCQzhEN3NCR1VNeVdOZGJFT2QwZWZvM1ZlZ0pOUU1LRzYxbk9JQVNsc3pNcmZwSnQ0Tll1QnRXWktHdHBONGRNckVvNF9SOVlOZUU1VVhnSXZlZl9rTzlBYTdPTHc2V1d0UUtfd3hfQXhzMk1XUUxR0gHwAUFVX3lxTE9rSkRYWTAwN0FIbXRabFptVHN0Q1VvaUhrLUJlUndBXzB0TmZsdzQzc3pMOXI1NFE3Y0MzUmo3WU5LT0hqbDhtQk9EQ0RvTDdOLTl0RWtUQ3ctd1drT0kwSFIyWUZpZ0tTN24zRHh3NWRoeUl2REd1a05RWEZqQS1mcHYySm1xTk1WMEJ0OFh4ME43RzFWVG93TS1qTlVZalcxSXFGS3RZTUZJTnoxeUlYYWVjTXBCZDhONnhhREc3NW1OQms2UEpTZUtLd0w0NjdHM2NLUllPZ24zUEdhVnQxb1A0MHcyR2VqSVk5TlpmXw?oc=5",
+      "group": "cited"
     },
     {
-      "title": "Economic Times Economy: India tests homegrown AI for translation of Parliament proceedings",
-      "url": "https://economictimes.indiatimes.com/news/economy/policy/govt-bars-sensitive-data-uploads-to-unapproved-ai-platforms-permits-indigenous-models-on-secure-networks-meity/articleshow/137165988.cms"
+      "id": "S172",
+      "title": "RBI extends forex transaction disclosure norms to all authorised entities, sets January 15 deadline",
+      "publisher": "ANI News",
+      "url": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxOMnEtMHliMjNrMm1xMkpDaXZLSDR1d3M0UXpIS25DMzB1d1YwVzBCV2xKazNweWlNSGdjZlc4NHp5ZkxXV05RMFBJeUlxTnBrTHJ1OEFuQ2MzRFNKaDZnbktNSGh2Mk5VSndBU2ZBM0hwWG9YN2hmOVJ4OXFKQkkwdFlGSFlZQWV2akpGcXlVMVo4WkpzcjJTWjNOaDQ0QUhCOGVzZjkyeFc4emVYMlYwakFyS04tSVkzb19yQjh2MFRMdUlqbURUbng0RHVib3BYOFFBWm54Zy1BQXFEaFFHN1dtZ3g?oc=5",
+      "group": "cited"
     },
     {
-      "title": "Economic Times Markets: Will auto stocks accelerate in 2027 after a muted 2026? Here are Jefferies' top picks",
-      "url": "https://economictimes.indiatimes.com/markets/stocks/news/will-auto-stocks-accelerate-in-2027-after-a-muted-2026-here-are-jefferies-top-picks/slideshow/137189048.cms"
+      "id": "S173",
+      "title": "RBI asks all forex service providers to disclose charges, timelines by Jan 15",
+      "publisher": "The Economic Times",
+      "url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxNMlM0Y0dOcllNbXdXQzF2cWpfZFVTQTVKMU9wN3RuWEYzelp5U0RMcmZodHR1RUo5WklsZ1U0bXdxOHBIcjJVbnVoVGE5c1NNNENlQlFEWWFucDd0NUxPeDV1ZWo1d3VERDN0X2paTkhVQjlHZVYydDZjbjJwaG5vR05nQTNFSTVRc2FGWXhxZXYxcEdsLWRfWDNoNW43MDY3bFRSVE9UclpFU0FKVVZBWnhFSmptdTdvVXY5TG5mc3ZHTHhrYXNYdzFoS0trdER3RlAzbnRUNWRMZ2RXelFSTjFrSGVDVW50cTRB0gHwAUFVX3lxTFBxUldybjR6RHVDb3NUODVfc0JqMkptOTU4SERYdGZjY1FFUnRxMzJzbUwzakpEZGw2SmxxV0U5c2h6UVBRVHhTaUxqQXZKZnl3QVB3SDc4N1dpZVg2eEFKcUo4U3FLSTRjLUxyZW1CUWZMcWdBNWlfN1EtYVBaWHdHVkJJbnhXenBQdVByb0FFSjZqek1kREVkcWlIbkxTVDJEQ0hZM01UQ0tDcmtMZWJqcnVqY2N2eFRCbzhfZnJLbzQzSGxjRXd4T2JTRFpDQUhoOXo4VHdnTkZHams0TVlTRFB3cGRwOXNDb25PRGpvUg?oc=5",
+      "group": "cited"
     },
     {
-      "title": "Mint Economy: Rooftop solar plan set for a ₹1.2 trillion push, battery storage mandate",
-      "url": "https://www.livemint.com/economy/pm-suryaghar-2-0-allocation-budget-renewable-energy-bess-11798620063677.html"
+      "id": "S174",
+      "title": "ECB registrations double to $40 bn in Apr-Oct",
+      "publisher": "The Financial Express",
+      "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNY1c1YVNaR05zWGs1Tk5xam5maGRkMnZnUVNYMVhzYjcyVWZlTlROVTdNd2h2emF2OFZWTkdvZTRrTDJ4VEk2bS1RcXZaMEdxeTh0X2VNVXh5WnRNSTN6Tk1uTmRhNDFaLTd1Sm5WcVd0ZzA4X0dubzd0ZjFlZTc3QVV0LWJUOGtEWDdpUG9LMWU1Mk93Z3AzSFlHMGlBY1ktOGlR0gGqAUFVX3lxTE1LS29RYkdPMHhVQjlJaE1iSi1qdUhKSTlKOVVub3Vra1pZSFdDQ05uRkFzbHVVZ0RMTTQ4U1U5ZjZmTnZpZUJzMnZiVHlqV3ZJN2N1eHNnemFEMHhpSFR5TGQwNWlOM0dOeVYxVWRFYVlTZlNtWHVUdk9HNmJQeVdaV01pbkxXZUtQS2RhYUExOXIyVjg0b2lCRTZLVEwxaEhlSUNyRmdSb2lR?oc=5",
+      "group": "cited"
     },
     {
-      "title": "Mint Markets: US markets today: Palantir shares m-cap top $500 bn as stock doubles from June lows: Can it join $1 trn club in 2027?",
-      "url": "https://www.livemint.com/market/stock-market-news/us-markets-today-palantir-shares-m-cap-top-500-bn-as-stock-doubles-from-june-lows-can-it-join-1-trn-club-in-2027-11798704391666.html"
+      "id": "S176",
+      "title": "Transitioning to Ind AS 118: New Accounting Standard for Financial Reporting Effective 1 April 2027",
+      "publisher": "India Briefing",
+      "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQTWp5YzU2QThJd2JyajlwWGVSZm15a2t2eHpqZ05YLWNTYUEtaUFmLV9uY1M3SVl3OF9KNk16N0hLLXBvQ3JuUURzdmNPYW16d1BscFlWSzlZUmUyN2huUVZGR3dLeGdvb2VfdlJMTmxJOFl5TW9JVklsV3JEZ3RMQTljTVhmdV9jV2dJZ2U0TVB5Snh0TTJ2SlQ4bHI1b1R3cU1tSnNFZ21aelhY?oc=5",
+      "group": "cited"
     },
     {
-      "title": "News: Global Macro (Fed, ECB, China, Gold, Oil): China's NBS manufacturing PMI edges up to 49.5 in December; composite hits 3-month high - TradingView",
-      "url": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxNTWVzTmQxQXNtZnBKbndQVTY2RWhTc1d2cllONUN4dG1zWkx2R1NJOU9EY1FjRDM0SU9zUE1QVkMwTnh2RmJNWk00bHRuRHJfdF9xWmFfU1FlaHlmclQwcFpGV0dOQ0JYZGlpLThjWF91REpzM3lGNWNOT3ZBdml5SEFoeE9mMFdreWtWVFljQ21YYXFGT3NESzFvR082aGNqUXZoZ2JuVjJCa1g0QlJyU1NIWXZicFpSNktQNU5ITGxVRFJmYmc3T1lXVmd6RjRmQlhFRnVoLVRRMkEwV2w4cmFNVQ?oc=5"
+      "id": "S177",
+      "title": "DPDP, GST, Ind AS 118: CFOs see high compliance costs and ops hurdles in 2027",
+      "publisher": "cfo.economictimes.indiatimes.com",
+      "url": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxOdHp1dGRGX2RLYzVDZXJZUm9uUG5SVXRVSFlIcUptY3lPTUxrWHIwOG8tZG5pOEJ4THZ0LTMyRlJlbjQ4elpvTXRzWk9QUndEUV9xVEloOTQ0YndDTVlNOUpZWlJzeFA0c24yaWdKVVJEMHEtckxYLVJHcGFJaGgxY0NsZm55eXh2SjhjNm5mc0NXSVhtT1hhMVkxY0JqeGh0MVRTUF90OHpjTkpSQjBWd3E0akUta0ZYYlBZZGhaMGU4SzJ5a1RTN3hWOTVwWnhSczV3TXp1cldxTHhob1MtaTl2MlgwMVRLMXhkWS1n0gHzAUFVX3lxTE9fMm1tN3k4RTdUc3lJQjVnRlJDdDcwVlcyQktBUUhDeWlmRjFLRnpJTjJjV1pPYWZJUzFBVUljOTFneTk0U1I5R3Uyd0Q1WGY0MzltS19aYUktYlVSeXpXMjA3VjhvNGwzd1VQb0NHbU41VWJVaGlRVVNxck1KZE9JM2hDSmNyVnVrcWZzMGNFR18wekJNcDF2MGc1cVM3Wi1rRnNvcDVpQTNRT3YyTWhhWjd1aXM0S3BPRE5meWpVLWdDYm1hT2RST0RkS0FRazhQWEQ0UmVheUM5eFpQcGJsSGFDTXR1bGV3R3pSRnlGMzNXbw?oc=5",
+      "group": "cited"
     },
     {
-      "title": "News: FII/DII, Bonds, IPOs & Deals (M&A/PE): After a Rs 2 lakh crore IPO party, can Dalal Street handle twice the rush in 2027? - The Economic Times",
-      "url": "https://news.google.com/rss/articles/CBMi6gFBVV95cUxPcGRSU3FQNDI2QmZTUlNXOUtWTG92TUJKTHVLbkZrV1BhX3J5WmduV2gxY0pxSlVhbW5TOUV0TEFBcEVDSDJOejd4R0VNZmo0Wm1BcFczR21lVjlkaUJ3RGFkNGVDOUxEVkxCbzdQQ0UxbE81cm9LWmNqaHA0YXRReW9PMmFjeW9YZi05Qzk5UFRwUW5teHJpNmV4SHlKbGlGNWpHTV8xc2tIaVhLQTZwUDlXbUNyY3UyUEdLZkhkOFpkd1VyWVZ6WnpyZ0VvTzYzYlluZmJGQ3RlekwzWnRVNmU2Y1VSV1pibUHSAe8BQVVfeXFMTlR2V3k1TkJVMWlnN3NCeXJuMmhpVEJobFU4U0pmaF83cG15aFNYYm5NLWhSZHBjaDJuMUxhTm9UXzJxQXlyYmFST3R5dXYwNTZac1FsZVJ3WjZrQ3lJN1Y0NE1aX3JRUW93SEZxaUZyb0JwSkJTeHBONU5CQjMwVVZVcGctak54MFFIbFZfa2VaUnRoTEYxOHg2ekp1cG1mc1NleXBfYlBxbzkzUWNRRWhtY0NiaDZkNTdUa0tmVU9lYy11R3pSSEFXMDN3Q1pKZkFtZ3hwV1J0NnBVN1dXS1h1ZW1pbU5QRDV3dVgxRWM?oc=5"
+      "id": "S183",
+      "title": "ICAI Makes Peer Review Certificate Mandatory from 31st Dec 2026",
+      "publisher": "CAclubindia",
+      "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxNTHJVNVNCMGNQOTZKMGNjLXhiZnl6WHphZ2FyVjIyX0VSMkw1TzZjWDE2ZlRGR1VUZjMtUnRFYjBxNjVDQ3p2RTVwSWdDamFQT2dHLXpIdXFJUEsyUUxoRnF4bC1iX3hHZndvNEpDdlVoWlVCV2x1am9Fb0h6OTVWMURWS0g0WTJfM2VfMVY3ZGh0dzBpNkh4ZTlJc3B3NGdmN200YjhpZjJtUQ?oc=5",
+      "group": "cited"
     },
     {
-      "title": "News: Direct Tax, CBDT, TDS & ITR: India notifies amended tax treaty with Mauritius, introduces principal purpose test - DD News",
-      "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxOUkpqdkpGTHpvNVFJRDRiLThycnM2V2hTZXpiVk9fc0Z4VVdjU1VYQWtoWkR6NHRGZlVtazJUbVVQWWdneUtaeHk2Smc3WjFnRzE1ajF5M3M3N0Zsd2pxalZXYm5IcVhpS2Z6X1JMb09KR21VczZvUDF0andrLTRCMThESnQzdkVRU0Vyc3dEODhmbkdqeFRTN1VNV2xNakxoOV9WbXBJRWMwbmF6?oc=5"
+      "id": "S186",
+      "title": "MCA Grants More Time for Filing AOC-4 for FY 2025-26 Until 31 January 2027",
+      "publisher": "SAG Infotech Official Tax Blog",
+      "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxOMDk5TVZlWjV0QzM3SEQwUzgxUWs1YkFsODU4aHMxSlhJem9QTUFNTG1Ubk1DQ3ZzVkRhbmRSYjhIM2NoS3J6VUh0SzVnMFBMN2YtMDgzN3JzRWdXMi1xdmo3a2lyTVlhSEtHSDhUTEl2NkJLVHFuSWx3SF9mR3J5emZNTzNFNURUR2lGNXBjMFlWZ1E?oc=5",
+      "group": "cited"
     },
     {
-      "title": "News: Tax Litigation (ITAT, HC, SC, Transfer Pricing): Indian Branch Presence Alone Cannot Tax Foreign Receipts: ITAT Deletes ₹28 Crore Adjustments - The Bar Bu",
-      "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxOdEp6YVpkejFmcHlMQUlCVU9jTkRWcDhtLUk3U0F3aGk4TEh1N0k4X1NTS29qcGQxMTNId0xjLVhYc3lZelpNZm9VT0xDSXd4ZFVzTlBmTEhYcENpVDNUUVJBMTNKby1HMHNJUkg5Z2hEWjRnNGpNMW5EZ3UwcE5CazVLbU9oQ0FHQVlEUmRLMnFsQTM0SmxaLWJaczhyeEQxRWlWdi1fZFh5cmZhMkRtVW1KNmR0RXVPTzg4Qg?oc=5"
+      "id": "S187",
+      "title": "Ind AS 118: Five Mandatory P&L Categories, MPM Disclosure Rules, and What Finance Teams Must Do Now",
+      "publisher": "TaxCorp AI",
+      "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPMWFibVdSeGFFU3YwVV96bl96U01XUVNSNF9sYWdTcnZYSkx4MzJ4ZVdORFRCS0tibVM2cXlQVHZkQTFTemZZSHN4SzdWTldDYVE4MFJPVzhxQnhJcW5pVElpSGpYM1kyVWk3N2V2UmN0WHBMTDhJUGtRbW1pYVdsckJleUY4YnY3YUdEWTgtbmxjbmhPQU9BQm9nTVgzM29uWGFUSV9mc29uYzQ?oc=5",
+      "group": "cited"
     },
     {
-      "title": "News: Indirect Tax, GST, CBIC & GSTAT: GSTAT Reconstitutes Benches and Revises Case Allocation and Categorisation across India with effect from January 4, 2027 ",
-      "url": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxQYjhEQjk4RGNYS1VSSFpVX0FWSEVQa0lKR1NzRjQ2OHhqc0d3M3RSb0tLSXdhX2F3WjRvUGM3dFpCS1RlNlRYby1fYnR3c0dYWlVUR29jN1JOWFlhbmJ4dVNFS0c5aFptM05WSDN3dVh3c25zUHVzWmF5TE5lclhhSzFGSC01YVhIeDYxMGJrM0NqRDhVOEtWaDMtZG45QVphdXY5VVhGQUhwYmUzeWZ2dDJpNC1JODRET1VMeGxjSnNzSTJRZFBQM21fVmRKbmdycGNpajBQZHl1ZWM?oc=5"
+      "id": "S193",
+      "title": "Adani Ports files BRSR for FY26 with TUV India assurance",
+      "publisher": "scanx.trade",
+      "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQWTdwRlQ0TVBVYmZGaWQ2cVdGby1jVElVUVR4QlUxT2FxQzF0S3Q0MXlhU2FUZlhYbTdtUkxVZVg4STdhWG8zVXRLRzE2eGlUOENyWlkyTWhCbWU3LVB0SE1tSm1zZjZNam1yNTJjNEw2a2hnNVMtbGNrX3pzWWVCbS1RRHotc0FhVWxSSndMYlhXLW9yR202d3dfQi1COEZ0ZnZNZDZQR09jWUg2NzNLSnk1OA?oc=5",
+      "group": "cited"
     },
     {
-      "title": "News: Corporate Law, MCA, Companies Act & ICAI: ICAI Seeks To Introduce Commerce Education From Class 6 In Schools - BW Education",
-      "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNMi1FbDdrUVV5YzNtTXlaOEVqLW1IZVV5c1V3Y0pORmUxU2loMWgxbHBlSWd2TEJCcmpsZHVSeGxaX0xhUjRhRkw0emFJY29FdUdTUFFIeVpTUlgyVkJVOVBLeUFLd1BJM09GWmstTko2YnlIX2ttUmtBLVdycVJDeV9oZWhzaUdXY3RONWp1NnAyQk8xZVg2Q1lYbC1OaW5QQkNsWkRWOGFBOFFnVlE?oc=5"
+      "id": "S194",
+      "title": "SEC Approves PCAOB New Auditor's Reporting Standard",
+      "publisher": "Legal 500",
+      "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxOQXlBUGpocGtDTmFkRnBuQ28yQkp4ZjROQU1uMUI0MGVqMGFVQmdBNXFSZ1hjLWgtOEs2elFLOFRQb2NnZ0Zma0RjVUc4TjN2Y2hld0lHNWtES0FFeDBESWR5WXB3bXJHdlZ2TEREQldvd0xhazhPUk9ZbnNxaHpZdGNiTDNtNTlPTUtJX1ExVVdaTkwtVzZZeUlDb3JXZWQ5QVdaUDdFR3FleVNTc1FxOGdxd0ROZWpQUGk0eG8zdnBXWGFmUnJV?oc=5",
+      "group": "cited"
     },
     {
-      "title": "News: IBC, IBBI, NCLT, NCLAT & Insolvency: NCLAT stays insolvency proceedings against HEC till further proceedings - Moneycontrol.com",
-      "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxOTGVfNU1xQ1hQWG1JS0NEbUQ3cUR6NENiZklpcDc3aGVHaHYtOFg4UlNmZXVqVFNWOW5waXZaQ1o5TDRtQnd4dXFidk1UNGlVLXEzMEJGbW0xTFFhZjgzajgyMGNsaVpDaUV3c1JEMHpZbmJPOHYwNkRJcVhxUWVNd19aYmxwYW5pd2F5bnVVV1lCUU83M1dLb2JPbERjWktteXVGb1BpTFBHdkQ1NkplcWlVMlB1UDZfS04wVUp1VVE0OW_SAcgBQVVfeXFMT3RCMEh1UmVrMEotNUVzSVI5QlJSR0lIeXlENEFPeEFNd2ZyZEdPU2NiQTR5VW9kamVXeFhmalhucDJ6X3dqRzBBU1QwQkJDNW5jTmxFVjJOZEFoMW5UOEVjSzdzN1M1NFpKUlpFNHVyWlRBdE1FeGFlYTZjajNwMVNxTFpIdE9FU3dEbE4xcVNlczVsdHNXdXdEZWJPLUhpN3ZxX1VzamdUaU9OWUJrUzczejJvNEZ3UkhlTFZqbzF2a0h4Zzg1dlE?oc=5"
+      "id": "S195",
+      "title": "FASB Makes 2027 Taxonomies Available",
+      "publisher": "CPA Practice Advisor",
+      "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxNRWlGSzRnYXEyc2MwYVUxam1CdDNZckpTZHhwTEpPcEZJY294TnFuRzk1ZlQzNEhWel90VlhXcFZ5TkVIVk43QVdfNUZxOFBBTi1nRnFzMkRIOENXU0dacXVnc2VzQnNDZjZyZ0RzdThTWXBXYmxlYmpleDh5QnR1WXJ0Mm1FeGdReU81UHRZT0hERzZX?oc=5",
+      "group": "cited"
     },
     {
-      "title": "News: FEMA, ODI, LRS, ECB & Cross-Border: RBI new forex rules: Key changes set to impact international money transfers from Jan 15, 2027 - Upstox",
-      "url": "https://news.google.com/rss/articles/CBMi9wFBVV95cUxQUGVMNGUwcjRSa05seUFFRU1fanBBSGhaeUNHWjNBWGtFWTlEbm5yTFRGRFRnOU9yWTdWMFlTbFlkaWdtYjlaTHdDWERKOWFPMXFZMVJDalNkWXd6TGVtMlBxRi1sN0ZSb0dad29WMmhIeFFRZGN5ZXZUUXdlZ3BESzNCOGpxMjFoVWVVN1drczAyVmxiSWRIZC13em1ocklpWGcxY1YtX3ZJMlhnYnlrUXFFajQwUTQ2N1czSEkxVS1UNHkyNS1RVHFIc2VCZU40R3dsQ2xLc0JzZV8yNTNxdUZyUzM5YnFjR3dQY0xrR0U4T1RSNmRv?oc=5"
+      "id": "S196",
+      "title": "Bitdeer’s $65.6 million IFRS profit becomes a $179.2 million loss under US accounting rules",
+      "publisher": "PrimeXBT",
+      "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOalJza0g0VVJmQkR5T01SbXdWNVhaX0pFWTNKc1R6bzZHNkNIU1JFV1d0Qms1TUFsaHY5dXoxY3J4SjlodFlheHVGV0hqLS0xM2FPejRvU0lBRk1NVDhOSVIwODNtck40MFoweTdqUEd1MGFiME9iZ3llWnRHV0YxS3BPbWxhRER6TTFVSV9ic0JtUUY0OVItcXRkWDJtQkw0cWM0NE9nS2pZV1U?oc=5",
+      "group": "cited"
     },
     {
-      "title": "News: Ind AS, NFRA, Audit Standards & CARO: Global Financial Reporting Challenge Is Now at India’s Doorstep - TaxGuru",
-      "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxOMUNvTU0zSWV6V0xpSzRyNGs5YXc0T29pWm85WjhJX0lFcl9fbEVJRzhmVTdlRENFTXhYVnUwRVZHUTVEQ0g0NldyOERoR0puMUFvZXFIekpKZFJtU2dYNUFHTW5Ld3ZKdG9Ub0I2ajEzOFQ0bjdyUjItaVhodExkNTZhZDZJa0dfRHpnOHFJYkpkcmk1Y3ExcWNXck5mUQ?oc=5"
+      "id": "S199",
+      "title": "Embassy REIT Finds Room To Grow As Motilal Oswal Initiates 'Buy'; Check Target Price",
+      "publisher": "NDTV Profit",
+      "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxQREk4TFlibjFobWRhVWdHclZSeEVkUkZqTjFFaDY0ZmtvV0p2NklLVlpGZWo0dndVNFZZdHMwMFM3a2laam1UV1pTOGZuZDF3d2FBQW81MkhRNHBJS3JtNnZURVFUWWl4TzBKb1hhcjVTNm8yVnhNT0lCbkpfMGZsLThXd2hseWJINlIxcVVMSk55VFZrejhhZUhYQkU1OGxvSXRXQzZTZXV4azlSZzIyVHB1TEJZVlFxYVBWdVF3d3o?oc=5",
+      "group": "cited"
     },
     {
-      "title": "News: IFRS, IASB, FASB US GAAP, PCAOB & BRSR/ESG: Weekly Recap: Latour announces Jama deal and net debt excluding IFRS 16 expected to rise - TradingView",
-      "url": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxPcTQ2XzBkN3JpTGRDekZDUDZXaDBHcmhyUlV3b1dMcFNoVmZFVTVRdWFfVURWNFdaS1ZTdTFocE1wc2NGamV1U3N1VkhpNHotaGFpSkZqUzRFWTZySktIbEFRRzJDaEgzQ3BjQjlEV2xPWTFSWmFnRk9DOFNzWE5IRWJPOUNpbHhGQ0RwVEp1OW9GdlZ6U0oxUUtYLW9BQl9aMUgyYWRaVUtFaW5PMWxGZVMzenZoNGRhajZFN0JmY0o0RURwMkFPMGlyRFhXekFjNFhSQ3Vpd01EQWpnMElSWkdhMA?oc=5"
+      "id": "S201",
+      "title": "Capability becomes leverage: How IT service giants are turning GCC wind-downs into their next growth engine",
+      "publisher": "Nasscom",
+      "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxQTURiVS1PR1RLYUVzX0FhT2prb3JsaHRJUk5CMUJVemJkMFJjY1hPb3JYMWMtemFuSjExRmNuNnVBaDEzR0ZhaGFtcXR6dkJHeTFUb255aWtjN0hRclN4TTJpa1ptaGtlZFdLMlJ2aWhFcktDcUZLQUlRUzRCSzdZMWtIVUdSa0pvcGhoVlhFWjhpNDNoMm9KVW5aZVNuV21Uc1ZFYUZ2cHJodVJXNTJTdzRFekdpcFlna0g3Wi1MLV9YWUplNG1Z?oc=5",
+      "group": "cited"
     },
     {
-      "title": "News: Real Estate, REITs, GCC Office, RERA & US CRE: Bagmane Prime Office REIT Shows Technical Momentum Shift Amid Sideways Trend - MarketsMojo",
-      "url": "https://news.google.com/rss/articles/CBMizwFBVV95cUxORVZsdThKNzgxVWFBWWdOZGxuOWRpRnZRUld4QTh2dEx0Z0ljcXlWWExZT3padjlvMFl1d0MwU2taUXR2SlJ1UWhQMzRNMXBxWERrMkE3SzJqUVYzUWR0Q2FjbXN4TmZuZkE1Qnh0MWdMRkgyZHhYTHJWV082a3ZDOUQxLXFRT1kyS3pmMTBXRk9hOWpTUEFmYjVXSWZhYzN6TExjREJLei1VSUU1ZDZ6YTRfeWptQXcwLXMyMHJwZkRPM2M1RGlyUFZ2M0RkekE?oc=5"
+      "id": "S202",
+      "title": "Trump's US jobs push: What it means for Indian IT and GCC stocks",
+      "publisher": "Upstox",
+      "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxNdEk5SkVLZ1hQNlpqOUNFUFNJUnZzc1Uwc3dOWUlSNEdJNllLcmgzZXFzX3k5RnNJNHhRdEFGUWtGSi11dFk5dUF6MVZxbExvQlhPeTRBUnBGWUc0UDN0WkF1TEtpSm80Z2RhNFNLQXF1akNETjdTTmY0N1pkOWVNemJ1ZF9EcmxXQ0l4YUxSYTMwaGJ2dGdZQnZhaGpxdWtvQkJaQWE5YzNjN3FWT2pJZEdJTHNUbGJkRHFWUnVraw?oc=5",
+      "group": "cited"
     },
     {
-      "title": "RBI Press Releases: Scheduled Banks’ Statement of Position in India as on December 15, 2026",
-      "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64291"
+      "id": "S203",
+      "title": "Motilal Oswal recommends buying Embassy Office Parks REIT with Rs 500 target",
+      "publisher": "FlipItMoney",
+      "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQOEtWWmJtdl84b2d0cEt2OUFOeGVGRThkNm1mcE9uZ2JOa0swTU84OVpSbk9QS1lKUk1xNWF0dUwtcGtuU21LbDhOTjVEMGlNRmpCWHF0NGdwN1JGdE8tbU04a0tDUzRSQkxXV2EzRXRtcXFNd185dFZKSm5adVFGV3BCRlhiOWkyWjVJT1Y4eWxSQUhoeVVSNS1UUEt5RlFYU0dDRUVB?oc=5",
+      "group": "cited"
+    },
+    {
+      "id": "S204",
+      "title": "Trump’s offshoring review puts jobs at risk in India: Trade body",
+      "publisher": "The New Indian Express",
+      "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxOaGVFcHZmUklJOUQzVzdrcW1wcU82TFRVOUZOM1FQYXdqOHJnZXB3N3NHZDdvMFBQT01GdUwzcEFGcVNWQ2RWb1Bvb0N4RFdjN1N1SnItRHVaaGJQRTNRNldBTmpyS2t1T3hVbmFmMlk4WmZON2czWXFOVGZaRkNqNHZVVXphLUtvdFZaRWlsRWZsdVhjb2Q3akpjTTFpYW41WlpLMUJaNnJLYVE3UjZBSXJxOHNuQU56aTUwbtIBygFBVV95cUxPOXJGQzBWUnpJakxBd0ZYa2E3LUhMN29wcXozcWNXYlEtaF9nVEd5SXNLU1MtbmtLYTc0b3VKSkxnaHQtSmFYYkJ2SFcwLXE2LVhaSzlUVlEyakk1cm83M2dwWFNKZGU2TGJrZnlscDJmQTYtcFJMOVJEanlxakQxSU90blRndV9TRUJ3NmtKR3JMS0duWVB1dmg3Q1hmRGF4M094X0RJTHV5dDgwNjJTVGxLc1lzREMzNnZXY0xRMTVPa3hlbWt2Sy1B?oc=5",
+      "group": "cited"
+    },
+    {
+      "id": "S205",
+      "title": "India office demand to remain resilient in 2027 on GCC expansion, local enterprise growth",
+      "publisher": "The Economic Times",
+      "url": "https://news.google.com/rss/articles/CBMijwJBVV95cUxOeEtkNlFGTTB3OEdmX2c0SUswZ2d2MVcteldvdU90OF83ZmdlT0Q3V0xPQ0g2MHp2djFqZzYyaGhYTERRQm9RVTlIRmFCTXNPN0p5T2JkTExTTWNiUWQ2VG5tbGhqdG1XZUdxMFJxSTRnMUR4WWpubXBBaGpHUW5BbGM4SER2UnJUWnFFY0FNeXd4WnBNd2t2eklJLTMtRGtaejNrYUxPSTZwcnRROUVQaktHV2ZNWkcza1lTS0RzZTEtT05iT0hlU2VIa0lQNFZTMmFOOVcyRzJaS1N4dllEMERHWEtodFVrRllMV0w3LVM2WDY5XzUzQTdhSzFyZFdvLUdLb3NyN2xoSHhYem1z0gGUAkFVX3lxTE90SnpieUk0Y0hRR3hYRjg3bDNVV1YxdEdKVml1LUpkZVhTcVpIcUxQSWV2RENJekw5OVRKUThEd1cyUWI3dmpsZ0hUVjlZYUZod2c2STlTZXN6SHNfd19YM3lLeTRUR1NWa2hscmpKckVrQmcwQkM1VDQ5dU5IMEU2a2YySElTYVVscWpDazkyMWR3S0Vja2ozbS0zQTZIbFZHa0ExQW8xT0xnZVJDV3R4U050cWpLUWducktrci05Y21XbW9BMHBaRlAzdk5fUzBzWXlsMEFWZ05jd2NnUTVlSUpxUG1CUjJKbFlxRG9lUnZDZEljckoyOWNVNjE5VWZKTllMSVNvSnhDWWFkRkg5dlJERQ?oc=5",
+      "group": "cited"
+    },
+    {
+      "id": "S207",
+      "title": "Embassy REIT audit committee deems CEO trading plan deviation bona fide",
+      "publisher": "scanx.trade",
+      "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxPOHVCWE96SUtyMW4wdUFCVkxNa1JTNE5tRW05RlhZcXFRbG15a1hUb1RRY2QxUmFnczhWMnJRREJBMXFmS2ZNZnJzalQ5Q2ZTcWI4SDJzUlZIaHNwMjZQbGJSMXIxeWtCbWhYSVp4bTNZc0xUdDJqb2lnYlpTSm13T0RFVms2M1NuWWpjbHJHV2VqdTdEU0s1Q2Q4ZThGTENYMGdmRkNYY0hPcm01dzZ3SlM3Umo1dzNILWE2S3Z2MnYwd2c?oc=5",
+      "group": "cited"
+    },
+    {
+      "id": "S9",
+      "title": "Treasury Bills: Full Auction Result",
+      "publisher": "RBI",
+      "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64287",
+      "group": "official"
+    },
+    {
+      "id": "S10",
+      "title": "91-Day, 182-Day and 364-Day T-Bill Auction Result: Cut-off",
+      "publisher": "RBI",
+      "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64286",
+      "group": "official"
+    },
+    {
+      "id": "S12",
+      "title": "Reserve Bank of India (Rural Co-operative Banks – Digital Banking Channels Authorisation) Amendment Directions, 2026",
+      "publisher": "RBI",
+      "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13818&Mode=0",
+      "group": "official"
+    },
+    {
+      "id": "S13",
+      "title": "Government Sponsored Schemes - Implementation",
+      "publisher": "RBI",
+      "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13811&Mode=0",
+      "group": "official"
+    },
+    {
+      "id": "S14",
+      "title": "Reserve Bank of India (Commercial Banks – Undertaking of Financial Services) Fourth Amendment Directions, 2026",
+      "publisher": "RBI",
+      "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13810&Mode=0",
+      "group": "official"
+    },
+    {
+      "id": "S18",
+      "title": "Securities Contracts (Regulation) (Stock Exchanges and Clearing Corporations) (Amendment) Regulations, 2026",
+      "publisher": "SEBI",
+      "url": "https://www.sebi.gov.in/legal/regulations/dec-2026/securities-contracts-regulation-stock-exchanges-and-clearing-corporations-amendment-regulations-2026_106553.html",
+      "group": "official"
+    },
+    {
+      "id": "S19",
+      "title": "Securities and Exchange Board of India (Depositories and Participants) (Amendment) Regulations, 2026​",
+      "publisher": "SEBI",
+      "url": "https://www.sebi.gov.in/legal/regulations/dec-2026/securities-and-exchange-board-of-india-depositories-and-participants-amendment-regulations-2026-_106550.html",
+      "group": "official"
+    },
+    {
+      "id": "S20",
+      "title": "SEBI Order for Compliance - Completion Order for Recovery Certificate No. 7981 of 2024 against SHIVKHORI MERCANTILE PRIVATE LIMITED in the matter of Dealing in Illiquid Stock Options at BSE.",
+      "publisher": "SEBI",
+      "url": "https://www.sebi.gov.in/enforcement/recovery-proceedings/dec-2026/sebi-order-for-compliance-completion-order-for-recovery-certificate-no-7981-of-2024-against-shivkhori-mercantile-private-limited-in-the-matter-of-dealing-in-illiquid-stock-options-at-bse-_106549.html",
+      "group": "official"
+    },
+    {
+      "id": "S21",
+      "title": "Order in Respect of Wealth Factor Proprietor Mr. Snehil Sharma",
+      "publisher": "SEBI",
+      "url": "https://www.sebi.gov.in/enforcement/orders/dec-2026/order-in-respect-of-wealth-factor-proprietor-mr-snehil-sharma_106538.html",
+      "group": "official"
+    },
+    {
+      "id": "S22",
+      "title": "Securities and Exchange Board of India (Employees' Service) (Third Amendment) Regulations, 2026",
+      "publisher": "SEBI",
+      "url": "https://www.sebi.gov.in/legal/regulations/dec-2026/securities-and-exchange-board-of-india-employees-service-third-amendment-regulations-2026_106531.html",
+      "group": "official"
+    },
+    {
+      "id": "S23",
+      "title": "Securities and Exchange Board of India (Foreign Portfolio Investors) Regulations, 2019 [Last amended on December 29, 2026]",
+      "publisher": "SEBI",
+      "url": "https://www.sebi.gov.in/legal/regulations/dec-2026/securities-and-exchange-board-of-india-foreign-portfolio-investors-regulations-2019-last-amended-on-december-29-2026-_106543.html",
+      "group": "official"
+    },
+    {
+      "id": "S24",
+      "title": "Securities and Exchange Board of India (Foreign Portfolio Investors) (Second Amendment) Regulations, 2026",
+      "publisher": "SEBI",
+      "url": "https://www.sebi.gov.in/legal/regulations/dec-2026/securities-and-exchange-board-of-india-foreign-portfolio-investors-second-amendment-regulations-2026_106533.html",
+      "group": "official"
+    },
+    {
+      "id": "S30",
+      "title": "Income Tax | ITAT Delhi Deleted Section 69A Addition Based on Surmises and Conjectures",
+      "publisher": "TaxGuru",
+      "url": "https://taxguru.in/income-tax/itat-delhi-deleted-section-69a-addition-based-surmises-conjectures.html",
+      "group": "other"
+    },
+    {
+      "id": "S31",
+      "title": "Corporate Law | Unsupported Pre-Existing Dispute Cannot Defeat Section 9 Insolvency: NCLT Mumbai",
+      "publisher": "TaxGuru",
+      "url": "https://taxguru.in/corporate-law/unsupported-pre-existing-dispute-cannot-defeat-section-9-insolvency-nclt-mumbai.html",
+      "group": "other"
+    },
+    {
+      "id": "S32",
+      "title": "Goods and Services Tax | ITC Mismatch Demand Requires Examination of Supporting Documents: GSTAT Nagpur",
+      "publisher": "TaxGuru",
+      "url": "https://taxguru.in/goods-and-service-tax/itc-mismatch-demand-requires-examination-of-supporting-documents-gstat-nagpur.html",
+      "group": "other"
+    },
+    {
+      "id": "S35",
+      "title": "Income Tax | Section 119(2)(b) Condonation Rejection Requires Hearing and Reasoned Order: Madras HC",
+      "publisher": "TaxGuru",
+      "url": "https://taxguru.in/income-tax/section-119-2-condonation-rejection-requires-hearing-reasoned-order-madras-hc.html",
+      "group": "other"
+    },
+    {
+      "id": "S36",
+      "title": "Income Tax | Pending Income Tax Assessment Appeal Does Not Bar Penalty Proceedings: Rajasthan HC",
+      "publisher": "TaxGuru",
+      "url": "https://taxguru.in/income-tax/pending-income-tax-assessment-appeal-not-bar-penalty-proceedings-rajasthan-hc.html",
+      "group": "other"
+    },
+    {
+      "id": "S37",
+      "title": "Income Tax | Section 271DA Penalty Stayed During Pending Assessment Appeal: Karnataka HC",
+      "publisher": "TaxGuru",
+      "url": "https://taxguru.in/income-tax/section-271da-penalty-stayed-pending-assessment-appeal-karnataka-hc.html",
+      "group": "other"
+    },
+    {
+      "id": "S38",
+      "title": "Income Tax | Section 270A Penalty Stayed During Pendency of Appeal: Karnataka HC",
+      "publisher": "TaxGuru",
+      "url": "https://taxguru.in/income-tax/section-270a-penalty-stayed-pendency-appeal-karnataka-hc.html",
+      "group": "other"
+    },
+    {
+      "id": "S39",
+      "title": "Income Tax | Section 271D Penalty Unsustainable During Pendency of Quantum Appeal: Bombay HC",
+      "publisher": "TaxGuru",
+      "url": "https://taxguru.in/income-tax/section-271d-penalty-unsustainable-pendency-quantum-appeal-bombay-hc.html",
+      "group": "other"
+    },
+    {
+      "id": "S40",
+      "title": "Corporate Law | Cheque Dishonour Conviction Quashed for Notice Sent to Incorrect Address: Delhi HC",
+      "publisher": "TaxGuru",
+      "url": "https://taxguru.in/corporate-law/cheque-dishonour-conviction-quashed-notice-incorrect-address-delhi-hc.html",
+      "group": "other"
+    },
+    {
+      "id": "S41",
+      "title": "Corporate Law | Mercantile Documents Distinguish Commercial Loan Transactions From Friendly Loans: Calcutta HC",
+      "publisher": "TaxGuru",
+      "url": "https://taxguru.in/corporate-law/mercantile-documents-distinguish-commercial-loan-transactions-friendly-loans-calcutta-hc.html",
+      "group": "other"
+    },
+    {
+      "id": "S42",
+      "title": "Income Tax | Huge Cash Loans Invite Income Tax Scrutiny Over Suspected Section 269SS Violations: Delhi HC",
+      "publisher": "TaxGuru",
+      "url": "https://taxguru.in/income-tax/huge-cash-loans-invite-income-tax-scrutiny-suspected-section-269ss-violations-delhi-hc.html",
+      "group": "other"
+    },
+    {
+      "id": "S43",
+      "title": "Corporate Law | Mere Advancement of Interest-Bearing Loan Does Not Constitute Commercial Dispute: Karnataka HC",
+      "publisher": "TaxGuru",
+      "url": "https://taxguru.in/corporate-law/mere-advancement-interest-bearing-loan-not-constitute-commercial-dispute-karnataka-hc.html",
+      "group": "other"
+    },
+    {
+      "id": "S45",
+      "title": "What did India actually build in 2026? 10 big infra stories of the year",
+      "publisher": "Economic Times",
+      "url": "https://economictimes.indiatimes.com/news/economy/infrastructure/what-did-india-actually-build-in-2026-10-big-infra-stories-of-the-year/videoshow/137192652.cms",
+      "group": "other"
+    },
+    {
+      "id": "S47",
+      "title": "India tests homegrown AI for translation of Parliament proceedings",
+      "publisher": "Economic Times",
+      "url": "https://economictimes.indiatimes.com/news/economy/policy/govt-bars-sensitive-data-uploads-to-unapproved-ai-platforms-permits-indigenous-models-on-secure-networks-meity/articleshow/137165988.cms",
+      "group": "other"
+    },
+    {
+      "id": "S48",
+      "title": "Contingency plans prepared for 263 districts across 15 states for El Nino-related drought risk, says Agriculture Minister",
+      "publisher": "Economic Times",
+      "url": "https://economictimes.indiatimes.com/news/economy/agriculture/contingency-plans-prepared-for-263-districts-across-15-states-for-el-nino-related-drought-risk-says-agriculture-minister/articleshow/137164667.cms",
+      "group": "other"
+    },
+    {
+      "id": "S50",
+      "title": "Three trade deals: What they mean on India's factory floors",
+      "publisher": "Economic Times",
+      "url": "https://economictimes.indiatimes.com/news/economy/foreign-trade/three-trade-deals-what-they-mean-on-indias-factory-floors/freeform/137162978/",
+      "group": "other"
+    },
+    {
+      "id": "S51",
+      "title": "India's growth to remain resilient in 2027, capex and exports to drive momentum, say economists",
+      "publisher": "Economic Times",
+      "url": "https://economictimes.indiatimes.com/news/economy/indicators/indias-growth-to-remain-resilient-in-2027-capex-and-exports-to-drive-momentum-say-economists/articleshow/137145394.cms",
+      "group": "other"
+    },
+    {
+      "id": "S52",
+      "title": "Govt extends sugar stock limits for bulk consumers till March 31, 2027",
+      "publisher": "Economic Times",
+      "url": "https://economictimes.indiatimes.com/news/economy/agriculture/govt-extends-sugar-stock-limits-for-bulk-consumers-till-march-31-2027/articleshow/137140555.cms",
+      "group": "other"
+    },
+    {
+      "id": "S53",
+      "title": "Online platforms to face obligations based on social impact, not follower count: Vaishnaw",
+      "publisher": "Economic Times",
+      "url": "https://economictimes.indiatimes.com/news/economy/policy/online-platforms-to-face-obligations-based-on-social-impact-not-follower-count-vaishnaw/articleshow/137136252.cms",
+      "group": "other"
+    },
+    {
+      "id": "S54",
+      "title": "Basmati export revenue seen rising 18-20% despite West Asia disruptions",
+      "publisher": "Economic Times",
+      "url": "https://economictimes.indiatimes.com/news/economy/agriculture/india-basmati-rice-export-revenue-seen-rising-18-20-despite-west-asia-disruptions/articleshow/137134866.cms",
+      "group": "other"
+    },
+    {
+      "id": "S55",
+      "title": "Policies put electronics sector in top gear in 2026, exports to cross $60 bn by FY27-end",
+      "publisher": "Economic Times",
+      "url": "https://economictimes.indiatimes.com/news/economy/foreign-trade/policies-put-electronics-sector-in-top-gear-in-2026-exports-to-cross-60-bn-by-fy27-end/articleshow/137131652.cms",
+      "group": "other"
+    },
+    {
+      "id": "S56",
+      "title": "Meta stock outlook: What should investors watch next?",
+      "publisher": "Economic Times",
+      "url": "https://economictimes.indiatimes.com/markets/us-stocks/wall-street-guide/meta-stock-outlook-what-should-investors-watch-next/slideshow/137190917.cms",
+      "group": "other"
+    },
+    {
+      "id": "S58",
+      "title": "Top FMCG stocks to buy for 2027: ITC, HUL, Godrej Consumer among analysts' picks",
+      "publisher": "Economic Times",
+      "url": "https://economictimes.indiatimes.com/markets/stocks/news/top-fmcg-stocks-to-buy-for-2027-itc-hul-godrej-consumer-among-analysts-picks/slideshow/137189770.cms",
+      "group": "other"
+    },
+    {
+      "id": "S59",
+      "title": "Will auto stocks accelerate in 2027 after a muted 2026? Here are Jefferies' top picks",
+      "publisher": "Economic Times",
+      "url": "https://economictimes.indiatimes.com/markets/stocks/news/will-auto-stocks-accelerate-in-2027-after-a-muted-2026-here-are-jefferies-top-picks/slideshow/137189048.cms",
+      "group": "other"
+    },
+    {
+      "id": "S61",
+      "title": "Smallcap stocks strike back! 10 multibaggers that gave up to 462% returns in 2026. Do you own any?",
+      "publisher": "Economic Times",
+      "url": "https://economictimes.indiatimes.com/markets/stocks/news/smallcap-stocks-strike-back-10-multibaggers-that-doubled-investors-money-in-2026/slideshow/137188174.cms",
+      "group": "other"
+    },
+    {
+      "id": "S63",
+      "title": "Patanjali Foods among 4 stocks close crossing below VWAP. Do you own any?",
+      "publisher": "Economic Times",
+      "url": "https://economictimes.indiatimes.com/markets/stocks/news/patanjali-foods-among-4-stocks-close-crossing-below-vwap-do-you-own-any/slideshow/137187873.cms",
+      "group": "other"
+    },
+    {
+      "id": "S64",
+      "title": "Paytm among 5 stocks flashing White Marubozu signal",
+      "publisher": "Economic Times",
+      "url": "https://economictimes.indiatimes.com/markets/stocks/news/paytm-among-5-stocks-flashing-white-marubozu-signal/slideshow/137187815.cms",
+      "group": "other"
+    },
+    {
+      "id": "S66",
+      "title": "Lenskart among 6 stocks flashing RSI Trending Up signal",
+      "publisher": "Economic Times",
+      "url": "https://economictimes.indiatimes.com/markets/stocks/news/lenskart-among-6-stocks-flashing-rsi-trending-up-signal/slideshow/137187554.cms",
+      "group": "other"
+    },
+    {
+      "id": "S67",
+      "title": "Negative Breakout: These 4 stocks closed below their 200-DMAs",
+      "publisher": "Economic Times",
+      "url": "https://economictimes.indiatimes.com/markets/stocks/news/negative-breakout-these-4-stocks-closed-below-their-200-dmas/slideshow/137186909.cms",
+      "group": "other"
+    },
+    {
+      "id": "S68",
+      "title": "Gold prices set for biggest slump since 2013: Gold loan borrowers face margin calls; could you lose pledged jewellery?",
+      "publisher": "Mint",
+      "url": "https://www.livemint.com/economy/gold-prices-set-for-biggest-slump-since-2013-gold-loan-borrowers-face-margin-calls-could-you-lose-pledged-jewellery-11798688633593.html",
+      "group": "other"
+    },
+    {
+      "id": "S69",
+      "title": "Will 2027 be a year of tailwinds for India’s economy?",
+      "publisher": "Mint",
+      "url": "https://www.livemint.com/economy/india-2027-economy-outlook-inflation-trade-deals-capex-11798620645420.html",
+      "group": "other"
+    },
+    {
+      "id": "S70",
+      "title": "Plain Facts: The data, charts and stories that explained India in 2026",
+      "publisher": "Mint",
+      "url": "https://www.livemint.com/economy/plain-facts-the-data-charts-and-stories-that-explained-india-in-2026-11798625222285.html",
+      "group": "other"
+    },
+    {
+      "id": "S72",
+      "title": "Springboard 2027 | Standing tall on thin ice: Inside India’s roller-coaster 2026—and what follows, in 20 charts",
+      "publisher": "Mint",
+      "url": "https://www.livemint.com/economy/standing-tall-on-thin-ice-inside-india-s-roller-coaster-2026-and-what-follows-in-20-charts-11798518901641.html",
+      "group": "other"
+    },
+    {
+      "id": "S73",
+      "title": "Govt may consider new bullet train corridor in Budget 2027",
+      "publisher": "Mint",
+      "url": "https://www.livemint.com/economy/railways-budget-2027-india-next-bullet-train-corridor-11798604974118.html",
+      "group": "other"
+    },
+    {
+      "id": "S75",
+      "title": "Government eyes bigger disinvestment deals in 2027",
+      "publisher": "Mint",
+      "url": "https://www.livemint.com/economy/disinvestment-a-policy-framework-born-under-vajpayee-govt-gains-momentum-under-modi-centre-eyes-bigger-deals-in-2027-11796402842242.html",
+      "group": "other"
+    },
+    {
+      "id": "S76",
+      "title": "India’s growth resilience faces a tougher test in 2027 as risks mount",
+      "publisher": "Mint",
+      "url": "https://www.livemint.com/economy/indias-growth-resilience-faces-a-tougher-test-in-2027-as-risks-mount-11797498966690.html",
+      "group": "other"
+    },
+    {
+      "id": "S77",
+      "title": "India’s food security is strong, but 2027 brings climate risks",
+      "publisher": "Mint",
+      "url": "https://www.livemint.com/economy/indias-food-security-is-strong-but-2027-brings-climate-risks-11796399818984.html",
+      "group": "other"
+    },
+    {
+      "id": "S78",
+      "title": "Paytm shares: BofA trims target despite strong Q3 outlook; should you buy One97 Communications stock",
+      "publisher": "Mint",
+      "url": "https://www.livemint.com/market/stock-market-news/paytm-shares-bofa-trims-target-despite-strong-q3-outlook-should-you-buy-one97-communications-stock-11798713152534.html",
+      "group": "other"
+    },
+    {
+      "id": "S79",
+      "title": "Universal Cables shares jump 11% on volume surge - Smallcap stock delivers 500% return in 5 years - Check details",
+      "publisher": "Mint",
+      "url": "https://www.livemint.com/market/stock-market-news/universal-cables-shares-jump-11-on-volume-surge-smallcap-stock-delivers-500-return-in-5-years-check-details-11798711566078.html",
+      "group": "other"
+    },
+    {
+      "id": "S81",
+      "title": "Dilip Buildcon shares rally nearly 14% in their biggest 1-day jump since Feb on heavy volumes, but snap a 3-year rally",
+      "publisher": "Mint",
+      "url": "https://www.livemint.com/market/stock-market-news/dilip-buildcon-shares-rally-nearly-14-in-their-biggest-1-day-jump-since-feb-on-heavy-volumes-but-snap-a-3-year-rally-11798711778947.html",
+      "group": "other"
     }
   ]
 };
