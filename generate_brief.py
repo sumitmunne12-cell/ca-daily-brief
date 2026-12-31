@@ -266,8 +266,8 @@ Now write the five analytical pillars using these EXACT `##` headings. Include 2
 (Cover India office/GCC leasing, REITs/SM REITs, residential inventory/RERA, developer funding; US multifamily cap rates, vacancy, rent growth, and debt refinancing cues.)
 
 **MANDATORY ITEM FORMAT inside all 5 pillars:**
-Every item MUST use this exact nested bullet format (do not skip any label):
-- **[Short Specific Headline] (Date / Circular or Source Ref):**
+Every item MUST use this exact nested bullet format (do NOT include square brackets `[` `]` around the headline, and keep the entire headline on ONE single line):
+- **Short Specific Headline (Date / Circular or Source Ref):**
   - **Key Numbers & Context:** Exact figures, bps/percentage changes, prior comparisons, effective dates/thresholds.
   - **Analytical Impact:** Financial statement, margin, valuation, tax/ITC, or audit impact including second-order effects.
   - **CA Actionable:** Concrete client check, reconciliation step, or watchpoint.
@@ -549,6 +549,26 @@ def resolve_provider() -> tuple[str, str, str]:
     )
 
 
+def sanitize_markdown(markdown: str) -> str:
+    """Clean common LLM markdown quirks: literal [brackets] around headings or hard-wrapped bold headlines."""
+    text = markdown.replace("\r\n", "\n")
+    # Join broken mid-headline wraps like "- **Nifty 2\n026] (date):**"
+    text = re.sub(
+        r"(^- \*\*[^\n*]+?)\n([^\n]+?\*\*:?\s*)$",
+        lambda m: f"{m.group(1)}{'' if m.group(1)[-1].isdigit() and m.group(2)[0].isdigit() else ' '}{m.group(2)}",
+        text,
+        flags=re.MULTILINE,
+    )
+    # Strip literal [ ] wrapping item headlines: "- **[Title] (Ref):**" -> "- **Title (Ref):**"
+    text = re.sub(
+        r"^(-\s+\*\*)\[([^\]]+)\]([^*\n]*\*\*:?)",
+        r"\1\2\3",
+        text,
+        flags=re.MULTILINE,
+    )
+    return text.strip()
+
+
 def extract_spotlight_title(markdown: str) -> str:
     """Pull the Spotlight headline if present for archive selector convenience."""
     match = re.search(r"^##\s+Deep-Dive Spotlight:\s*(.+)$", markdown, flags=re.MULTILINE)
@@ -640,6 +660,8 @@ def main() -> int:
         markdown, web_sources, resolved_model = call_gemini_api(prompt, api_key, model)
     else:
         markdown, web_sources, resolved_model = call_openrouter_api(prompt, api_key, model)
+
+    markdown = sanitize_markdown(markdown)
 
     # Combine verified web grounding citations with official RSS + news RSS source links
     combined_sources = normalize_sources(web_sources + rss_sources[:35])

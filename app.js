@@ -208,7 +208,7 @@
           <div class="glance-row">
             <div class="glance-pillar">${escapeHtml(stripBold(pillar))}</div>
             <div class="glance-dev">${renderInline(dev)}</div>
-            <div class="glance-metric">${renderInline(metric)}</div>
+            <div class="glance-metric"><span class="glance-metric-chip">${renderInline(metric)}</span></div>
             <div class="glance-impact">${renderInline(impact)}</div>
           </div>
         `;
@@ -363,8 +363,14 @@
       .filter((s) => s.heading)
       .map((s) => {
         const isPlaybook = /playbook/i.test(s.heading);
+        const isLead = /what happened|key numbers/i.test(s.heading);
+        const cls = isPlaybook
+          ? "spotlight-sub spotlight-sub-playbook"
+          : isLead
+            ? "spotlight-sub spotlight-sub-lead"
+            : "spotlight-sub";
         return `
-          <div class="spotlight-sub ${isPlaybook ? "spotlight-sub-playbook" : ""}">
+          <div class="${cls}">
             <h3>${escapeHtml(s.heading)}</h3>
             ${renderMarkdownBlocks(s.lines, "spotlight")}
           </div>
@@ -389,6 +395,13 @@
     `;
   }
 
+  function cleanHeadlineBrackets(text) {
+    return String(text || "")
+      .replace(/^\[+|\]+$/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
   function parseItemHeading(text) {
     const clean = text.trim().replace(/:$/, "").trim();
     const match = clean.match(/^\*\*(.+?)\*\*(?:\s*\(([^)]+)\))?:?$/);
@@ -402,9 +415,15 @@
           ref = inner[2].trim();
         }
       }
-      return { title, ref };
+      return { title: cleanHeadlineBrackets(title), ref: cleanHeadlineBrackets(ref) };
     }
-    return { title: clean.replace(/\*\*/g, ""), ref: "" };
+    // Fallback if markdown omitted/split closing asterisks
+    const fallback = clean.replace(/\*\*/g, "").trim();
+    const inner = fallback.match(/^(.*?)\s*\(([^()]{3,})\)\s*:?$/);
+    if (inner) {
+      return { title: cleanHeadlineBrackets(inner[1]), ref: cleanHeadlineBrackets(inner[2]) };
+    }
+    return { title: cleanHeadlineBrackets(fallback), ref: "" };
   }
 
   function renderPillarSection(sectionTitle, bodyLines, sectionId) {
@@ -421,9 +440,17 @@
         currentItem.bullets.push(nestedBullet[1].trim());
       } else if (topBullet) {
         if (currentItem) items.push(currentItem);
-        currentItem = { header: topBullet[1].trim(), bullets: [], extra: [] };
+        currentItem = { header: topBullet[1].trim(), bullets: [], extra: [], headerComplete: /\*\*:?\s*$/.test(topBullet[1].trim()) };
       } else if (currentItem && raw.trim()) {
-        currentItem.extra.push(raw.trim());
+        // Rejoin hard-wrapped headline lines (e.g., AI splitting "2\n026") before any nested bullets appear
+        if (!currentItem.bullets.length && !currentItem.headerComplete) {
+          const piece = raw.trim();
+          const glue = /\d$/.test(currentItem.header) && /^\d/.test(piece) ? "" : " ";
+          currentItem.header = currentItem.header + glue + piece;
+          if (/\*\*:?\s*$/.test(piece)) currentItem.headerComplete = true;
+        } else {
+          currentItem.extra.push(raw.trim());
+        }
       } else if (!currentItem) {
         introLines.push(raw);
       }
@@ -432,7 +459,7 @@
 
     const pillarMatch = sectionTitle.match(/^(\d+)\.\s*(.+)$/);
     const headingHtml = pillarMatch
-      ? `<h2 class="section-heading"><span class="section-num">${escapeHtml(pillarMatch[1])}.</span><span>${escapeHtml(pillarMatch[2])}</span></h2>`
+      ? `<h2 class="section-heading"><span class="section-num">${escapeHtml(pillarMatch[1])}. </span><span>${escapeHtml(pillarMatch[2])}</span></h2>`
       : `<h2 class="section-heading">${escapeHtml(sectionTitle)}</h2>`;
 
     const introHtml = introLines.some((l) => l.trim())
@@ -768,6 +795,25 @@
     return String(issue.markdown || "").trim().split(/\s+/).filter(Boolean).length;
   }
 
+  function formatShortDate(issue) {
+    const key = String(issue?.date_key || "");
+    const m = key.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (m) {
+      const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      return dt.toLocaleDateString("en-GB", {
+        weekday: "short",
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      });
+    }
+    return issue?.date_label || key || "Issue";
+  }
+
+  function keepAcronymsTogether(text) {
+    return String(text || "").replace(/\bInd AS (\d+)/g, "Ind\u00a0AS\u00a0$1").replace(/\bFY (\d{4}-\d{2})/g, "FY\u00a0$1");
+  }
+
   function renderIssue(issue) {
     activeIssue = issue;
     if (!issue) {
@@ -788,9 +834,10 @@
     el.metaUpdated.textContent = issue.generated_at ? `Updated ${issue.generated_at}` : "Updated —";
     el.sampleBadge.hidden = !issue.is_sample;
 
-    el.heroTitle.textContent = issue.spotlight_title || `Morning Briefing — ${dateLabel}`;
-    el.heroSubtitle.textContent =
-      `Daily Chartered Accountant intelligence for ${dateLabel}: India macro, equity markets, tax & regulatory shifts, accounting standards, and property cues.`;
+    el.heroTitle.textContent = `CA Daily Brief — ${formatShortDate(issue)}`;
+    el.heroSubtitle.textContent = issue.spotlight_title
+      ? keepAcronymsTogether(`Lead story: ${issue.spotlight_title}`)
+      : "India macro, equity markets, tax & regulatory shifts, accounting standards, and property cues.";
 
     const modelText = issue.model ? `${issue.model}` : "Automated daily brief";
     el.footerModel.textContent = `${modelText} · Issue ${issue.date_key || "—"}`;
@@ -823,7 +870,7 @@
     list.forEach((issue, idx) => {
       const opt = document.createElement("option");
       opt.value = issue.date_key || String(idx);
-      const label = issue.date_label || issue.date_key || `Issue ${idx + 1}`;
+      const label = formatShortDate(issue);
       opt.textContent = issue.is_sample ? `${label} (Sample)` : label;
       if (opt.value === selectedKey) opt.selected = true;
       el.archiveSelect.appendChild(opt);
