@@ -71,7 +71,7 @@ BODY_MAX_BYTES = 350_000
 FIRECRAWL_API_URL = "https://api.firecrawl.dev/v1/scrape"
 FIRECRAWL_MAX_PAGES = 10
 FIRECRAWL_MAX_CHARS = 3200
-FIRECRAWL_TIMEOUT_SECONDS = 25
+FIRECRAWL_TIMEOUT_SECONDS = 45
 EXA_API_URL = "https://api.exa.ai/search"
 EXA_TIMEOUT_SECONDS = 20
 EXA_NUM_RESULTS = 6
@@ -503,21 +503,31 @@ def fetch_via_firecrawl(url: str, api_key: str) -> str:
                 "Authorization": f"Bearer {api_key}",
                 "Content-Type": "application/json",
             },
-            json={"url": url, "formats": ["markdown"]},
+            json={"url": url, "formats": ["markdown"], "onlyMainContent": True},
             timeout=FIRECRAWL_TIMEOUT_SECONDS,
         )
         if resp.status_code != 200:
+            print(
+                f"[WARN] Firecrawl HTTP {resp.status_code} for {url}: {resp.text[:180]}",
+                file=sys.stderr,
+            )
             return ""
         data = resp.json()
         if not data.get("success"):
+            print(
+                f"[WARN] Firecrawl failed for {url}: {str(data.get('error') or data)[:180]}",
+                file=sys.stderr,
+            )
             return ""
         md = str((data.get("data") or {}).get("markdown") or "").strip()
         if not md:
+            print(f"[WARN] Firecrawl returned empty markdown for {url}", file=sys.stderr)
             return ""
         # Drop boilerplate navigation lines while preserving Markdown tables and headings.
         md = re.sub(r"\n{3,}", "\n\n", md).strip()
         return truncate_words(md, FIRECRAWL_MAX_CHARS)
-    except Exception:
+    except Exception as exc:
+        print(f"[WARN] Firecrawl error for {url}: {type(exc).__name__}: {exc}", file=sys.stderr)
         return ""
 
 
