@@ -85,6 +85,9 @@ jobs:
             python generate_brief.py --prepare-b
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
+            if [ -f "${RUNNER_TEMP}/claude-execution-output.json" ]; then
+              python -c "import json,os; d=json.load(open(os.environ['RUNNER_TEMP']+'/claude-execution-output.json')); print('CLAUDE_DIAG:', d[-1].get('result') if isinstance(d,list) and d else d)" || true
+            fi
             echo "ready=false" >> "$GITHUB_OUTPUT"
           fi
 
