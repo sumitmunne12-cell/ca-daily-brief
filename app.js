@@ -315,14 +315,14 @@
 
   function detectPillarKey(text) {
     const s = String(text || "").toLowerCase();
-    if (/indirect|gst|gstat|cbic|customs|dgft|ftp/.test(s)) return "indirecttax";
-    if (/direct tax|cbdt|itat|litigation|income tax|tds|itr|transfer pricing/.test(s)) return "directtax";
-    if (/corporate law|sebi|ibc|ibbi|nclt|fema|mca|companies act|icai/.test(s)) return "corplaw";
-    if (/account|standard|ind as|ifrs|gaap|nfra|audit|esg|brsr/.test(s)) return "standards";
-    if (/real estate|property|reit|rera|office|gcc|infra/.test(s)) return "realestate";
-    if (/market|equity|nifty|sensex|fii|dii|micro|deal|ipo|m&a/.test(s)) return "markets";
-    if (/macro|rbi|fed|inflation|g-sec|cpi|gdp/.test(s)) return "macro";
-    if (/tax|regulat/.test(s)) return "directtax";
+    if (/\b(indirect|gst|gstat|cbic|customs|dgft|ftp)\b/.test(s)) return "indirecttax";
+    if (/\b(direct tax|cbdt|itat|litigation|income tax|tds|itr|transfer pricing)\b/.test(s)) return "directtax";
+    if (/\b(corporate law|sebi|ibc|ibbi|nclt|fema|mca|companies act|icai)\b/.test(s)) return "corplaw";
+    if (/\b(real estate|property|reit|reits|rera|office|gcc|infrastructure)\b/.test(s)) return "realestate";
+    if (/\b(accounting|audit|ind as|ifrs|gaap|nfra|esg|brsr|standards)\b/.test(s)) return "standards";
+    if (/\b(market|markets|equity|nifty|sensex|fii|dii|micro|deal|deals|ipo|m&a)\b/.test(s)) return "markets";
+    if (/\b(macro|macroeconomics|rbi|fed|inflation|g-sec|cpi|gdp)\b/.test(s)) return "macro";
+    if (/\b(tax|regulatory)\b/.test(s)) return "directtax";
     return "macro";
   }
 
@@ -755,9 +755,29 @@
     const pm = PILLAR_META[pKey];
     const items = [];
     let currentItem = null;
+    const hasH3Items = bodyLines.some((l) => /^###\s+/.test(l.trim()));
 
     for (const raw of bodyLines) {
       if (isHr(raw.trim())) continue;
+
+      if (hasH3Items) {
+        const h3 = raw.trim().match(/^###\s+(.+)$/);
+        const bullet = raw.match(/^\s*[-*]\s+(.+)$/);
+        if (h3) {
+          if (currentItem) items.push(currentItem);
+          currentItem = { header: h3[1].trim(), bullets: [], extra: [], headerComplete: true };
+        } else if (bullet && currentItem) {
+          currentItem.bullets.push(bullet[1].trim());
+        } else if (currentItem && raw.trim()) {
+          if (currentItem.bullets.length) {
+            currentItem.bullets[currentItem.bullets.length - 1] += " " + raw.trim();
+          } else {
+            currentItem.extra.push(raw.trim());
+          }
+        }
+        continue;
+      }
+
       const topBullet = raw.match(/^[-*]\s+(.+)$/);
       const nestedBullet = raw.match(/^\s{2,}[-*]\s+(.+)$/);
       if (nestedBullet && currentItem) {
