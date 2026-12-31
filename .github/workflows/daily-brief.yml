@@ -13,6 +13,7 @@ concurrency:
 
 permissions:
   contents: write
+  id-token: write
 
 jobs:
   generate-and-publish:
@@ -68,6 +69,7 @@ jobs:
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
           prompt: |
             Read build/system_instruction.md and build/prompt_a.md completely.
             Follow every instruction and accuracy/citation rule strictly.
@@ -92,6 +94,7 @@ jobs:
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
           prompt: |
             Read build/system_instruction.md and build/prompt_b.md completely.
             Follow every instruction and accuracy/citation rule strictly.
