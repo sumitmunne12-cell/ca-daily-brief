@@ -22,7 +22,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 1
 
@@ -39,7 +39,7 @@ jobs:
 
       - name: Set up Python 3.12
         if: steps.guard.outputs.skip != 'true'
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.12'
           cache: 'pip'
@@ -75,7 +75,7 @@ jobs:
             Follow every instruction and accuracy/citation rule strictly.
             Write ONLY the clean Markdown output for Part 1 to build/part_a.md.
             Do NOT modify any other file and do NOT add preamble or commentary.
-          claude_args: "--max-turns 8 --allowedTools Read,Write"
+          claude_args: "--max-turns 6 --allowedTools Read,Write${{ vars.CLAUDE_MODEL && format(' --model {0}', vars.CLAUDE_MODEL) || '' }}"
 
       - name: Prepare Part B prompt (with Part A summary & Radar extras)
         if: steps.guard.outputs.skip != 'true' && steps.creds.outputs.has_claude == 'true'
@@ -103,7 +103,7 @@ jobs:
             Follow every instruction and accuracy/citation rule strictly.
             Write ONLY the clean Markdown output for Part 2 to build/part_b.md.
             Do NOT modify any other file and do NOT add preamble or commentary.
-          claude_args: "--max-turns 8 --allowedTools Read,Write"
+          claude_args: "--max-turns 6 --allowedTools Read,Write${{ vars.CLAUDE_MODEL && format(' --model {0}', vars.CLAUDE_MODEL) || '' }}"
 
       - name: Stage 2c — Fallback to Gemini/OpenRouter for any missing part
         if: steps.guard.outputs.skip != 'true'

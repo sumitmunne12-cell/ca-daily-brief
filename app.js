@@ -348,19 +348,26 @@
   /* ---------------- Flat 1-line Market Ticker ---------------- */
   function renderTicker(issue) {
     const pulse = Array.isArray(issue?.market_pulse) ? issue.market_pulse : [];
-    if (!pulse.length) {
+    const flows = Array.isArray(issue?.meta?.india_flows) ? issue.meta.india_flows : [];
+    if (!pulse.length && !flows.length) {
       el.tickerWrap.hidden = true;
       return;
     }
-    el.tickerRow.innerHTML = pulse
-      .map((m) => {
-        const pct = Number(m.change_pct || 0);
-        const sign = pct > 0 ? "+" : "";
-        const cls = Math.abs(pct) < 0.01 ? "is-flat" : pct > 0 ? "is-up" : "is-down";
-        const val = `${m.prefix || ""}${Number(m.price).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}${m.suffix || ""}`;
-        return `<span class="ticker-item"><span class="ticker-name">${escapeHtml(m.label)}</span><span class="ticker-val">${escapeHtml(val)}</span><span class="ticker-chg ${cls}">${sign}${pct.toFixed(2)}%</span></span>`;
-      })
-      .join("");
+    const items = pulse.map((m) => {
+      const pct = Number(m.change_pct || 0);
+      const sign = pct > 0 ? "+" : "";
+      const cls = Math.abs(pct) < 0.01 ? "is-flat" : pct > 0 ? "is-up" : "is-down";
+      const val = `${m.prefix || ""}${Number(m.price).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}${m.suffix || ""}`;
+      return `<span class="ticker-item"><span class="ticker-name">${escapeHtml(m.label)}</span><span class="ticker-val">${escapeHtml(val)}</span><span class="ticker-chg ${cls}">${sign}${pct.toFixed(2)}%</span></span>`;
+    });
+    flows.forEach((f) => {
+      const net = Number(f.net_cr || 0);
+      const cls = Math.abs(net) < 0.01 ? "is-flat" : net > 0 ? "is-up" : "is-down";
+      const label = /fii|fpi/i.test(f.category) ? "FII" : /dii/i.test(f.category) ? "DII" : String(f.category || "Flow");
+      const val = `${net >= 0 ? "+" : "-"}₹${Math.abs(Math.round(net)).toLocaleString("en-IN")} Cr`;
+      items.push(`<span class="ticker-item"><span class="ticker-name">${escapeHtml(label)}</span><span class="ticker-chg ${cls}">${escapeHtml(val)}</span></span>`);
+    });
+    el.tickerRow.innerHTML = items.join("");
     el.tickerWrap.hidden = false;
   }
 

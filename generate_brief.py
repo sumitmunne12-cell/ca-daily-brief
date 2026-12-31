@@ -149,6 +149,7 @@ MARKET_SYMBOLS: list[dict[str, str]] = [
     {"id": "brent", "label": "Brent Crude", "symbol": "BZ=F", "prefix": "$", "suffix": ""},
     {"id": "us10y", "label": "US 10Y Yield", "symbol": "^TNX", "prefix": "", "suffix": "%"},
     {"id": "dxy", "label": "DXY Index", "symbol": "DX-Y.NYB", "prefix": "", "suffix": ""},
+    {"id": "indiavix", "label": "India VIX", "symbol": "^INDIAVIX", "prefix": "", "suffix": ""},
 ]
 
 # group="A" feeds Part A (Pillars 1-4 + Spotlight + Glance); group="B" feeds Part B (Pillars 5-7 + Radar + Calendar)
@@ -874,6 +875,88 @@ def fetch_market_pulse() -> tuple[list[dict[str, Any]], str]:
     return pulse, market_as_of
 
 
+def fetch_india_flows() -> list[dict[str, Any]]:
+    """Best-effort NSE FII/DII daily cash-market flows (₹ crore); returns [] on block/error."""
+    session = requests.Session()
+    session.headers.update(
+        {
+            "User-Agent": (
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+            ),
+            "Accept": "application/json, text/plain, */*",
+            "Accept-Language": "en-US,en;q=0.9",
+            "Referer": "https://www.nseindia.com/reports/fii-dii",
+        }
+    )
+    try:
+        session.get("https://www.nseindia.com/", timeout=8)
+        resp = session.get("https://www.nseindia.com/api/fiidiiTradeReact", timeout=10)
+        if resp.status_code != 200:
+            print(f"[INFO] NSE FII/DII unavailable (HTTP {resp.status_code}); continuing without flows.", file=sys.stderr)
+            return []
+        rows = resp.json()
+        if not isinstance(rows, list):
+            return []
+        cleaned: list[dict[str, Any]] = []
+        for row in rows:
+            cat = str(row.get("category") or "").strip()
+            dt = str(row.get("date") or "").strip()
+            try:
+                buy = round(float(str(row.get("buyValue") or "0").replace(",", "")), 2)
+                sell = round(float(str(row.get("sellValue") or "0").replace(",", "")), 2)
+                net = round(float(str(row.get("netValue") or "0").replace(",", "")), 2)
+            except ValueError:
+                continue
+            if cat:
+                cleaned.append({"category": cat, "date": dt, "buy_cr": buy, "sell_cr": sell, "net_cr": net})
+        if cleaned:
+            summary = ", ".join(f"{r['category']} {r['net_cr']:+,.2f} Cr" for r in cleaned)
+            print(f"[INFO] NSE FII/DII flows ({cleaned[0]['date']}): {summary}")
+        return cleaned
+    except Exception as exc:
+        print(f"[INFO] NSE FII/DII skipped ({type(exc).__name__}); continuing without flows.", file=sys.stderr)
+        return []
+
+
+def load_recent_headlines(current_date_key: str, days: int = 3, limit: int = 30) -> list[str]:
+    """Load recent pillar/Spotlight headlines from prior archived issues to prevent multi-day repeats."""
+    if not ISSUES_DIR.exists():
+        return []
+    files = sorted(
+        (p for p in ISSUES_DIR.glob("*.json") if p.stem < current_date_key),
+        key=lambda p: p.stem,
+        reverse=True,
+    )[:days]
+    recent: list[str] = []
+    seen: set[str] = set()
+    for p in files:
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        dt_key = str(data.get("date_key") or p.stem)
+        spot = str(data.get("spotlight_title") or "").strip()
+        if spot and spot.lower() not in seen:
+            seen.add(spot.lower())
+            recent.append(f"[{dt_key} Spotlight] {spot}")
+        md = str(data.get("markdown") or "")
+        cur_sec = ""
+        for line in md.splitlines():
+            if line.startswith("## "):
+                cur_sec = line
+            elif line.startswith("- **") and re.match(r"^## [1-7]\.", cur_sec):
+                raw_h = re.sub(r"\([^)]*\]\(https?://[^)]+\)[^)]*\)", "", line[2:])
+                raw_h = re.sub(r"\*\*", "", raw_h).strip().rstrip(":").strip()
+                raw_h = re.sub(r"\s+", " ", raw_h)
+                if raw_h and len(raw_h) >= 12 and raw_h.lower() not in seen:
+                    seen.add(raw_h.lower())
+                    recent.append(f"[{dt_key}] {raw_h}")
+                if len(recent) >= limit:
+                    return recent
+    return recent
+
+
 _GNEWS_SEM = threading.Semaphore(2)
 
 
@@ -1131,8 +1214,11 @@ def format_feeds_block(feed_sections: list[dict[str, Any]], group_letter: str) -
     return "\n".join(lines).strip()
 
 
-def format_market_block(market_pulse: list[dict[str, Any]]) -> str:
-    if not market_pulse:
+def format_market_block(
+    market_pulse: list[dict[str, Any]],
+    india_flows: list[dict[str, Any]] | None = None,
+) -> str:
+    if not market_pulse and not india_flows:
         return "- Live market snapshot unavailable; use only verified feed data."
     lines: list[str] = []
     for m in market_pulse:
@@ -1143,6 +1229,12 @@ def format_market_block(market_pulse: list[dict[str, Any]]) -> str:
             f"- {m['label']}: {m['prefix']}{m['price']:,.2f}{m['suffix']} "
             f"({m['change_pct']:+.2f}% 1D, 7d range: {lo:,.2f}–{hi:,.2f}{as_of})"
         )
+    for f in india_flows or []:
+        dt = f" · {f['date']}" if f.get("date") else ""
+        lines.append(
+            f"- NSE Cash Flow ({f['category']}): Net ₹{f['net_cr']:+,.2f} crore "
+            f"(Buy ₹{f['buy_cr']:,.2f} cr / Sell ₹{f['sell_cr']:,.2f} cr{dt})"
+        )
     return "\n".join(lines)
 
 
@@ -1150,6 +1242,8 @@ def build_part_a_prompt(
     now_ist: datetime,
     feed_sections: list[dict[str, Any]],
     market_pulse: list[dict[str, Any]],
+    india_flows: list[dict[str, Any]] | None = None,
+    recent_headlines: list[str] | None = None,
 ) -> str:
     is_extended = now_ist.weekday() in (0, 5, 6)
     window = (
@@ -1159,7 +1253,14 @@ def build_part_a_prompt(
     )
     date_label = now_ist.strftime("%A, %d %B %Y")
     feeds_block = format_feeds_block(feed_sections, "A")
-    market_block = format_market_block(market_pulse)
+    market_block = format_market_block(market_pulse, india_flows)
+    recent_block = (
+        "\n## Previously Covered (Last 3 Days — avoid repeating unchanged stories; include only if there is a material update)\n"
+        + "\n".join(f"- {h}" for h in recent_headlines)
+        + "\n"
+        if recent_headlines
+        else ""
+    )
 
     return f"""Author **PART 1 of 2** of the **Daily Brief** for **{date_label}** ({now_ist.strftime('%H:%M IST')}).
 Target length for Part 1: **1,900–2,200 tight, fully sourced words** (strictly concise — no bloat, no ASCII boxes, no fenced code blocks).
@@ -1167,7 +1268,7 @@ Target length for Part 1: **1,900–2,200 tight, fully sourced words** (strictly
 
 ## Verified Live Market Snapshot (reference figures plainly as Market Snapshot — never [Snapshot])
 {market_block}
-
+{recent_block}
 ## Feed Snapshot (Part A — cite using plain [S#] IDs without backticks; never write raw URLs)
 {feeds_block}
 
@@ -1278,13 +1379,22 @@ def build_part_b_prompt(
     market_pulse: list[dict[str, Any]],
     part_a_summary: str,
     part_a_radar_extras: str = "",
+    india_flows: list[dict[str, Any]] | None = None,
+    recent_headlines: list[str] | None = None,
 ) -> str:
     date_label = now_ist.strftime("%A, %d %B %Y")
     feeds_block = format_feeds_block(feed_sections, "B")
-    market_block = format_market_block(market_pulse)
+    market_block = format_market_block(market_pulse, india_flows)
     extras_block = (
         f"\n## Unused Part A Headlines (pick 4–5 for Quick Hits Radar so Radar covers Macro/Markets/Tax/GST too)\n{part_a_radar_extras}\n"
         if part_a_radar_extras
+        else ""
+    )
+    recent_block = (
+        "\n## Previously Covered (Last 3 Days — avoid repeating unchanged stories)\n"
+        + "\n".join(f"- {h}" for h in recent_headlines)
+        + "\n"
+        if recent_headlines
         else ""
     )
 
@@ -1294,7 +1404,7 @@ Do NOT repeat At a Glance, Spotlight, or Pillars 1–4. Do NOT contradict any fi
 
 ## Already Covered in Part 1 (for coherence & non-duplication)
 {part_a_summary}
-
+{recent_block}
 ## Verified Live Market Snapshot
 {market_block}
 {extras_block}
@@ -1822,7 +1932,7 @@ def verify_brief_integrity(
         if line.startswith("## "):
             cur_sec = line
         elif re.match(r"^- \*\*", line) and re.match(r"^## ([1-7]\.|Quick Hits)", cur_sec):
-            if "](http" not in line:
+            if "](http" not in line and not re.search(r"market\s+snapshot", line, re.IGNORECASE):
                 unlinked_items += 1
     if unlinked_items:
         warnings.append(f"{unlinked_items} pillar/radar item(s) lack inline link")
@@ -1912,6 +2022,7 @@ def finalize_and_save(
     market_pulse: list[dict[str, Any]],
     market_as_of: str,
     feed_health: dict[str, Any],
+    india_flows: list[dict[str, Any]] | None = None,
 ) -> int:
     date_key = now_ist.strftime("%Y-%m-%d")
     date_label = now_ist.strftime("%A, %d %B %Y")
@@ -1956,6 +2067,7 @@ def finalize_and_save(
         "unique_items": feed_health["unique_items"],
         "exa_items": feed_health.get("exa_items", 0),
         "firecrawl_enriched": feed_health.get("firecrawl_enriched", 0),
+        "india_flows": india_flows or [],
         "verification": verification,
     }
 
@@ -2017,7 +2129,15 @@ def main() -> int:
         part_a_md = BUILD_PART_A_PATH.read_text(encoding="utf-8")
         part_a_summary = extract_part_a_summary(part_a_md)
         part_a_extras = build_part_a_radar_candidates(ctx["feed_sections"], part_a_md)
-        prompt_b = build_part_b_prompt(now_ist, ctx["feed_sections"], ctx["market_pulse"], part_a_summary, part_a_extras)
+        prompt_b = build_part_b_prompt(
+            now_ist,
+            ctx["feed_sections"],
+            ctx["market_pulse"],
+            part_a_summary,
+            part_a_extras,
+            ctx.get("india_flows") or [],
+            ctx.get("recent_headlines") or [],
+        )
         BUILD_PROMPT_B_PATH.write_text(prompt_b, encoding="utf-8")
         print(f"[INFO] Prepared build/prompt_b.md ({len(prompt_b):,} chars)")
         return 0
@@ -2067,7 +2187,15 @@ def main() -> int:
             part_a_md = BUILD_PART_A_PATH.read_text(encoding="utf-8")
             part_a_summary = extract_part_a_summary(part_a_md)
             part_a_extras = build_part_a_radar_candidates(ctx["feed_sections"], part_a_md)
-            prompt_b = build_part_b_prompt(now_ist, ctx["feed_sections"], ctx["market_pulse"], part_a_summary, part_a_extras)
+            prompt_b = build_part_b_prompt(
+            now_ist,
+            ctx["feed_sections"],
+            ctx["market_pulse"],
+            part_a_summary,
+            part_a_extras,
+            ctx.get("india_flows") or [],
+            ctx.get("recent_headlines") or [],
+        )
             BUILD_PROMPT_B_PATH.write_text(prompt_b, encoding="utf-8")
             print(f"[INFO] Fallback writing Part B via {provider}/{model}...")
             if provider == "gemini":
@@ -2134,6 +2262,7 @@ def main() -> int:
             market_pulse=ctx["market_pulse"],
             market_as_of=ctx["market_as_of"],
             feed_health=ctx["feed_health"],
+            india_flows=ctx.get("india_flows") or [],
         )
 
     # Fetch data (shared by --dry-run, --prepare, and standalone single-command mode).
@@ -2148,9 +2277,13 @@ def main() -> int:
         f"| firecrawl={bool(os.getenv('FIRECRAWL_API_KEY', '').strip())}"
     )
     market_pulse, market_as_of = fetch_market_pulse()
+    india_flows = fetch_india_flows()
+    recent_headlines = load_recent_headlines(date_key, days=3)
+    if recent_headlines:
+        print(f"[INFO] Loaded {len(recent_headlines)} recent headline(s) for cross-day dedup")
     feed_sections, source_registry, feed_health = fetch_rss_feeds(now_ist)
-    prompt_a = build_part_a_prompt(now_ist, feed_sections, market_pulse)
-    prompt_b = build_part_b_prompt(now_ist, feed_sections, market_pulse, "")
+    prompt_a = build_part_a_prompt(now_ist, feed_sections, market_pulse, india_flows, recent_headlines)
+    prompt_b = build_part_b_prompt(now_ist, feed_sections, market_pulse, "", "", india_flows, recent_headlines)
 
     if args.dry_run:
         gnews_pubs = sorted(
@@ -2162,6 +2295,7 @@ def main() -> int:
         )
         print(
             f"[INFO] Dry run OK | Market quotes: {len(market_pulse)} (as of {market_as_of or 'n/a'}) "
+            f"| FII/DII: {len(india_flows)} rows | Recent dedup: {len(recent_headlines)} "
             f"| Feeds: {feed_health['feeds_ok']}/{feed_health['feeds_total']} "
             f"| Failed: {feed_health['failed_feeds'] or 'none'} "
             f"| Exa: {feed_health['exa_items']} items "
@@ -2185,6 +2319,8 @@ def main() -> int:
                     "now_ist": now_ist.isoformat(),
                     "market_pulse": market_pulse,
                     "market_as_of": market_as_of,
+                    "india_flows": india_flows,
+                    "recent_headlines": recent_headlines,
                     "feed_sections": _json_safe_sections(feed_sections),
                     "source_registry": source_registry,
                     "feed_health": feed_health,
@@ -2212,7 +2348,9 @@ def main() -> int:
             print(f"[INFO] Part A done ({count_words(part_a_md):,} words via {model_a})")
             part_a_summary = extract_part_a_summary(part_a_md)
             part_a_extras = build_part_a_radar_candidates(feed_sections, part_a_md)
-            prompt_b = build_part_b_prompt(now_ist, feed_sections, market_pulse, part_a_summary, part_a_extras)
+            prompt_b = build_part_b_prompt(
+                now_ist, feed_sections, market_pulse, part_a_summary, part_a_extras, india_flows, recent_headlines
+            )
             time.sleep(3)
             part_b_md, src_b, model_b, search_b = call_gemini_pass(
                 prompt_b, api_key, model, pass_label="PartB", try_search=search_ok
@@ -2251,6 +2389,7 @@ def main() -> int:
         market_pulse=market_pulse,
         market_as_of=market_as_of,
         feed_health=feed_health,
+        india_flows=india_flows,
     )
 
 
