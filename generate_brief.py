@@ -50,7 +50,7 @@ MAX_ARCHIVE_DAYS = 60
 RSS_TIMEOUT_SECONDS = 20
 API_TIMEOUT_SECONDS = 240
 MAX_API_RETRIES = 4
-MAX_SOURCES_STORED = 60
+MAX_SOURCES_STORED = 80
 
 DEFAULT_GEMINI_MODEL = "gemini-3.8-flash"
 GEMINI_FREE_FALLBACK_MODELS = [
@@ -152,14 +152,17 @@ RSS_FEEDS: list[dict[str, Any]] = [
     },
 ]
 
-SYSTEM_INSTRUCTION = """You are a senior Indian Chartered Accountant, Big-4 partner, macro strategist, and institutional financial editor authoring "CA Daily Brief — Comprehensive 30-Minute Executive Edition" for practicing CAs, CFOs, statutory auditors, tax litigators, and finance leaders in India (paired with global cross-border cues).
+SYSTEM_INSTRUCTION = """You are a senior macro strategist, markets editor, and financial analyst authoring "Daily Brief" — a rigorous, calm, institutional-grade morning intelligence briefing covering Indian & global macroeconomics, markets, deals, tax & litigation, corporate & securities regulation, accounting standards, and real estate.
 
-NON-NEGOTIABLE STANDARDS:
+AUDIENCE & TONE:
+- Write for a sharp, finance-literate / CA-qualified reader following markets, policy, law, and financial reporting — NOT a practicing audit partner chasing client filings.
+- Do NOT write "advise your clients", "client check", "CA Actionable", "audit committee briefing", or practice-management checklists. Focus purely on clear facts, underlying mechanics, earnings/valuation/tax implications, and second-order effects.
+
+NON-NEGOTIABLE ACCURACY STANDARDS:
 1. Verify every figure, percentage, bps move, yield, FX rate, index close, circular/notification reference, case citation, and effective date strictly against the Verified Live Market Snapshot, official RSS feeds, and web search (when enabled).
 2. NEVER fabricate circular numbers, case names, ITAT/HC/GSTAT rulings, statutory dates, index closes, or financial figures. If a metric is absent from the provided feeds, explicitly say "Not in today's feed snapshot — verify on official portal".
-3. Write with genuine institutional depth: explain financial-statement mechanics (Ind AS / AS / Income-tax Act / GST / Schedule III), valuation & covenant impacts, second-order risks, and specific audit/tax/treasury actionables.
-4. Keep every pillar headline on ONE single line with NO square brackets `[` `]` around the headline.
-5. Output ONLY clean Markdown using the EXACT section headings requested — no preamble, no meta-commentary, no trailing chat."""
+3. Keep every pillar headline on ONE single line with NO square brackets `[` `]` around the headline.
+4. Output ONLY clean Markdown using the EXACT section headings requested — no preamble, no meta-commentary, no trailing chat."""
 
 
 def strip_html(raw: str) -> str:
@@ -229,10 +232,11 @@ def fetch_market_pulse() -> list[dict[str, Any]]:
 
 def fetch_rss_feeds() -> tuple[list[dict[str, Any]], list[dict[str, str]]]:
     feed_sections: list[dict[str, Any]] = []
-    rss_sources: list[dict[str, str]] = []
+    per_feed_sources: list[list[dict[str, str]]] = []
 
     for feed in RSS_FEEDS:
         items: list[dict[str, str]] = []
+        feed_links: list[dict[str, str]] = []
         error_msg = ""
         limit = int(feed.get("limit", 12))
         try:
@@ -256,15 +260,24 @@ def fetch_rss_feeds() -> tuple[list[dict[str, Any]], list[dict[str, str]]]:
                     }
                 )
                 if link.startswith(("http://", "https://")):
-                    rss_sources.append({"title": f"{feed['name']}: {title}", "url": link})
+                    feed_links.append({"title": f"{feed['name']}: {title}", "url": link})
         except Exception as exc:
             error_msg = f"{type(exc).__name__}: {exc}"
             print(f"[WARN] Failed {feed['name']}: {error_msg}", file=sys.stderr)
 
         print(f"[INFO] {feed['name']}: {len(items)} items" + (" (err)" if error_msg else ""))
         feed_sections.append({**feed, "items": items, "error": error_msg})
+        per_feed_sources.append(feed_links)
 
-    return feed_sections, rss_sources
+    # Round-robin across all feeds so every pillar is evenly represented in Verified Sources
+    balanced_sources: list[dict[str, str]] = []
+    max_len = max((len(fl) for fl in per_feed_sources), default=0)
+    for idx in range(max_len):
+        for fl in per_feed_sources:
+            if idx < len(fl):
+                balanced_sources.append(fl[idx])
+
+    return feed_sections, balanced_sources
 
 
 def format_feeds_block(feed_sections: list[dict[str, Any]], group_letter: str) -> str:
@@ -310,8 +323,8 @@ def build_part_a_prompt(
     feeds_block = format_feeds_block(feed_sections, "A")
     market_block = format_market_block(market_pulse)
 
-    return f"""Author **PART 1 of 2** of the comprehensive 30-minute **CA Daily Brief** for **{date_label}** ({now_ist.strftime('%H:%M IST')}).
-Target length for Part 1 alone: **2,700–3,300 words** of dense, analytical, zero-filler Chartered Accountant intelligence.
+    return f"""Author **PART 1 of 2** of the comprehensive **Daily Brief** for **{date_label}** ({now_ist.strftime('%H:%M IST')}).
+Target length for Part 1 alone: **2,400–3,000 words** of calm, analytical, zero-filler financial intelligence.
 **Coverage window:** {window}.
 
 ## Verified Live Market Snapshot (use exact verified figures)
@@ -324,29 +337,26 @@ Target length for Part 1 alone: **2,700–3,300 words** of dense, analytical, ze
 
 ## At a Glance
 A Markdown table with EXACT columns:
-| Pillar | Development | Core Metric / Effective Date | Primary CA Impact |
+| Pillar | Development | Key Metric / Date | Takeaway |
 Include **EXACTLY 7 rows** — one headline row for each pillar: Macroeconomics, Markets & Deals, Direct Tax & Litigation, Indirect Tax & GST, Corporate Law & SEBI, Accounting & ESG, Real Estate & Infra.
 
 ## Deep-Dive Spotlight: [Specific Compelling Title]
-Write **550–700 words** on the single highest-impact development of the day with these EXACT four `###` subsections:
+Write **500–650 words** on the single highest-impact development of the day with these EXACT three `###` subsections (NO playbook or action checklist):
 ### What Happened & Key Numbers
-### Transmission Mechanism
-### Second-Order Effects & Watchpoints
-### CA Playbook
-(Include 4–5 concrete bold-labeled checklist bullets inside `### CA Playbook`.)
+### How It Transmits
+### Second-Order Effects & What to Watch
 
-Now write Pillars 1 through 4. Include **4 deeply analyzed items per pillar** (16 full analytical items total in Part 1!). Write rich, thorough analysis — do NOT be brief.
+Now write Pillars 1 through 4. Include **4 deeply analyzed items per pillar** (16 full analytical items in Part 1).
 
 ## 1. Macroeconomics (India & Global)
 ## 2. Markets, FII/DII & Corporate Deals
 ## 3. Direct Tax & Litigation
 ## 4. Indirect Tax, GST & Customs
 
-**MANDATORY ITEM FORMAT (keep headline on ONE single line, NO square brackets `[` `]`):**
+**MANDATORY ITEM FORMAT (keep headline on ONE single line, NO square brackets `[` `]`, NO "CA Actionable" or client-advice bullets):**
 - **Short Specific Headline (Date / Circular, Court or Source Ref):**
-  - **Key Numbers & Context:** Exact figures, bps/percentage changes, thresholds, prior comparisons, effective dates.
-  - **Analytical Impact:** Financial statement, cash-flow, valuation, tax/ITC, litigation, or audit impact plus second-order effects.
-  - **CA Actionable:** Concrete client check, filing/reconciliation step, or board watchpoint."""
+  - **Numbers & Context:** Exact figures, bps/percentage changes, thresholds, prior comparisons, effective dates.
+  - **Why It Matters:** Analytical financial-statement, earnings, valuation, tax, policy, or second-order market implications."""
 
 
 def build_part_b_prompt(
@@ -359,8 +369,8 @@ def build_part_b_prompt(
     feeds_block = format_feeds_block(feed_sections, "B")
     market_block = format_market_block(market_pulse)
 
-    return f"""Author **PART 2 of 2** of the comprehensive 30-minute **CA Daily Brief** for **{date_label}**.
-Target length for Part 2 alone: **2,400–3,000 words** of dense, analytical, zero-filler Chartered Accountant intelligence.
+    return f"""Author **PART 2 of 2** of the comprehensive **Daily Brief** for **{date_label}**.
+Target length for Part 2 alone: **2,100–2,700 words** of calm, analytical, zero-filler financial intelligence.
 Do NOT repeat At a Glance, Spotlight, or Pillars 1–4.
 
 Already covered in Part 1 (for awareness / non-duplication):
@@ -374,26 +384,25 @@ Already covered in Part 1 (for awareness / non-duplication):
 
 ## REQUIRED EXACT MARKDOWN STRUCTURE FOR PART 2
 
-Write Pillars 5 through 7 with **4 deeply analyzed items per pillar** (12 full analytical items total in Part 2!). If a specific sub-area has no 24h announcement, include an imminent statutory deadline, consultation paper, or watchlist item honestly — never pad or invent.
+Write Pillars 5 through 7 with **4 deeply analyzed items per pillar** (12 full analytical items in Part 2). If a specific sub-area has no 24h announcement, include an imminent rule, consultation paper, or watchlist item honestly — never pad or invent.
 
 ## 5. Corporate Law, SEBI, IBC & FEMA
 ## 6. Accounting, Audit & ESG Reporting
 ## 7. Real Estate, REITs & Infrastructure
 
-**MANDATORY ITEM FORMAT (keep headline on ONE single line, NO square brackets `[` `]`):**
+**MANDATORY ITEM FORMAT (keep headline on ONE single line, NO square brackets `[` `]`, NO "CA Actionable" or client-advice bullets):**
 - **Short Specific Headline (Date / Circular, Court or Source Ref):**
-  - **Key Numbers & Context:** Exact figures, effective dates, rules, thresholds, prior comparisons.
-  - **Analytical Impact:** Governance, disclosure, Ind AS / US GAAP / IFRS / BRSR, covenant, valuation, or audit impact plus second-order effects.
-  - **CA Actionable:** Concrete board, audit-committee, client, or filing action.
+  - **Numbers & Context:** Exact figures, effective dates, rules, thresholds, prior comparisons.
+  - **Why It Matters:** Governance, disclosure, Ind AS / US GAAP / IFRS / BRSR, covenant, valuation, or broader market/sector implications.
 
 ## Quick Hits Radar
-Include **12–15 rapid 1-line bullet alerts** covering notable headlines across India & global finance/tax/law/markets that did not get a full item card above. Format each line strictly as:
-- **Category:** Concise factual headline and why a CA should glance at it (Date / Source).
+Include **12–15 rapid 1-line bullet alerts** covering notable headlines across India & global finance/tax/law/markets that did not get a full item above. Format each line strictly as:
+- **Category:** Concise factual headline and key context (Date / Source).
 
-## 7-Day Compliance & Macro Calendar
+## Upcoming Dates & Macro Calendar
 A Markdown table with EXACT columns:
 | Date | Jurisdiction / Body | Event or Due Date | Why It Matters |
-Include **6–8 imminent statutory deadlines, regulatory milestones, or macro catalysts** from {now_ist.strftime("%d %B %Y")} onward (always include exact DD Month YYYY dates)."""
+Include **6–8 imminent regulatory milestones, macro releases, or key dates** from {now_ist.strftime("%d %B %Y")} onward (always include exact DD Month YYYY dates)."""
 
 
 def post_with_retry(
