@@ -12,13 +12,13 @@
         }
       } catch (e) {}
     </script>
-    <title>CA Daily Brief — Chartered Accountant Morning Intelligence</title>
+    <title>CA Daily Brief</title>
     <meta
       name="description"
-      content="A 10-minute analytical Chartered Accountant briefing covering Indian & US macroeconomics, markets, tax & regulatory updates, accounting standards, and real estate."
+      content="Daily analytical briefing for Chartered Accountants covering Indian & US macroeconomics, markets, tax & regulatory updates, accounting standards, and real estate."
     />
-    <meta name="theme-color" content="#FBF8F3" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#111317" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -26,67 +26,55 @@
     <link
       rel="icon"
       type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%238C2D19'/%3E%3Ctext x='50%25' y='56%25' text-anchor='middle' font-family='Georgia,serif' font-size='30' font-weight='700' fill='%23FBF8F3'%3ECA%3C/text%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%231B3B6F'/%3E%3Ctext x='50%25' y='57%25' text-anchor='middle' font-family='Georgia,serif' font-size='28' font-weight='700' fill='%23FFFFFF'%3ECA%3C/text%3E%3C/svg%3E"
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&family=JetBrains+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <a class="skip-link" href="#brief-content">Skip to briefing</a>
-
     <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
 
     <header class="site-header" id="site-header">
-      <div class="header-inner">
-        <div class="masthead-row">
-          <div class="brand-block">
-            <div class="brand-eyebrow">
-              <span class="brand-mark" aria-hidden="true">CA</span>
-              <span>Daily Brief</span>
-              <span id="sample-badge" class="sample-badge" hidden>Sample Preview</span>
-            </div>
-            <div class="issue-meta-line" id="issue-meta">
-              <span id="meta-date">Loading issue…</span>
-              <span class="meta-sep" aria-hidden="true">•</span>
-              <span id="meta-readtime">— min read</span>
-              <span class="meta-sep meta-words-sep" aria-hidden="true">•</span>
-              <span id="meta-words" class="meta-words">— words</span>
-              <span class="meta-sep meta-updated-sep" aria-hidden="true">•</span>
-              <span id="meta-updated" class="meta-updated">Updated —</span>
-            </div>
-          </div>
+      <div class="container header-inner">
+        <div class="topbar">
+          <a href="#brief-content" class="brand" aria-label="CA Daily Brief">
+            <span class="brand-mark" aria-hidden="true">CA</span>
+            <span class="brand-name">Daily Brief</span>
+            <span id="sample-badge" class="sample-badge" hidden>Sample</span>
+          </a>
 
           <div class="mobile-actions" role="group" aria-label="Quick actions">
             <button
               id="search-toggle"
               type="button"
-              class="icon-btn mobile-search-toggle"
-              aria-label="Filter current issue"
+              class="ghost-btn"
+              aria-label="Filter briefing"
               aria-expanded="false"
               aria-controls="search-box"
               title="Filter issue"
             >
               <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.75" />
-                <path d="M13.5 13.5L17.5 17.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+                <circle cx="9" cy="9" r="5.8" stroke="currentColor" stroke-width="1.65" />
+                <path d="M13.5 13.5 17 17" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" />
               </svg>
             </button>
           </div>
 
-          <div class="toolbar-controls" role="group" aria-label="Reader controls">
-            <label class="visually-hidden" for="archive-select">Select briefing issue</label>
-            <select id="archive-select" class="control-select" title="Issue archive (last 60 days)"></select>
+          <div class="controls" role="group" aria-label="Reader controls">
+            <label class="visually-hidden" for="archive-select">Issue archive</label>
+            <select id="archive-select" class="archive-select" title="Issue archive (last 60 days)"></select>
 
             <div class="search-box" id="search-box">
-              <label class="visually-hidden" for="search-input">Search current issue</label>
+              <label class="visually-hidden" for="search-input">Filter current issue</label>
               <svg class="search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.75" />
-                <path d="M13.5 13.5L17.5 17.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+                <circle cx="9" cy="9" r="5.8" stroke="currentColor" stroke-width="1.65" />
+                <path d="M13.5 13.5 17 17" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" />
               </svg>
               <input
                 id="search-input"
@@ -96,13 +84,7 @@
                 autocomplete="off"
                 spellcheck="false"
               />
-              <button
-                id="search-clear"
-                type="button"
-                class="search-clear"
-                aria-label="Clear filter"
-                hidden
-              >
+              <button id="search-clear" type="button" class="search-clear" aria-label="Clear filter" hidden>
                 ×
               </button>
             </div>
@@ -110,14 +92,14 @@
             <button
               id="theme-toggle"
               type="button"
-              class="icon-btn theme-toggle"
+              class="ghost-btn theme-toggle"
               aria-label="Toggle color theme"
               title="Toggle light/dark theme"
             >
               <span class="theme-option theme-to-dark">
                 <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
                   <path
-                    d="M16.5 12.1A7 7 0 0 1 7.9 3.5a7.2 7.2 0 1 0 8.6 8.6Z"
+                    d="M16.2 12.1A6.8 6.8 0 0 1 7.9 3.8a7 7 0 1 0 8.3 8.3Z"
                     stroke="currentColor"
                     stroke-width="1.6"
                     stroke-linejoin="round"
@@ -127,9 +109,9 @@
               </span>
               <span class="theme-option theme-to-light">
                 <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                  <circle cx="10" cy="10" r="3.6" stroke="currentColor" stroke-width="1.6" />
+                  <circle cx="10" cy="10" r="3.5" stroke="currentColor" stroke-width="1.6" />
                   <path
-                    d="M10 2.5v1.8M10 15.7v1.8M2.5 10h1.8M15.7 10h1.8M4.7 4.7l1.3 1.3M14 14l1.3 1.3M15.3 4.7L14 6M6 14l-1.3 1.3"
+                    d="M10 2.6v1.7M10 15.7v1.7M2.6 10h1.7M15.7 10h1.7M4.8 4.8l1.2 1.2M14 14l1.2 1.2M15.2 4.8 14 6M6 14l-1.2 1.2"
                     stroke="currentColor"
                     stroke-width="1.6"
                     stroke-linecap="round"
@@ -142,18 +124,18 @@
             <button
               id="print-btn"
               type="button"
-              class="icon-btn print-btn"
+              class="ghost-btn print-btn"
               aria-label="Print or save PDF"
-              title="Print / Save PDF"
+              title="Print or save PDF"
             >
               <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
                 <path
-                  d="M6 7V3h8v4M5 14H3.5A1.5 1.5 0 0 1 2 12.5v-4A1.5 1.5 0 0 1 3.5 7h13A1.5 1.5 0 0 1 18 8.5v4a1.5 1.5 0 0 1-1.5 1.5H15"
+                  d="M6 7V3.2h8V7M5 13.8H3.8A1.3 1.3 0 0 1 2.5 12.5v-4A1.5 1.5 0 0 1 4 7h12a1.5 1.5 0 0 1 1.5 1.5v4a1.3 1.3 0 0 1-1.3 1.3H15"
                   stroke="currentColor"
-                  stroke-width="1.6"
+                  stroke-width="1.55"
                   stroke-linejoin="round"
                 />
-                <rect x="5" y="11" width="10" height="6" stroke="currentColor" stroke-width="1.6" />
+                <rect x="5.2" y="10.8" width="9.6" height="6" stroke="currentColor" stroke-width="1.55" />
               </svg>
               <span class="btn-label">Print</span>
             </button>
@@ -162,28 +144,36 @@
       </div>
     </header>
 
-    <nav class="pillar-nav-wrap" id="pillar-nav-wrap" aria-label="Briefing sections">
-      <div class="header-inner">
-        <div id="pillar-nav" class="pillar-nav"></div>
+    <nav class="section-nav-wrap" id="pillar-nav-wrap" aria-label="Briefing sections">
+      <div class="container">
+        <div id="pillar-nav" class="section-nav"></div>
       </div>
     </nav>
 
-    <div id="search-status" class="search-status" role="status" aria-live="polite" hidden></div>
+    <div id="search-status" class="container search-status" role="status" aria-live="polite" hidden></div>
 
-    <main id="brief-content" class="page-shell">
-      <div class="editorial-hero" id="editorial-hero">
-        <p class="hero-kicker">India Primary • US &amp; Global Cues • 1:00 PM IST Edition</p>
-        <h1 id="hero-title" class="hero-title">CA Daily Brief</h1>
-        <p id="hero-subtitle" class="hero-subtitle"></p>
-      </div>
+    <main id="brief-content" class="container main-shell">
+      <header class="edition-hero" id="editorial-hero">
+        <div class="edition-meta" id="issue-meta">
+          <span id="meta-date">Loading issue…</span>
+          <span class="dot" aria-hidden="true">/</span>
+          <span id="meta-readtime">— min read</span>
+          <span class="dot meta-words-sep" aria-hidden="true">/</span>
+          <span id="meta-words" class="meta-words">— words</span>
+          <span class="dot meta-updated-sep" aria-hidden="true">/</span>
+          <span id="meta-updated" class="meta-updated">Updated —</span>
+        </div>
+        <h1 id="hero-title" class="edition-title">Morning Briefing</h1>
+        <p id="hero-subtitle" class="edition-dek"></p>
+      </header>
 
-      <article id="issue-article" class="issue-article" aria-label="Daily briefing content">
-        <p class="loading-state">Loading today’s Chartered Accountant briefing…</p>
+      <article id="issue-article" class="article-flow" aria-label="Daily briefing content">
+        <p class="loading-state">Loading today’s briefing…</p>
       </article>
 
       <details id="sources-drawer" class="sources-drawer" hidden>
         <summary class="sources-summary">
-          <span class="sources-title">Verified Web Sources &amp; Official Feeds</span>
+          <span>Verified sources and official feeds</span>
           <span id="sources-count" class="sources-count">0</span>
         </summary>
         <div class="sources-body">
@@ -192,14 +182,12 @@
       </details>
 
       <footer class="site-footer">
-        <div class="footer-inner">
-          <p>
-            <strong>CA Daily Brief</strong> — Automated daily intelligence published at 1:00 PM IST.
-            Figures and statutory references are cross-checked from official RBI, SEBI, Federal Reserve,
-            and cited web sources; verify primary notifications before filing or issuing opinions.
-          </p>
-          <p class="footer-meta" id="footer-model"></p>
-        </div>
+        <p>
+          <strong>CA Daily Brief</strong> publishes automatically at 1:00 PM IST from official RBI,
+          SEBI, Federal Reserve, and cited news feeds. Verify primary notifications before filing or
+          issuing client opinions.
+        </p>
+        <p class="footer-meta" id="footer-model"></p>
       </footer>
     </main>
 
@@ -215,14 +203,13 @@
         <path
           d="M10 15V5M5.5 9.5 10 5l4.5 4.5"
           stroke="currentColor"
-          stroke-width="1.8"
+          stroke-width="1.7"
           stroke-linecap="round"
           stroke-linejoin="round"
         />
       </svg>
     </button>
 
-    <!-- Synchronous JS archive load so file:// works without CORS errors -->
     <script src="data/issues.js"></script>
     <script src="app.js"></script>
   </body>

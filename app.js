@@ -33,7 +33,7 @@
   let activeIssue = null;
   let scrollSpyObserver = null;
 
-  /* ---------------- Theme toggle (Modern Web Guidance pattern) ---------------- */
+  /* ---------------- Theme toggle ---------------- */
   const colorMeta = document.querySelector('meta[name="color-scheme"]');
   const systemDarkMQ = window.matchMedia("(prefers-color-scheme: dark)");
 
@@ -52,16 +52,12 @@
   }
 
   function getRenderedScheme() {
-    const stored = getStoredScheme();
-    if (stored) return stored;
-    return systemDarkMQ.matches ? "dark" : "light";
+    return getStoredScheme() || (systemDarkMQ.matches ? "dark" : "light");
   }
 
   el.themeToggle.addEventListener("click", () => {
-    const currentRendered = getRenderedScheme();
-    const target = currentRendered === "dark" ? "light" : "dark";
+    const target = getRenderedScheme() === "dark" ? "light" : "dark";
     const systemPref = systemDarkMQ.matches ? "dark" : "light";
-
     try {
       if (target === systemPref) {
         localStorage.removeItem("color-scheme");
@@ -76,12 +72,10 @@
   });
 
   window.addEventListener("storage", (event) => {
-    if (event.key === "color-scheme") {
-      applyScheme(event.newValue);
-    }
+    if (event.key === "color-scheme") applyScheme(event.newValue);
   });
 
-  /* ---------------- Progress bar fallback (when animation-timeline unsupported) ---------------- */
+  /* ---------------- Reading progress fallback ---------------- */
   if (!window.CSS || !CSS.supports("animation-timeline", "scroll()")) {
     const updateProgress = () => {
       const scrollable = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
@@ -93,7 +87,47 @@
     updateProgress();
   }
 
-  /* ---------------- Safe HTML / Markdown helpers ---------------- */
+  /* ---------------- Sticky offset sync + mobile search + back-to-top ---------------- */
+  const mobileMQ = window.matchMedia("(max-width: 720px)");
+
+  function syncStickyOffsets() {
+    const headerH = mobileMQ.matches ? 0 : (el.siteHeader?.offsetHeight || 0);
+    const navH = el.pillarNavWrap?.offsetHeight || 0;
+    document.documentElement.style.setProperty("--header-h", `${headerH}px`);
+    document.documentElement.style.setProperty("--header-offset", `${headerH + navH + 14}px`);
+  }
+
+  if (typeof ResizeObserver === "function") {
+    const ro = new ResizeObserver(syncStickyOffsets);
+    if (el.siteHeader) ro.observe(el.siteHeader);
+    if (el.pillarNavWrap) ro.observe(el.pillarNavWrap);
+  }
+  window.addEventListener("resize", syncStickyOffsets, { passive: true });
+  syncStickyOffsets();
+
+  if (el.searchToggle && el.searchBox) {
+    el.searchToggle.addEventListener("click", () => {
+      const opening = !el.searchBox.classList.contains("is-open");
+      el.searchBox.classList.toggle("is-open", opening);
+      el.searchToggle.setAttribute("aria-expanded", String(opening));
+      if (opening) el.searchInput.focus();
+      syncStickyOffsets();
+    });
+  }
+
+  if (el.backToTop) {
+    const toggleBackToTop = () => {
+      el.backToTop.hidden = window.scrollY < 450;
+    };
+    window.addEventListener("scroll", toggleBackToTop, { passive: true });
+    toggleBackToTop();
+    el.backToTop.addEventListener("click", () => {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+    });
+  }
+
+  /* ---------------- Safe HTML / Markdown parsing ---------------- */
   function escapeHtml(text) {
     return String(text)
       .replace(/&/g, "&amp;")
@@ -105,14 +139,10 @@
 
   function sanitizeUrl(rawUrl) {
     const trimmed = String(rawUrl || "").trim();
-    if (/^(https?:\/\/|mailto:)/i.test(trimmed)) {
-      return trimmed;
-    }
-    return "#";
+    return /^(https?:\/\/|mailto:)/i.test(trimmed) ? trimmed : "#";
   }
 
   function renderInline(raw) {
-    // Extract safe markdown links before escaping
     const placeholders = [];
     let text = String(raw || "").replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, url) => {
       const safe = sanitizeUrl(url);
@@ -126,7 +156,6 @@
     text = text.replace(/`([^`]+)`/g, "<code>$1</code>");
     text = text.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
     text = text.replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, "<em>$1</em>");
-
     return text.replace(/\u0000LINK(\d+)\u0000/g, (_, idx) => placeholders[Number(idx)] || "");
   }
 
@@ -139,15 +168,19 @@
   }
 
   function shortNavLabel(heading) {
-    if (/^at a glance/i.test(heading)) return "At a Glance";
+    if (/^at a glance/i.test(heading)) return "At a glance";
     if (/^deep-dive spotlight/i.test(heading)) return "Spotlight";
-    if (/^1\.\s*macro/i.test(heading)) return "1. Macro";
-    if (/^2\.\s*micro/i.test(heading)) return "2. Markets";
-    if (/^3\.\s*ca regulatory/i.test(heading)) return "3. Tax & Reg";
-    if (/^4\.\s*accounting/i.test(heading)) return "4. Standards";
-    if (/^5\.\s*real estate/i.test(heading)) return "5. Real Estate";
-    if (/^7-day compliance/i.test(heading)) return "7-Day Calendar";
-    return heading.length > 22 ? heading.slice(0, 20).trim() + "…" : heading;
+    if (/^1\.\s*macro/i.test(heading)) return "Macro";
+    if (/^2\.\s*micro/i.test(heading)) return "Markets";
+    if (/^3\.\s*ca regulatory/i.test(heading)) return "Tax & reg";
+    if (/^4\.\s*accounting/i.test(heading)) return "Standards";
+    if (/^5\.\s*real estate/i.test(heading)) return "Real estate";
+    if (/^7-day compliance/i.test(heading)) return "Calendar";
+    return heading.length > 20 ? heading.slice(0, 18).trim() + "…" : heading;
+  }
+
+  function isHr(line) {
+    return /^(-{3,}|\*{3,}|_{3,})$/.test(line.trim());
   }
 
   function isTableSeparator(line) {
@@ -161,49 +194,75 @@
     return trimmed.split("|").map((cell) => cell.trim());
   }
 
-  function renderTableHtml(headerCells, bodyRows, captionText, tableId) {
-    const captionId = `${tableId}-caption`;
-    const styleVars = headerCells
-      .map((h, i) => `--col-${i + 1}: "${h.replace(/"/g, '\\"')}";`)
-      .join(" ");
-    const thead = headerCells
-      .map((h) => `<th scope="col">${renderInline(h)}</th>`)
+  function stripBold(text) {
+    return String(text || "").replace(/\*\*/g, "").trim();
+  }
+
+  /* Bespoke renderers for At a Glance ledger and 7-Day Compliance Timeline */
+  function renderGlanceLedger(headerCells, rows) {
+    const heads = headerCells.map((h) => `<div>${escapeHtml(h)}</div>`).join("");
+    const body = rows
+      .map((cells) => {
+        const [pillar = "", dev = "", metric = "", impact = ""] = cells;
+        return `
+          <div class="glance-row">
+            <div class="glance-pillar">${escapeHtml(stripBold(pillar))}</div>
+            <div class="glance-dev">${renderInline(dev)}</div>
+            <div class="glance-metric">${renderInline(metric)}</div>
+            <div class="glance-impact">${renderInline(impact)}</div>
+          </div>
+        `;
+      })
       .join("");
-    const tbody = bodyRows
+    return `<div class="glance-list"><div class="glance-row glance-head" aria-hidden="true">${heads}</div>${body}</div>`;
+  }
+
+  function renderComplianceTimeline(rows) {
+    const items = rows
+      .map((cells) => {
+        const [date = "", org = "", event = "", why = ""] = cells;
+        return `
+          <li class="timeline-item">
+            <div class="timeline-date">${escapeHtml(stripBold(date))}</div>
+            <div class="timeline-rail" aria-hidden="true"><span class="timeline-dot"></span></div>
+            <div class="timeline-body">
+              <div class="timeline-org">${escapeHtml(stripBold(org))}</div>
+              <div class="timeline-event">${renderInline(event)}</div>
+              ${why ? `<div class="timeline-why">${renderInline(why)}</div>` : ""}
+            </div>
+          </li>
+        `;
+      })
+      .join("");
+    return `<ol class="timeline">${items}</ol>`;
+  }
+
+  function renderGenericTable(headerCells, rows) {
+    const thead = headerCells.map((h) => `<th scope="col">${renderInline(h)}</th>`).join("");
+    const tbody = rows
       .map((cells) => {
         const padded = headerCells.map((_, i) => cells[i] ?? "");
         return (
           "<tr>" +
           padded
             .map((cell, i) =>
-              i === 0
-                ? `<th scope="row">${renderInline(cell)}</th>`
-                : `<td>${renderInline(cell)}</td>`
+              i === 0 ? `<th scope="row">${renderInline(cell)}</th>` : `<td>${renderInline(cell)}</td>`
             )
             .join("") +
           "</tr>"
         );
       })
       .join("");
-
-    return `
-      <div tabindex="0" role="region" aria-labelledby="${captionId}" class="table-wrapper">
-        <table class="brief-table" style="${escapeHtml(styleVars)}">
-          <caption id="${captionId}" class="visually-hidden">${escapeHtml(captionText)}</caption>
-          <thead><tr>${thead}</tr></thead>
-          <tbody>${tbody}</tbody>
-        </table>
-      </div>
-    `;
+    return `<div tabindex="0" role="region" class="table-wrapper"><table class="brief-table"><thead><tr>${thead}</tr></thead><tbody>${tbody}</tbody></table></div>`;
   }
 
-  function renderMarkdownBlocks(lines, idPrefix) {
+  function renderMarkdownBlocks(lines, sectionKind) {
     const out = [];
     let i = 0;
 
     while (i < lines.length) {
       const line = lines[i].trim();
-      if (!line) {
+      if (!line || isHr(line)) {
         i += 1;
         continue;
       }
@@ -217,7 +276,13 @@
           rows.push(splitTableRow(lines[i]));
           i += 1;
         }
-        out.push(renderTableHtml(headers, rows, idPrefix.replace(/-/g, " "), `${idPrefix}-tbl-${i}`));
+        if (sectionKind === "glance" && headers.length >= 4) {
+          out.push(renderGlanceLedger(headers, rows));
+        } else if (sectionKind === "calendar" && headers.length >= 3) {
+          out.push(renderComplianceTimeline(rows));
+        } else {
+          out.push(renderGenericTable(headers, rows));
+        }
         continue;
       }
 
@@ -229,6 +294,17 @@
           i += 1;
         }
         out.push(`<blockquote class="brief-callout">${renderInline(quoteLines.join(" "))}</blockquote>`);
+        continue;
+      }
+
+      // Ordered list
+      if (/^\d+\.\s+/.test(line)) {
+        const items = [];
+        while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
+          items.push(`<li>${renderInline(lines[i].trim().replace(/^\d+\.\s+/, ""))}</li>`);
+          i += 1;
+        }
+        out.push(`<ol>${items.join("")}</ol>`);
         continue;
       }
 
@@ -248,7 +324,10 @@
       while (
         i < lines.length &&
         lines[i].trim() &&
+        !isHr(lines[i].trim()) &&
         !/^[-*]\s+/.test(lines[i].trim()) &&
+        !/^\d+\.\s+/.test(lines[i].trim()) &&
+        !/^>\s?/.test(lines[i].trim()) &&
         !/^###\s+/.test(lines[i].trim()) &&
         !(lines[i].trim().includes("|") && i + 1 < lines.length && isTableSeparator(lines[i + 1]))
       ) {
@@ -268,29 +347,26 @@
     let current = { heading: "", lines: [] };
 
     for (const raw of bodyLines) {
+      if (isHr(raw.trim())) continue;
       const m = raw.trim().match(/^###\s+(.+)$/);
       if (m) {
-        if (current.heading || current.lines.some((l) => l.trim())) {
-          subs.push(current);
-        }
+        if (current.heading || current.lines.some((l) => l.trim())) subs.push(current);
         current = { heading: m[1].trim(), lines: [] };
       } else {
         current.lines.push(raw);
       }
     }
-    if (current.heading || current.lines.some((l) => l.trim())) {
-      subs.push(current);
-    }
+    if (current.heading || current.lines.some((l) => l.trim())) subs.push(current);
 
     const displayTitle = sectionTitle.replace(/^Deep-Dive Spotlight:\s*/i, "").trim();
     const cardsHtml = subs
       .filter((s) => s.heading)
-      .map((s, idx) => {
+      .map((s) => {
         const isPlaybook = /playbook/i.test(s.heading);
         return `
           <div class="spotlight-sub ${isPlaybook ? "spotlight-sub-playbook" : ""}">
             <h3>${escapeHtml(s.heading)}</h3>
-            ${renderMarkdownBlocks(s.lines, `${sectionId}-sub-${idx}`)}
+            ${renderMarkdownBlocks(s.lines, "spotlight")}
           </div>
         `;
       })
@@ -298,14 +374,14 @@
 
     const leadLines = subs.filter((s) => !s.heading).flatMap((s) => s.lines);
     const leadHtml = leadLines.some((l) => l.trim())
-      ? `<div class="brief-prose">${renderMarkdownBlocks(leadLines, `${sectionId}-lead`)}</div>`
+      ? `<div class="brief-prose">${renderMarkdownBlocks(leadLines, "spotlight")}</div>`
       : "";
 
     return `
-      <section id="${sectionId}" class="brief-section section-spotlight" tabindex="-1" data-section-title="${escapeHtml(sectionTitle)}">
+      <section id="${sectionId}" class="brief-section section-spotlight" tabindex="-1">
         <h2 class="section-heading">
-          <span class="pillar-tag">Deep-Dive Spotlight</span>
-          <span>${escapeHtml(displayTitle || sectionTitle)}</span>
+          <span class="spotlight-kicker">Deep-Dive Spotlight</span>
+          ${escapeHtml(displayTitle || sectionTitle)}
         </h2>
         ${leadHtml}
         <div class="spotlight-grid">${cardsHtml}</div>
@@ -314,7 +390,6 @@
   }
 
   function parseItemHeading(text) {
-    // Pattern: **Headline (Date / Ref):** or **Headline** (Date / Ref):
     const clean = text.trim().replace(/:$/, "").trim();
     const match = clean.match(/^\*\*(.+?)\*\*(?:\s*\(([^)]+)\))?:?$/);
     if (match) {
@@ -332,18 +407,13 @@
     return { title: clean.replace(/\*\*/g, ""), ref: "" };
   }
 
-  function facetClass(label) {
-    if (/key numbers|context/i.test(label)) return "facet-numbers";
-    if (/actionable|playbook|check/i.test(label)) return "facet-action";
-    return "facet-impact";
-  }
-
   function renderPillarSection(sectionTitle, bodyLines, sectionId) {
     const introLines = [];
     const items = [];
     let currentItem = null;
 
     for (const raw of bodyLines) {
+      if (isHr(raw.trim())) continue;
       const topBullet = raw.match(/^[-*]\s+(.+)$/);
       const nestedBullet = raw.match(/^\s{2,}[-*]\s+(.+)$/);
 
@@ -360,26 +430,25 @@
     }
     if (currentItem) items.push(currentItem);
 
-    const introHtml = introLines.some((l) => l.trim())
-      ? `<div class="brief-prose section-intro">${renderMarkdownBlocks(introLines, `${sectionId}-intro`)}</div>`
-      : "";
-
     const pillarMatch = sectionTitle.match(/^(\d+)\.\s*(.+)$/);
     const headingHtml = pillarMatch
-      ? `<h2 class="section-heading"><span class="pillar-tag">Pillar ${escapeHtml(pillarMatch[1])}</span><span>${escapeHtml(pillarMatch[2])}</span></h2>`
+      ? `<h2 class="section-heading"><span class="section-num">${escapeHtml(pillarMatch[1])}.</span><span>${escapeHtml(pillarMatch[2])}</span></h2>`
       : `<h2 class="section-heading">${escapeHtml(sectionTitle)}</h2>`;
 
-    // Fallback to plain prose if no structured bullet items were found
+    const introHtml = introLines.some((l) => l.trim())
+      ? `<div class="brief-prose section-intro">${renderMarkdownBlocks(introLines, "pillar")}</div>`
+      : "";
+
     if (!items.length) {
       return `
-        <section id="${sectionId}" class="brief-section" tabindex="-1" data-section-title="${escapeHtml(sectionTitle)}">
+        <section id="${sectionId}" class="brief-section" tabindex="-1">
           ${headingHtml}
-          <div class="brief-prose">${renderMarkdownBlocks(bodyLines, sectionId)}</div>
+          <div class="brief-prose">${renderMarkdownBlocks(bodyLines, "pillar")}</div>
         </section>
       `;
     }
 
-    const cards = items
+    const entries = items
       .map((item) => {
         const { title, ref } = parseItemHeading(item.header);
         const facetsHtml = item.bullets
@@ -388,12 +457,8 @@
             if (m) {
               const label = m[1].replace(/:$/, "").trim();
               const content = m[2].trim();
-              return `
-                <div class="facet ${facetClass(label)}">
-                  <span class="facet-label">${escapeHtml(label)}</span>
-                  <span>${renderInline(content)}</span>
-                </div>
-              `;
+              const isAction = /actionable|playbook|check/i.test(label);
+              return `<div class="facet ${isAction ? "facet-action" : ""}"><span class="facet-label">${escapeHtml(label)}:</span> ${renderInline(content)}</div>`;
             }
             return `<div class="facet">${renderInline(b)}</div>`;
           })
@@ -404,22 +469,22 @@
           : "";
 
         return `
-          <article class="item-card">
-            <div class="item-headline-row">
-              <h3 class="item-headline">${renderInline(title)}</h3>
-              ${ref ? `<span class="item-ref">${escapeHtml(ref)}</span>` : ""}
+          <article class="entry">
+            <div class="entry-rail">${ref ? escapeHtml(ref) : "Briefing note"}</div>
+            <div class="entry-body">
+              <h3 class="entry-title">${renderInline(title)}</h3>
+              <div class="entry-facets">${facetsHtml}${extraHtml}</div>
             </div>
-            <div class="item-facets">${facetsHtml}${extraHtml}</div>
           </article>
         `;
       })
       .join("");
 
     return `
-      <section id="${sectionId}" class="brief-section section-pillar" tabindex="-1" data-section-title="${escapeHtml(sectionTitle)}">
+      <section id="${sectionId}" class="brief-section" tabindex="-1">
         ${headingHtml}
         ${introHtml}
-        <div class="pillar-items">${cards}</div>
+        <div class="pillar-items">${entries}</div>
       </section>
     `;
   }
@@ -437,9 +502,8 @@
       } else if (current) {
         current.lines.push(line);
       } else if (line.startsWith(">")) {
-        // Keep leading sample/editorial note cleanly inside hero-level callout without adding an "Overview" nav tab
         current = { title: "", lines: [line], hideInNav: true };
-      } else if (line.trim() && !line.startsWith("# ")) {
+      } else if (line.trim() && !line.startsWith("# ") && !isHr(line.trim())) {
         current = { title: "Overview", lines: [line] };
       }
     }
@@ -449,40 +513,29 @@
       const id = `sec-${idx + 1}-${slugify(sec.title) || "section"}`;
 
       if (/^deep-dive spotlight/i.test(sec.title)) {
-        return {
-          id,
-          navLabel: shortNavLabel(sec.title),
-          hideInNav: false,
-          html: renderSpotlightSection(sec.title, sec.lines, id),
-        };
+        return { id, navLabel: shortNavLabel(sec.title), hideInNav: false, html: renderSpotlightSection(sec.title, sec.lines, id) };
       }
-
       if (/^[1-5]\.\s+/.test(sec.title)) {
-        return {
-          id,
-          navLabel: shortNavLabel(sec.title),
-          hideInNav: false,
-          html: renderPillarSection(sec.title, sec.lines, id),
-        };
+        return { id, navLabel: shortNavLabel(sec.title), hideInNav: false, html: renderPillarSection(sec.title, sec.lines, id) };
+      }
+      if (sec.hideInNav) {
+        return { id, navLabel: "", hideInNav: true, html: `<div class="brief-lead-callout">${renderMarkdownBlocks(sec.lines, "lead")}</div>` };
       }
 
-      if (sec.hideInNav) {
-        return {
-          id,
-          navLabel: "",
-          hideInNav: true,
-          html: `<div class="brief-section brief-lead-callout">${renderMarkdownBlocks(sec.lines, id)}</div>`,
-        };
-      }
+      const kind = /^at a glance/i.test(sec.title)
+        ? "glance"
+        : /^7-day compliance/i.test(sec.title)
+          ? "calendar"
+          : "generic";
 
       return {
         id,
         navLabel: shortNavLabel(sec.title),
         hideInNav: false,
         html: `
-          <section id="${id}" class="brief-section" tabindex="-1" data-section-title="${escapeHtml(sec.title)}">
+          <section id="${id}" class="brief-section" tabindex="-1">
             <h2 class="section-heading">${escapeHtml(sec.title)}</h2>
-            <div class="brief-prose">${renderMarkdownBlocks(sec.lines, id)}</div>
+            ${renderMarkdownBlocks(sec.lines, kind)}
           </section>
         `,
       };
@@ -492,7 +545,7 @@
     buildQuickJumpNav(renderedSections.filter((s) => !s.hideInNav));
   }
 
-  /* ---------------- Quick-jump nav + scrollspy ---------------- */
+  /* ---------------- Scrollspy nav ---------------- */
   function buildQuickJumpNav(sections) {
     el.pillarNav.innerHTML = sections
       .map(
@@ -507,9 +560,7 @@
     }
 
     const links = Array.from(el.pillarNav.querySelectorAll("a"));
-    const sectionEls = sections
-      .map((s) => document.getElementById(s.id))
-      .filter(Boolean);
+    const sectionEls = sections.map((s) => document.getElementById(s.id)).filter(Boolean);
 
     if (window.CSS && CSS.supports("scroll-target-group", "auto")) {
       const syncAriaCurrent = () => {
@@ -528,7 +579,6 @@
       return;
     }
 
-    // Fallback for browsers without scroll-target-group (Firefox/Safari)
     if (links[0]) links[0].classList.add("target-current");
     scrollSpyObserver = new IntersectionObserver(
       (entries) => {
@@ -561,7 +611,7 @@
       return;
     }
 
-    el.sourcesCount.textContent = String(valid.length);
+    el.sourcesCount.textContent = `${valid.length} links`;
     el.sourcesList.innerHTML = valid
       .map((src) => {
         let domain = "";
@@ -583,10 +633,9 @@
     el.sourcesDrawer.hidden = false;
   }
 
-  /* ---------------- Search / filter with safe text-node highlighting ---------------- */
+  /* ---------------- Filter / search with safe text-node highlights ---------------- */
   function clearHighlights(root) {
-    const marks = root.querySelectorAll("mark.search-hit");
-    marks.forEach((mark) => {
+    root.querySelectorAll("mark.search-hit").forEach((mark) => {
       const parent = mark.parentNode;
       if (!parent) return;
       parent.replaceChild(document.createTextNode(mark.textContent || ""), mark);
@@ -604,7 +653,6 @@
         return NodeFilter.FILTER_ACCEPT;
       },
     });
-
     const textNodes = [];
     let current;
     while ((current = walker.nextNode())) textNodes.push(current);
@@ -630,7 +678,6 @@
       if (cursor < text.length) frag.appendChild(document.createTextNode(text.slice(cursor)));
       node.parentNode.replaceChild(frag, node);
     }
-
     return hitCount;
   }
 
@@ -640,11 +687,11 @@
     clearHighlights(el.article);
 
     const sections = Array.from(el.article.querySelectorAll(".brief-section"));
-    const cards = Array.from(el.article.querySelectorAll(".item-card"));
+    const entries = Array.from(el.article.querySelectorAll(".entry"));
 
     if (!query) {
       sections.forEach((s) => s.classList.remove("section-is-hidden"));
-      cards.forEach((c) => c.classList.remove("is-filtered-out"));
+      entries.forEach((e) => e.classList.remove("is-filtered-out"));
       el.searchStatus.hidden = true;
       return;
     }
@@ -653,18 +700,17 @@
     let visibleSections = 0;
 
     sections.forEach((sec) => {
-      const secCards = Array.from(sec.querySelectorAll(".item-card"));
-      if (secCards.length) {
-        let cardMatches = 0;
-        secCards.forEach((card) => {
-          const hit = card.textContent.toLowerCase().includes(q);
-          card.classList.toggle("is-filtered-out", !hit);
-          if (hit) cardMatches += 1;
+      const secEntries = Array.from(sec.querySelectorAll(".entry"));
+      if (secEntries.length) {
+        let matches = 0;
+        secEntries.forEach((entry) => {
+          const hit = entry.textContent.toLowerCase().includes(q);
+          entry.classList.toggle("is-filtered-out", !hit);
+          if (hit) matches += 1;
         });
-        const introHit = sec.querySelector(".section-intro")?.textContent.toLowerCase().includes(q);
-        const showSec = cardMatches > 0 || Boolean(introHit);
-        sec.classList.toggle("section-is-hidden", !showSec);
-        if (showSec) visibleSections += 1;
+        const show = matches > 0;
+        sec.classList.toggle("section-is-hidden", !show);
+        if (show) visibleSections += 1;
       } else {
         const hit = sec.textContent.toLowerCase().includes(q);
         sec.classList.toggle("section-is-hidden", !hit);
@@ -676,8 +722,8 @@
     el.searchStatus.hidden = false;
     el.searchStatus.textContent =
       totalHits > 0
-        ? `Showing ${totalHits} match${totalHits === 1 ? "" : "es"} across ${visibleSections} section${visibleSections === 1 ? "" : "s"} for “${query}”.`
-        : `No matches found for “${query}” in this briefing.`;
+        ? `${totalHits} match${totalHits === 1 ? "" : "es"} across ${visibleSections} section${visibleSections === 1 ? "" : "s"} for “${query}”.`
+        : `No matches found for “${query}”.`;
   }
 
   let searchTimer = null;
@@ -695,6 +741,7 @@
   document.addEventListener("keydown", (event) => {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
       event.preventDefault();
+      if (el.searchBox) el.searchBox.classList.add("is-open");
       el.searchInput.focus();
       el.searchInput.select();
     } else if (event.key === "Escape" && document.activeElement === el.searchInput && el.searchInput.value) {
@@ -703,73 +750,22 @@
     }
   });
 
-  /* ---------------- Dynamic sticky bar offsets + mobile search toggle + back-to-top ---------------- */
-  const mobileMQ = window.matchMedia("(max-width: 720px)");
-
-  function syncStickyOffsets() {
-    const headerH = mobileMQ.matches ? 0 : (el.siteHeader?.offsetHeight || 0);
-    const navH = el.pillarNavWrap?.offsetHeight || 0;
-    document.documentElement.style.setProperty("--header-h", `${headerH}px`);
-    document.documentElement.style.setProperty("--header-offset", `${headerH + navH + 12}px`);
-  }
-
-  if (typeof ResizeObserver === "function") {
-    const ro = new ResizeObserver(syncStickyOffsets);
-    if (el.siteHeader) ro.observe(el.siteHeader);
-    if (el.pillarNavWrap) ro.observe(el.pillarNavWrap);
-  }
-  window.addEventListener("resize", syncStickyOffsets, { passive: true });
-  syncStickyOffsets();
-
-  if (el.searchToggle && el.searchBox) {
-    el.searchToggle.addEventListener("click", () => {
-      const opening = !el.searchBox.classList.contains("is-open");
-      el.searchBox.classList.toggle("is-open", opening);
-      el.searchToggle.setAttribute("aria-expanded", String(opening));
-      if (opening) {
-        el.searchInput.focus();
-      }
-      syncStickyOffsets();
-    });
-  }
-
-  if (el.backToTop) {
-    const toggleBackToTop = () => {
-      el.backToTop.hidden = window.scrollY < 450;
-    };
-    window.addEventListener("scroll", toggleBackToTop, { passive: true });
-    toggleBackToTop();
-    el.backToTop.addEventListener("click", () => {
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
-    });
-  }
-
   /* ---------------- Print button ---------------- */
   el.printBtn.addEventListener("click", () => {
     const wasOpen = el.sourcesDrawer.open;
     if (!el.sourcesDrawer.hidden) el.sourcesDrawer.open = true;
     window.print();
     if (!wasOpen) {
-      window.addEventListener(
-        "afterprint",
-        () => {
-          el.sourcesDrawer.open = false;
-        },
-        { once: true }
-      );
+      window.addEventListener("afterprint", () => {
+        el.sourcesDrawer.open = false;
+      }, { once: true });
     }
   });
 
-  /* ---------------- Issue selection & rendering ---------------- */
+  /* ---------------- Render issue & archive ---------------- */
   function estimateWordCount(issue) {
-    if (typeof issue.word_count === "number" && issue.word_count > 0) {
-      return issue.word_count;
-    }
-    return String(issue.markdown || "")
-      .trim()
-      .split(/\s+/)
-      .filter(Boolean).length;
+    if (typeof issue.word_count === "number" && issue.word_count > 0) return issue.word_count;
+    return String(issue.markdown || "").trim().split(/\s+/).filter(Boolean).length;
   }
 
   function renderIssue(issue) {
@@ -792,19 +788,17 @@
     el.metaUpdated.textContent = issue.generated_at ? `Updated ${issue.generated_at}` : "Updated —";
     el.sampleBadge.hidden = !issue.is_sample;
 
-    el.heroTitle.textContent = `CA Daily Brief — ${dateLabel}`;
-    const spotlight = issue.spotlight_title || "";
-    el.heroSubtitle.textContent = spotlight
-      ? `Today’s spotlight: ${spotlight}`
-      : "India macro, markets, tax & regulatory developments, accounting standards, and real estate cues.";
+    el.heroTitle.textContent = issue.spotlight_title || `Morning Briefing — ${dateLabel}`;
+    el.heroSubtitle.textContent =
+      `Daily Chartered Accountant intelligence for ${dateLabel}: India macro, equity markets, tax & regulatory shifts, accounting standards, and property cues.`;
 
-    const providerLabel = issue.provider ? `${issue.provider} • ` : "";
-    const modelLabel = issue.model ? `Model: ${issue.model}` : "Automated daily brief";
-    el.footerModel.textContent = `${providerLabel}${modelLabel} • Issue key: ${issue.date_key || "—"}`;
+    const modelText = issue.model ? `${issue.model}` : "Automated daily brief";
+    el.footerModel.textContent = `${modelText} · Issue ${issue.date_key || "—"}`;
 
     renderBriefMarkdown(issue.markdown);
     renderSources(issue.sources);
     applySearchFilter();
+    syncStickyOffsets();
 
     if (window.location.hash && window.location.hash.length > 1) {
       const target = document.getElementById(window.location.hash.slice(1));
@@ -817,10 +811,9 @@
   function populateArchiveDropdown(selectedKey) {
     const list = issues.slice(0, 60);
     el.archiveSelect.innerHTML = "";
-
     if (!list.length) {
       const opt = document.createElement("option");
-      opt.textContent = "No archived issues";
+      opt.textContent = "No issues";
       el.archiveSelect.appendChild(opt);
       el.archiveSelect.disabled = true;
       return;
@@ -838,8 +831,7 @@
   }
 
   el.archiveSelect.addEventListener("change", () => {
-    const key = el.archiveSelect.value;
-    const found = issues.find((i) => i.date_key === key);
+    const found = issues.find((i) => i.date_key === el.archiveSelect.value);
     if (found) renderIssue(found);
   });
 
@@ -849,7 +841,6 @@
     populateArchiveDropdown(initial ? initial.date_key : "");
     renderIssue(initial);
 
-    // On http(s), silently refresh from data/issues.json so GitHub Pages stays cache-fresh
     if (/^https?:$/.test(window.location.protocol)) {
       fetch("data/issues.json", { cache: "no-store" })
         .then((res) => (res.ok ? res.json() : null))
@@ -866,9 +857,7 @@
             renderIssue(fresh[0]);
           }
         })
-        .catch(() => {
-          // Offline / unavailable — keep data/issues.js content seamlessly
-        });
+        .catch(() => {});
     }
   }
 
