@@ -1,12 +1,20 @@
 #!/usr/bin/env python3
 """
-ca-daily-brief pipeline.
+ca-daily-brief pipeline — Comprehensive 30-Minute Executive Edition.
 
-Fetches official RBI, SEBI, and US Federal Reserve RSS feeds, calls either
-Google's direct Gemini API (default, free-tier friendly with Google Search
-grounding) or OpenRouter's Responses API (optional fallback with native web
-search), and updates the rolling 60-day archive in data/issues.json and
-data/issues.js.
+Fetches:
+- 8 live market benchmarks + 7-day sparklines (Yahoo Finance public JSON, zero API key)
+- 20 verified official, financial-press, tax, and Google News RSS feeds
+
+Generates a ~5,000–6,500 word (~25–30 min read) daily CA monograph in two focused
+passes so all 7 pillars, Deep-Dive Spotlight, Quick Hits Radar, and 7-Day Calendar
+receive full institutional depth without truncation:
+- Part A: At a Glance (7 rows), Deep-Dive Spotlight, Pillars 1–4
+- Part B: Pillars 5–7, Quick Hits Radar (12–15 rapid items), 7-Day Compliance Calendar
+
+Uses Google's direct Gemini API (GEMINI_API_KEY) by default (free-tier friendly,
+auto-upgrading to google_search grounding whenever billing enables it), with optional
+OpenRouter (OPENROUTER_API_KEY) fallback.
 """
 
 from __future__ import annotations
@@ -26,7 +34,6 @@ from urllib.parse import urlparse
 import feedparser
 import requests
 
-# Windows-safe timezone handling (tzdata may be absent on some Windows Python installs)
 try:
     from zoneinfo import ZoneInfo
 
@@ -41,15 +48,14 @@ ISSUES_JS_PATH = DATA_DIR / "issues.js"
 
 MAX_ARCHIVE_DAYS = 60
 RSS_TIMEOUT_SECONDS = 20
-MAX_ITEMS_PER_FEED = 12
-API_TIMEOUT_SECONDS = 180
+API_TIMEOUT_SECONDS = 240
 MAX_API_RETRIES = 4
+MAX_SOURCES_STORED = 60
 
 DEFAULT_GEMINI_MODEL = "gemini-3.8-flash"
 GEMINI_FREE_FALLBACK_MODELS = [
+    "gemini-3.6-flash",
     "gemini-3.5-flash-lite",
-    "gemini-2.5-flash",
-    "gemini-2.5-flash-lite",
 ]
 DEFAULT_OPENROUTER_MODEL = "google/gemini-3.8-flash"
 
@@ -58,73 +64,105 @@ GEMINI_API_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models"
 
 HTTP_HEADERS = {
     "User-Agent": (
-        "Mozilla/5.0 (compatible; CA-Daily-Brief/1.0; "
-        "+https://github.com/ca-daily-brief)"
+        "Mozilla/5.0 (compatible; CA-Daily-Brief/2.0; "
+        "+https://github.com/sumitmunne12-cell/ca-daily-brief)"
     ),
     "Accept": "application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8",
 }
 
-RSS_FEEDS: list[dict[str, str]] = [
+MARKET_SYMBOLS: list[dict[str, str]] = [
+    {"id": "nifty", "label": "Nifty 50", "symbol": "^NSEI", "prefix": "", "suffix": ""},
+    {"id": "sensex", "label": "Sensex", "symbol": "^BSESN", "prefix": "", "suffix": ""},
+    {"id": "sp500", "label": "S&P 500", "symbol": "^GSPC", "prefix": "", "suffix": ""},
+    {"id": "gold", "label": "Gold (oz)", "symbol": "GC=F", "prefix": "$", "suffix": ""},
+    {"id": "usdinr", "label": "USD / INR", "symbol": "INR=X", "prefix": "₹", "suffix": ""},
+    {"id": "brent", "label": "Brent Crude", "symbol": "BZ=F", "prefix": "$", "suffix": ""},
+    {"id": "us10y", "label": "US 10Y Yield", "symbol": "^TNX", "prefix": "", "suffix": "%"},
+    {"id": "dxy", "label": "DXY Index", "symbol": "DX-Y.NYB", "prefix": "", "suffix": ""},
+]
+
+# group="A" feeds Part A (Pillars 1-4 + Spotlight + Glance); group="B" feeds Part B (Pillars 5-7 + Radar + Calendar)
+RSS_FEEDS: list[dict[str, Any]] = [
+    # Primary Official Regulatory Feeds
+    {"name": "RBI Press Releases", "url": "https://rbi.org.in/pressreleases_rss.xml", "region": "India", "group": "AB", "limit": 10},
+    {"name": "RBI Notifications", "url": "https://rbi.org.in/notifications_rss.xml", "region": "India", "group": "AB", "limit": 10},
+    {"name": "SEBI Circulars & Orders", "url": "https://www.sebi.gov.in/sebirss.xml", "region": "India", "group": "AB", "limit": 12},
+    {"name": "US Federal Reserve Press Releases", "url": "https://www.federalreserve.gov/feeds/press_all.xml", "region": "US", "group": "A", "limit": 10},
+    # Premier Indian Tax & Financial Press Direct RSS
+    {"name": "TaxGuru (Tax, GST, MCA, ITAT)", "url": "https://taxguru.in/feed/", "region": "India", "group": "AB", "limit": 20},
+    {"name": "Economic Times Economy", "url": "https://economictimes.indiatimes.com/news/economy/rssfeeds/1373380680.cms", "region": "India", "group": "A", "limit": 12},
+    {"name": "Economic Times Markets", "url": "https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms", "region": "India", "group": "A", "limit": 12},
+    {"name": "Mint Economy", "url": "https://www.livemint.com/rss/economy", "region": "India", "group": "A", "limit": 10},
+    {"name": "Mint Markets", "url": "https://www.livemint.com/rss/markets", "region": "India", "group": "A", "limit": 10},
+    # Focused Topic Feeds (Google News RSS — zero API key)
     {
-        "name": "RBI Press Releases",
-        "url": "https://rbi.org.in/pressreleases_rss.xml",
-        "region": "India",
+        "name": "News: Global Macro (Fed, ECB, China, Gold, Oil)",
+        "url": "https://news.google.com/rss/search?q=(Fed+OR+ECB+OR+BoJ+OR+%22US+Treasury%22+OR+Brent+OR+%22gold+price%22+OR+China+PMI)+when:2d&hl=en-IN&gl=IN&ceid=IN:en",
+        "region": "Global", "group": "A", "limit": 12,
     },
     {
-        "name": "RBI Notifications",
-        "url": "https://rbi.org.in/notifications_rss.xml",
-        "region": "India",
+        "name": "News: FII/DII, Bonds, IPOs & Deals (M&A/PE)",
+        "url": "https://news.google.com/rss/search?q=(%22FII%22+OR+%22DII%22+OR+IPO+OR+QIP+OR+%22M%26A%22+OR+%22private+equity%22)+India+when:2d&hl=en-IN&gl=IN&ceid=IN:en",
+        "region": "India", "group": "A", "limit": 12,
     },
     {
-        "name": "SEBI Circulars & Orders",
-        "url": "https://www.sebi.gov.in/sebirss.xml",
-        "region": "India",
+        "name": "News: Direct Tax, CBDT, TDS & ITR",
+        "url": "https://news.google.com/rss/search?q=(CBDT+OR+%22Income+Tax%22+OR+TDS+OR+ITR+OR+%22Form+26AS%22+OR+%22Section+43B%22)+India+when:3d&hl=en-IN&gl=IN&ceid=IN:en",
+        "region": "India", "group": "A", "limit": 12,
     },
     {
-        "name": "US Federal Reserve Press Releases",
-        "url": "https://www.federalreserve.gov/feeds/press_all.xml",
-        "region": "US",
-    },
-    # Free public news RSS feeds (used as primary web coverage when search grounding is unavailable on free tier)
-    {
-        "name": "News: India Macro, RBI & Yields",
-        "url": "https://news.google.com/rss/search?q=(RBI+OR+G-Sec+OR+%2210-year+yield%22+OR+rupee+OR+CPI+OR+GDP)+India+when:2d&hl=en-IN&gl=IN&ceid=IN:en",
-        "region": "India",
+        "name": "News: Tax Litigation (ITAT, HC, SC, Transfer Pricing)",
+        "url": "https://news.google.com/rss/search?q=(ITAT+OR+%22High+Court%22+OR+%22Supreme+Court%22)+(%22income+tax%22+OR+%22transfer+pricing%22+OR+DTAA+OR+GST)+India+when:5d&hl=en-IN&gl=IN&ceid=IN:en",
+        "region": "India", "group": "A", "limit": 12,
     },
     {
-        "name": "News: Indian Equity Markets & FII/DII",
-        "url": "https://news.google.com/rss/search?q=(Nifty+OR+Sensex+OR+%22FII%22+OR+%22DII%22+OR+%22quarterly+earnings%22)+India+when:2d&hl=en-IN&gl=IN&ceid=IN:en",
-        "region": "India",
+        "name": "News: Indirect Tax, GST, CBIC & GSTAT",
+        "url": "https://news.google.com/rss/search?q=(GST+OR+CBIC+OR+GSTAT+OR+GSTR+OR+%22input+tax+credit%22+OR+customs+OR+DGFT)+India+when:3d&hl=en-IN&gl=IN&ceid=IN:en",
+        "region": "India", "group": "A", "limit": 12,
     },
     {
-        "name": "News: CBDT, GST, ICAI, MCA & Tax Rulings",
-        "url": "https://news.google.com/rss/search?q=(CBDT+OR+GST+OR+ICAI+OR+MCA+OR+ITAT+OR+GSTAT+OR+SEBI)+India+when:3d&hl=en-IN&gl=IN&ceid=IN:en",
-        "region": "India",
+        "name": "News: Corporate Law, MCA, Companies Act & ICAI",
+        "url": "https://news.google.com/rss/search?q=(MCA+OR+%22Companies+Act%22+OR+ICAI+OR+ROCs+OR+%22corporate+governance%22)+India+when:5d&hl=en-IN&gl=IN&ceid=IN:en",
+        "region": "India", "group": "B", "limit": 12,
     },
     {
-        "name": "News: Ind AS, IFRS, US GAAP & NFRA",
-        "url": "https://news.google.com/rss/search?q=(%22Ind+AS%22+OR+NFRA+OR+IFRS+OR+FASB+OR+ASU+OR+%22audit+standard%22)+when:7d&hl=en-IN&gl=IN&ceid=IN:en",
-        "region": "Global",
+        "name": "News: IBC, IBBI, NCLT, NCLAT & Insolvency",
+        "url": "https://news.google.com/rss/search?q=(IBC+OR+IBBI+OR+NCLT+OR+NCLAT+OR+CIRP+OR+insolvency)+India+when:5d&hl=en-IN&gl=IN&ceid=IN:en",
+        "region": "India", "group": "B", "limit": 10,
     },
     {
-        "name": "News: India & US Real Estate / REITs",
-        "url": "https://news.google.com/rss/search?q=(%22REIT%22+OR+RERA+OR+%22GCC%22+office+OR+%22multifamily%22+cap+rate)+when:4d&hl=en-IN&gl=IN&ceid=IN:en",
-        "region": "Global",
+        "name": "News: FEMA, ODI, LRS, ECB & Cross-Border",
+        "url": "https://news.google.com/rss/search?q=(FEMA+OR+ECB+OR+LRS+OR+ODI+OR+%22Enforcement+Directorate%22)+RBI+India+when:7d&hl=en-IN&gl=IN&ceid=IN:en",
+        "region": "India", "group": "B", "limit": 10,
+    },
+    {
+        "name": "News: Ind AS, NFRA, Audit Standards & CARO",
+        "url": "https://news.google.com/rss/search?q=(%22Ind+AS%22+OR+NFRA+OR+CARO+OR+%22statutory+audit%22+OR+%22internal+audit%22)+India+when:7d&hl=en-IN&gl=IN&ceid=IN:en",
+        "region": "India", "group": "B", "limit": 12,
+    },
+    {
+        "name": "News: IFRS, IASB, FASB US GAAP, PCAOB & BRSR/ESG",
+        "url": "https://news.google.com/rss/search?q=(IFRS+OR+IASB+OR+FASB+OR+PCAOB+OR+BRSR+OR+%22sustainability+disclosure%22)+when:7d&hl=en-IN&gl=IN&ceid=IN:en",
+        "region": "Global", "group": "B", "limit": 12,
+    },
+    {
+        "name": "News: Real Estate, REITs, GCC Office, RERA & US CRE",
+        "url": "https://news.google.com/rss/search?q=(REIT+OR+RERA+OR+%22GCC%22+office+OR+%22data+centre%22+OR+multifamily+OR+%22commercial+real+estate%22)+when:4d&hl=en-IN&gl=IN&ceid=IN:en",
+        "region": "Global", "group": "B", "limit": 12,
     },
 ]
 
-SYSTEM_INSTRUCTION = """You are a senior Indian Chartered Accountant, macro strategist, and financial editor writing "CA Daily Brief" — a sharp, institutional-grade 10-minute morning briefing for practicing CAs, CFOs, auditors, tax advisors, and finance leaders in India (with key US/global cross-border cues).
+SYSTEM_INSTRUCTION = """You are a senior Indian Chartered Accountant, Big-4 partner, macro strategist, and institutional financial editor authoring "CA Daily Brief — Comprehensive 30-Minute Executive Edition" for practicing CAs, CFOs, statutory auditors, tax litigators, and finance leaders in India (paired with global cross-border cues).
 
-NON-NEGOTIABLE ACCURACY RULES:
-1. Verify every figure, percentage, bps move, yield, FX rate, index close, circular number, notification reference, court citation, and effective date using live web search and the provided official RSS feed items.
-2. NEVER fabricate circular numbers, case citations, ITAT/HC/GSTAT rulings, statutory dates, index closes, or FII/DII numbers. If a specific figure cannot be verified, explicitly state "Not verified / awaiting official release" rather than guessing.
-3. Explicitly note the date of every item. On weekends or market holidays, expand the lookback window to 48-72 hours and state that clearly.
-4. Keep the total briefing between 2,000 and 2,500 words (~10-minute read). Be dense, analytical, and free of filler.
-5. Output ONLY the clean Markdown briefing following the EXACT structure specified below — no preamble, no meta-commentary, no trailing chat text."""
+NON-NEGOTIABLE STANDARDS:
+1. Verify every figure, percentage, bps move, yield, FX rate, index close, circular/notification reference, case citation, and effective date strictly against the Verified Live Market Snapshot, official RSS feeds, and web search (when enabled).
+2. NEVER fabricate circular numbers, case names, ITAT/HC/GSTAT rulings, statutory dates, index closes, or financial figures. If a metric is absent from the provided feeds, explicitly say "Not in today's feed snapshot — verify on official portal".
+3. Write with genuine institutional depth: explain financial-statement mechanics (Ind AS / AS / Income-tax Act / GST / Schedule III), valuation & covenant impacts, second-order risks, and specific audit/tax/treasury actionables.
+4. Keep every pillar headline on ONE single line with NO square brackets `[` `]` around the headline.
+5. Output ONLY clean Markdown using the EXACT section headings requested — no preamble, no meta-commentary, no trailing chat."""
 
 
 def strip_html(raw: str) -> str:
-    """Remove HTML tags and normalize whitespace for RSS summaries."""
     if not raw:
         return ""
     cleaned = re.sub(r"<[^>]+>", " ", raw)
@@ -133,7 +171,6 @@ def strip_html(raw: str) -> str:
 
 
 def format_entry_date(entry: Any) -> str:
-    """Extract a readable date string from a feedparser entry."""
     parsed = entry.get("published_parsed") or entry.get("updated_parsed")
     if parsed:
         try:
@@ -141,74 +178,12 @@ def format_entry_date(entry: Any) -> str:
             return dt.strftime("%Y-%m-%d %H:%M IST")
         except Exception:
             pass
-    return str(entry.get("published") or entry.get("updated") or "Date unspecified").strip()
-
-
-def fetch_rss_feeds() -> tuple[list[dict[str, Any]], list[dict[str, str]]]:
-    """Fetch all official regulatory RSS feeds with per-feed fault tolerance."""
-    feed_sections: list[dict[str, Any]] = []
-    rss_sources: list[dict[str, str]] = []
-
-    for feed in RSS_FEEDS:
-        items: list[dict[str, str]] = []
-        error_msg = ""
-        try:
-            resp = requests.get(
-                feed["url"],
-                headers=HTTP_HEADERS,
-                timeout=RSS_TIMEOUT_SECONDS,
-            )
-            resp.raise_for_status()
-            parsed = feedparser.parse(resp.content)
-            for entry in parsed.entries[:MAX_ITEMS_PER_FEED]:
-                title = strip_html(str(entry.get("title", "")))
-                link = str(entry.get("link", "")).strip()
-                summary = strip_html(str(entry.get("summary", "") or entry.get("description", "")))
-                if len(summary) > 320:
-                    summary = summary[:317].rstrip() + "..."
-                if not title:
-                    continue
-                item = {
-                    "title": title,
-                    "published": format_entry_date(entry),
-                    "link": link,
-                    "summary": summary,
-                }
-                items.append(item)
-                if link and link.startswith(("http://", "https://")):
-                    rss_sources.append({"title": f"{feed['name']}: {title}", "url": link})
-        except Exception as exc:
-            error_msg = f"{type(exc).__name__}: {exc}"
-            print(f"[WARN] Failed to fetch {feed['name']} ({feed['url']}): {error_msg}", file=sys.stderr)
-
-        print(f"[INFO] {feed['name']}: {len(items)} items fetched" + (" (with error)" if error_msg else ""))
-        feed_sections.append(
-            {
-                "name": feed["name"],
-                "region": feed["region"],
-                "url": feed["url"],
-                "items": items,
-                "error": error_msg,
-            }
-        )
-
-    return feed_sections, rss_sources
-
-
-MARKET_SYMBOLS: list[dict[str, str]] = [
-    {"id": "nifty", "label": "Nifty 50", "symbol": "^NSEI", "prefix": "", "suffix": "", "decimals": "2"},
-    {"id": "sensex", "label": "Sensex", "symbol": "^BSESN", "prefix": "", "suffix": "", "decimals": "2"},
-    {"id": "usdinr", "label": "USD / INR", "symbol": "INR=X", "prefix": "₹", "suffix": "", "decimals": "2"},
-    {"id": "brent", "label": "Brent Crude", "symbol": "BZ=F", "prefix": "$", "suffix": "", "decimals": "2"},
-    {"id": "us10y", "label": "US 10Y Yield", "symbol": "^TNX", "prefix": "", "suffix": "%", "decimals": "2"},
-    {"id": "dxy", "label": "DXY Index", "symbol": "DX-Y.NYB", "prefix": "", "suffix": "", "decimals": "2"},
-]
+    return str(entry.get("published") or entry.get("updated") or "Recent").strip()
 
 
 def fetch_market_pulse() -> list[dict[str, Any]]:
-    """Fetch free public 7-day market quotes & sparklines from Yahoo Finance (no API key required)."""
     pulse: list[dict[str, Any]] = []
-    headers = {"User-Agent": "Mozilla/5.0 (compatible; CA-Daily-Brief/1.0)"}
+    headers = {"User-Agent": "Mozilla/5.0 (compatible; CA-Daily-Brief/2.0)"}
 
     for item in MARKET_SYMBOLS:
         url = f"https://query1.finance.yahoo.com/v8/finance/chart/{item['symbol']}?range=10d&interval=1d"
@@ -229,7 +204,6 @@ def fetch_market_pulse() -> list[dict[str, Any]]:
             chg = round(price - prev, 2)
             chg_pct = round((chg / prev) * 100, 2) if prev else 0.0
             series = closes[-7:]
-            # Ensure sparkline ends on latest live price
             if series and abs(series[-1] - price) > 0.001:
                 series[-1] = price
 
@@ -253,107 +227,173 @@ def fetch_market_pulse() -> list[dict[str, Any]]:
     return pulse
 
 
-def build_prompt(
+def fetch_rss_feeds() -> tuple[list[dict[str, Any]], list[dict[str, str]]]:
+    feed_sections: list[dict[str, Any]] = []
+    rss_sources: list[dict[str, str]] = []
+
+    for feed in RSS_FEEDS:
+        items: list[dict[str, str]] = []
+        error_msg = ""
+        limit = int(feed.get("limit", 12))
+        try:
+            resp = requests.get(feed["url"], headers=HTTP_HEADERS, timeout=RSS_TIMEOUT_SECONDS)
+            resp.raise_for_status()
+            parsed = feedparser.parse(resp.content)
+            for entry in parsed.entries[:limit]:
+                title = strip_html(str(entry.get("title", "")))
+                link = str(entry.get("link", "")).strip()
+                summary = strip_html(str(entry.get("summary", "") or entry.get("description", "")))
+                if len(summary) > 220:
+                    summary = summary[:217].rstrip() + "..."
+                if not title:
+                    continue
+                items.append(
+                    {
+                        "title": title,
+                        "published": format_entry_date(entry),
+                        "link": link,
+                        "summary": summary,
+                    }
+                )
+                if link.startswith(("http://", "https://")):
+                    rss_sources.append({"title": f"{feed['name']}: {title}", "url": link})
+        except Exception as exc:
+            error_msg = f"{type(exc).__name__}: {exc}"
+            print(f"[WARN] Failed {feed['name']}: {error_msg}", file=sys.stderr)
+
+        print(f"[INFO] {feed['name']}: {len(items)} items" + (" (err)" if error_msg else ""))
+        feed_sections.append({**feed, "items": items, "error": error_msg})
+
+    return feed_sections, rss_sources
+
+
+def format_feeds_block(feed_sections: list[dict[str, Any]], group_letter: str) -> str:
+    lines: list[str] = []
+    for section in feed_sections:
+        if group_letter not in str(section.get("group", "")):
+            continue
+        lines.append(f"### {section['name']} ({section['region']})")
+        if section["error"]:
+            lines.append(f"- [Feed unavailable: {section['error']}]")
+        if not section["items"]:
+            lines.append("- No items returned.")
+        else:
+            for item in section["items"]:
+                summary_part = f" — {item['summary']}" if item["summary"] else ""
+                lines.append(f"- [{item['published']}] {item['title']}{summary_part}")
+        lines.append("")
+    return "\n".join(lines).strip()
+
+
+def format_market_block(market_pulse: list[dict[str, Any]]) -> str:
+    if not market_pulse:
+        return "- Live market snapshot unavailable; use only verified feed data."
+    return "\n".join(
+        f"- {m['label']}: {m['prefix']}{m['price']:,.2f}{m['suffix']} "
+        f"({m['change_pct']:+.2f}% 1D, 7d range: {min(m['series']):,.2f}–{max(m['series']):,.2f})"
+        for m in market_pulse
+    )
+
+
+def build_part_a_prompt(
     now_ist: datetime,
     feed_sections: list[dict[str, Any]],
-    market_pulse: list[dict[str, Any]] | None = None,
+    market_pulse: list[dict[str, Any]],
 ) -> str:
-    """Build the structured prompt enforcing all CA Daily Brief sections."""
-    weekday = now_ist.weekday()  # 5=Sat, 6=Sun, 0=Mon
-    is_extended_window = weekday in (0, 5, 6)
-    window_note = (
-        "48-72 hour weekend/Monday lookback (explicitly state exact item dates)"
-        if is_extended_window
-        else "past 24 hours (expand to 48-72 hours only if India/US markets were closed on a holiday, explicitly noting item dates)"
-    )
-
-    rss_lines: list[str] = []
-    for section in feed_sections:
-        rss_lines.append(f"### {section['name']} ({section['region']})")
-        if section["error"]:
-            rss_lines.append(f"- [Feed fetch note: {section['error']}; verify directly via web search]")
-        if not section["items"]:
-            rss_lines.append("- No items returned from RSS feed.")
-        else:
-            for item in section["items"][:8]:
-                summary_part = f" — {item['summary']}" if item["summary"] else ""
-                link_part = f" ({item['link']})" if item["link"] else ""
-                rss_lines.append(f"- [{item['published']}] {item['title']}{summary_part}{link_part}")
-        rss_lines.append("")
-
-    rss_block = "\n".join(rss_lines).strip()
-    market_lines = []
-    for m in (market_pulse or []):
-        market_lines.append(
-            f"- {m['label']}: {m['prefix']}{m['price']:,.2f}{m['suffix']} "
-            f"({m['change_pct']:+.2f}% 1D, 7d range: {min(m['series']):,.2f}–{max(m['series']):,.2f})"
-        )
-    market_block = (
-        "\n".join(market_lines)
-        if market_lines
-        else "- Live market snapshot unavailable; cite only verified figures from RSS feeds."
+    is_extended = now_ist.weekday() in (0, 5, 6)
+    window = (
+        "48–72 hour weekend/Monday lookback (explicitly state exact dates)"
+        if is_extended
+        else "past 24–48 hours (note exact date of each item)"
     )
     date_label = now_ist.strftime("%A, %d %B %Y")
-    timestamp_label = now_ist.strftime("%Y-%m-%d %H:%M IST")
+    feeds_block = format_feeds_block(feed_sections, "A")
+    market_block = format_market_block(market_pulse)
 
-    return f"""Prepare the **CA Daily Brief** for **{date_label}** (generated at {timestamp_label}).
+    return f"""Author **PART 1 of 2** of the comprehensive 30-minute **CA Daily Brief** for **{date_label}** ({now_ist.strftime('%H:%M IST')}).
+Target length for Part 1 alone: **2,700–3,300 words** of dense, analytical, zero-filler Chartered Accountant intelligence.
+**Coverage window:** {window}.
 
-**Coverage Window:** {window_note}. India is primary; pair with key US/global cues that move Indian rates, FX, earnings, compliance, accounting, or real estate capital flows.
-
-Use live web search extensively (when available) to gather verified figures for Indian & US markets, macro releases, CBDT/GST/MCA/ICAI/SEBI updates, court/tribunal rulings (HC/ITAT/GSTAT), Ind AS/US GAAP/IFRS/NFRA developments, and India/US real estate cues — combined with the verified market snapshot and official RSS feeds below.
-
-## Verified Live Market Snapshot (use exact numbers below)
+## Verified Live Market Snapshot (use exact verified figures)
 {market_block}
 
-## Official RSS Feed Snapshot
-{rss_block}
+## Feed Snapshot (Part A: Regulators, TaxGuru, ET, Mint, Macro, Markets, Deals, Direct Tax, Litigation & GST)
+{feeds_block}
 
-## REQUIRED EXACT MARKDOWN STRUCTURE (2,000–2,500 words total)
-
-Start directly with:
+## REQUIRED EXACT MARKDOWN STRUCTURE FOR PART 1
 
 ## At a Glance
 A Markdown table with EXACT columns:
 | Pillar | Development | Core Metric / Effective Date | Primary CA Impact |
-Include the top 5 cross-pillar developments (one concise row per major development).
+Include **EXACTLY 7 rows** — one headline row for each pillar: Macroeconomics, Markets & Deals, Direct Tax & Litigation, Indirect Tax & GST, Corporate Law & SEBI, Accounting & ESG, Real Estate & Infra.
 
 ## Deep-Dive Spotlight: [Specific Compelling Title]
-Write 350–450 words on the single highest-impact development of the day using these EXACT four `###` subsections:
+Write **550–700 words** on the single highest-impact development of the day with these EXACT four `###` subsections:
 ### What Happened & Key Numbers
 ### Transmission Mechanism
 ### Second-Order Effects & Watchpoints
 ### CA Playbook
+(Include 4–5 concrete bold-labeled checklist bullets inside `### CA Playbook`.)
 
-Now write the five analytical pillars using these EXACT `##` headings. Include 2–3 deeply analyzed items per pillar. If a pillar genuinely has no material 24h update, state that honestly in one line and analyze the most imminent upcoming rule, effective date, or watchlist trigger instead of padding.
+Now write Pillars 1 through 4. Include **4 deeply analyzed items per pillar** (16 full analytical items total in Part 1!). Write rich, thorough analysis — do NOT be brief.
 
-## 1. Macroeconomics (India & US/Global)
-(Cover relevant verified updates across RBI policy/liquidity, CPI/WPI, GDP, 10Y G-Sec, INR/USD, Brent crude; US Fed, US CPI/jobs, 10Y Treasury, DXY.)
+## 1. Macroeconomics (India & Global)
+## 2. Markets, FII/DII & Corporate Deals
+## 3. Direct Tax & Litigation
+## 4. Indirect Tax, GST & Customs
 
-## 2. Micro & Equity Markets
-(Cover Nifty/Sensex, sector leaders/laggards, FII/DII cash & F&O flows, corporate earnings/margin/capex trends, key US equity cues.)
+**MANDATORY ITEM FORMAT (keep headline on ONE single line, NO square brackets `[` `]`):**
+- **Short Specific Headline (Date / Circular, Court or Source Ref):**
+  - **Key Numbers & Context:** Exact figures, bps/percentage changes, thresholds, prior comparisons, effective dates.
+  - **Analytical Impact:** Financial statement, cash-flow, valuation, tax/ITC, litigation, or audit impact plus second-order effects.
+  - **CA Actionable:** Concrete client check, filing/reconciliation step, or board watchpoint."""
 
-## 3. CA Regulatory & Tax (ICAI, CBDT, GST, MCA, SEBI)
-(Cover circulars, notifications, statutory due dates, ITAT/HC/GSTAT rulings, Income-tax Act / GST / MCA / SEBI updates.)
 
-## 4. Accounting Standards (Ind AS, US GAAP, IFRS)
-(Cover Ind AS amendments, FASB US GAAP ASUs, IASB IFRS updates, NFRA/ICAI audit standards.)
+def build_part_b_prompt(
+    now_ist: datetime,
+    feed_sections: list[dict[str, Any]],
+    market_pulse: list[dict[str, Any]],
+    part_a_excerpt: str,
+) -> str:
+    date_label = now_ist.strftime("%A, %d %B %Y")
+    feeds_block = format_feeds_block(feed_sections, "B")
+    market_block = format_market_block(market_pulse)
 
-## 5. Real Estate & Property Sector
-(Cover India office/GCC leasing, REITs/SM REITs, residential inventory/RERA, developer funding; US multifamily cap rates, vacancy, rent growth, and debt refinancing cues.)
+    return f"""Author **PART 2 of 2** of the comprehensive 30-minute **CA Daily Brief** for **{date_label}**.
+Target length for Part 2 alone: **2,400–3,000 words** of dense, analytical, zero-filler Chartered Accountant intelligence.
+Do NOT repeat At a Glance, Spotlight, or Pillars 1–4.
 
-**MANDATORY ITEM FORMAT inside all 5 pillars:**
-Every item MUST use this exact nested bullet format (do NOT include square brackets `[` `]` around the headline, and keep the entire headline on ONE single line):
-- **Short Specific Headline (Date / Circular or Source Ref):**
-  - **Key Numbers & Context:** Exact figures, bps/percentage changes, prior comparisons, effective dates/thresholds.
-  - **Analytical Impact:** Financial statement, margin, valuation, tax/ITC, or audit impact including second-order effects.
-  - **CA Actionable:** Concrete client check, reconciliation step, or watchpoint.
+Already covered in Part 1 (for awareness / non-duplication):
+{part_a_excerpt[:900]}
 
-End with:
+## Verified Live Market Snapshot
+{market_block}
+
+## Feed Snapshot (Part B: Regulators, TaxGuru, MCA, ICAI, IBC/NCLT, FEMA, Ind AS/NFRA, IFRS/FASB/ESG, Real Estate)
+{feeds_block}
+
+## REQUIRED EXACT MARKDOWN STRUCTURE FOR PART 2
+
+Write Pillars 5 through 7 with **4 deeply analyzed items per pillar** (12 full analytical items total in Part 2!). If a specific sub-area has no 24h announcement, include an imminent statutory deadline, consultation paper, or watchlist item honestly — never pad or invent.
+
+## 5. Corporate Law, SEBI, IBC & FEMA
+## 6. Accounting, Audit & ESG Reporting
+## 7. Real Estate, REITs & Infrastructure
+
+**MANDATORY ITEM FORMAT (keep headline on ONE single line, NO square brackets `[` `]`):**
+- **Short Specific Headline (Date / Circular, Court or Source Ref):**
+  - **Key Numbers & Context:** Exact figures, effective dates, rules, thresholds, prior comparisons.
+  - **Analytical Impact:** Governance, disclosure, Ind AS / US GAAP / IFRS / BRSR, covenant, valuation, or audit impact plus second-order effects.
+  - **CA Actionable:** Concrete board, audit-committee, client, or filing action.
+
+## Quick Hits Radar
+Include **12–15 rapid 1-line bullet alerts** covering notable headlines across India & global finance/tax/law/markets that did not get a full item card above. Format each line strictly as:
+- **Category:** Concise factual headline and why a CA should glance at it (Date / Source).
 
 ## 7-Day Compliance & Macro Calendar
 A Markdown table with EXACT columns:
 | Date | Jurisdiction / Body | Event or Due Date | Why It Matters |
-Include 4–6 imminent statutory deadlines, regulatory milestones, or high-impact macro triggers in the next 7 days from {now_ist.strftime("%d %B %Y")}."""
+Include **6–8 imminent statutory deadlines, regulatory milestones, or macro catalysts** from {now_ist.strftime("%d %B %Y")} onward (always include exact DD Month YYYY dates)."""
 
 
 def post_with_retry(
@@ -364,34 +404,26 @@ def post_with_retry(
     provider_name: str,
     max_retries: int = MAX_API_RETRIES,
 ) -> dict[str, Any]:
-    """POST JSON with exponential backoff on transient 429/5xx/network errors."""
     retry_statuses = {429, 500, 502, 503, 504}
     last_error: Exception | None = None
 
     for attempt in range(1, max_retries + 1):
         try:
-            resp = requests.post(
-                url,
-                headers=headers,
-                json=payload,
-                timeout=API_TIMEOUT_SECONDS,
-            )
+            resp = requests.post(url, headers=headers, json=payload, timeout=API_TIMEOUT_SECONDS)
             if resp.status_code in retry_statuses:
                 body_preview = resp.text[:800]
-                # Hard quota / free-tier billing restriction: fail immediately so fallback can trigger
                 if resp.status_code == 429 and (
                     "check your plan and billing" in body_preview.lower()
                     or "limit: 0" in body_preview.lower()
                 ):
                     raise RuntimeError(f"HTTP 429 QUOTA_EXHAUSTED: {body_preview}")
-
                 wait = min(60, (2 ** attempt) * 3)
                 retry_after = resp.headers.get("Retry-After")
                 if retry_after and retry_after.isdigit():
                     wait = max(wait, min(60, int(retry_after)))
                 print(
-                    f"[WARN] {provider_name} returned HTTP {resp.status_code} "
-                    f"(attempt {attempt}/{max_retries}); retrying in {wait}s...",
+                    f"[WARN] {provider_name} HTTP {resp.status_code} "
+                    f"(attempt {attempt}/{max_retries}); retry in {wait}s...",
                     file=sys.stderr,
                 )
                 last_error = RuntimeError(f"HTTP {resp.status_code}: {body_preview}")
@@ -399,108 +431,85 @@ def post_with_retry(
                     time.sleep(wait)
                     continue
                 raise last_error
-
             if resp.status_code >= 400:
-                raise RuntimeError(
-                    f"{provider_name} API error HTTP {resp.status_code}: {resp.text[:1000]}"
-                )
+                raise RuntimeError(f"{provider_name} HTTP {resp.status_code}: {resp.text[:1000]}")
             return resp.json()
         except requests.RequestException as exc:
             last_error = exc
             if attempt < max_retries:
                 wait = min(60, (2 ** attempt) * 3)
-                print(
-                    f"[WARN] {provider_name} request error ({exc}) "
-                    f"(attempt {attempt}/{max_retries}); retrying in {wait}s...",
-                    file=sys.stderr,
-                )
+                print(f"[WARN] {provider_name} error ({exc}); retry in {wait}s...", file=sys.stderr)
                 time.sleep(wait)
                 continue
-            raise RuntimeError(f"{provider_name} request failed after retries: {exc}") from exc
+            raise RuntimeError(f"{provider_name} failed after retries: {exc}") from exc
 
     raise RuntimeError(f"{provider_name} failed: {last_error}")
 
 
 def normalize_sources(raw_sources: list[dict[str, str]]) -> list[dict[str, str]]:
-    """Deduplicate sources by URL and allow only clean http(s) links."""
     seen: set[str] = set()
     cleaned: list[dict[str, str]] = []
     for src in raw_sources:
         url = (src.get("url") or "").strip()
-        if not url.startswith(("http://", "https://")):
-            continue
-        if url in seen:
+        if not url.startswith(("http://", "https://")) or url in seen:
             continue
         seen.add(url)
         title = (src.get("title") or "").strip()
         if not title:
-            parsed = urlparse(url)
-            title = parsed.netloc.replace("www.", "") or url
+            title = urlparse(url).netloc.replace("www.", "") or url
         cleaned.append({"title": title[:160], "url": url})
     return cleaned
 
 
 def _extract_gemini_response(data: dict[str, Any]) -> tuple[str, list[dict[str, str]]]:
-    """Parse markdown text and optional Google Search grounding citations."""
     candidates = data.get("candidates") or []
     if not candidates:
-        raise RuntimeError(f"Gemini returned no candidates: {json.dumps(data)[:600]}")
-
-    candidate = candidates[0]
-    parts = (candidate.get("content") or {}).get("parts") or []
-    text_chunks: list[str] = []
-    for part in parts:
-        if part.get("thought") is True:
-            continue
-        if isinstance(part.get("text"), str):
-            text_chunks.append(part["text"])
-
-    markdown = "\n".join(text_chunks).strip()
+        raise RuntimeError(f"Gemini returned no candidates: {json.dumps(data)[:500]}")
+    parts = (candidates[0].get("content") or {}).get("parts") or []
+    chunks = [p["text"] for p in parts if p.get("thought") is not True and isinstance(p.get("text"), str)]
+    markdown = "\n".join(chunks).strip()
     if not markdown:
-        raise RuntimeError("Gemini returned empty briefing text.")
-
-    sources: list[dict[str, str]] = []
-    grounding = candidate.get("groundingMetadata") or {}
-    for chunk in grounding.get("groundingChunks") or []:
+        raise RuntimeError("Gemini returned empty text.")
+    sources = []
+    for chunk in (candidates[0].get("groundingMetadata") or {}).get("groundingChunks") or []:
         web = chunk.get("web") or {}
-        uri = web.get("uri") or ""
-        title = web.get("title") or ""
-        if uri:
-            sources.append({"title": title, "url": uri})
-
+        if web.get("uri"):
+            sources.append({"title": web.get("title") or "", "url": web["uri"]})
     return markdown, normalize_sources(sources)
 
 
-def call_gemini_api(prompt: str, api_key: str, model: str) -> tuple[str, list[dict[str, str]], str]:
-    """Call Google's Gemini API, gracefully falling back to free-tier RSS synthesis if search grounding requires billing."""
-    headers = {
-        "Content-Type": "application/json",
-        "x-goog-api-key": api_key,
-    }
-
-    # Build ordered attempt plan:
-    # 1. Requested model WITH google_search grounding (best when enabled on account)
-    # 2. Free-tier fallback models WITH google_search (works on 2.5 models if permitted)
-    # 3. Requested + fallback models WITHOUT google_search (100% free tier using live RSS + Google News feeds)
+def call_gemini_pass(
+    prompt: str,
+    api_key: str,
+    model: str,
+    *,
+    pass_label: str,
+    try_search: bool = True,
+) -> tuple[str, list[dict[str, str]], str, bool]:
+    """Run one Gemini pass; returns (markdown, sources, model_label, search_available)."""
+    headers = {"Content-Type": "application/json", "x-goog-api-key": api_key}
     candidate_models = [model] + [m for m in GEMINI_FREE_FALLBACK_MODELS if m != model]
-    attempts: list[tuple[str, bool]] = [(model, True)]
-    for m in candidate_models[1:]:
-        attempts.append((m, True))
+
+    attempts: list[tuple[str, bool]] = []
+    if try_search:
+        for m in candidate_models:
+            attempts.append((m, True))
     for m in candidate_models:
         attempts.append((m, False))
 
+    search_blocked = not try_search
     last_err: Exception | None = None
-    for idx, (attempt_model, use_search) in enumerate(attempts, start=1):
-        url = f"{GEMINI_API_BASE_URL}/{attempt_model}:generateContent"
+
+    for idx, (m, use_search) in enumerate(attempts, start=1):
+        url = f"{GEMINI_API_BASE_URL}/{m}:generateContent"
         prompt_text = (
             prompt
             if use_search
             else (
                 prompt
                 + "\n\nNOTE: Live web-search tool is disabled for this free-tier call. "
-                "Rely strictly on the official regulatory RSS feeds and live news RSS snapshots above. "
-                "Do NOT invent or extrapolate any figures, index levels, yields, or citations absent from those feeds — "
-                "explicitly state 'Not included in today's feed snapshot — verify on official portal' whenever a specific metric is missing."
+                "Rely strictly on the Verified Live Market Snapshot and RSS feeds above. "
+                "Do NOT invent any missing figures or citations — state 'Not in today's feed snapshot — verify on official portal' when needed."
             )
         )
         payload: dict[str, Any] = {
@@ -511,38 +520,40 @@ def call_gemini_api(prompt: str, api_key: str, model: str) -> tuple[str, list[di
         if use_search:
             payload["tools"] = [{"google_search": {}}]
 
-        mode = "google_search" if use_search else "rss-only-free-tier"
-        print(f"[INFO] Attempt {idx}/{len(attempts)}: model={attempt_model} mode={mode}")
+        mode = "google_search" if use_search else "rss-free-tier"
+        print(f"[INFO] [{pass_label}] Attempt {idx}/{len(attempts)}: model={m} mode={mode}")
         try:
             data = post_with_retry(
                 url,
                 headers=headers,
                 payload=payload,
-                provider_name=f"Gemini({attempt_model}/{mode})",
-                max_retries=2 if use_search else MAX_API_RETRIES,
+                provider_name=f"Gemini-{pass_label}({m}/{mode})",
+                max_retries=1 if use_search else 3,
             )
-            markdown, sources = _extract_gemini_response(data)
-            return markdown, sources, f"{attempt_model} ({mode})"
+            text, sources = _extract_gemini_response(data)
+            return text, sources, f"{m} ({mode})", use_search
         except RuntimeError as exc:
             last_err = exc
-            print(
-                f"[WARN] Attempt {attempt_model}/{mode} failed: {str(exc)[:260]}",
-                file=sys.stderr,
-            )
+            if use_search and "QUOTA_EXHAUSTED" in str(exc):
+                search_blocked = True
+                # Skip remaining search attempts quickly once billing block detected
+                if "check your plan and billing" in str(exc).lower():
+                    print(f"[INFO] [{pass_label}] Search grounding blocked on free tier; switching to RSS synthesis.", file=sys.stderr)
+                    continue
+            print(f"[WARN] [{pass_label}] {m}/{mode} failed: {str(exc)[:220]}", file=sys.stderr)
             continue
 
-    raise RuntimeError(f"All Gemini attempts failed. Last error: {last_err}")
+    raise RuntimeError(f"[{pass_label}] All Gemini attempts failed: {last_err}")
 
 
-def call_openrouter_api(prompt: str, api_key: str, model: str) -> tuple[str, list[dict[str, str]], str]:
-    """Optional fallback: call OpenRouter Responses API with native web search."""
+def call_openrouter_pass(prompt: str, api_key: str, model: str) -> tuple[str, list[dict[str, str]], str]:
     headers = {
         "Authorization": f"Bearer {api_key}",
         "Content-Type": "application/json",
-        "HTTP-Referer": "https://github.com/ca-daily-brief",
+        "HTTP-Referer": "https://github.com/sumitmunne12-cell/ca-daily-brief",
         "X-Title": "CA Daily Brief",
     }
-    payload: dict[str, Any] = {
+    payload = {
         "model": model,
         "instructions": SYSTEM_INSTRUCTION,
         "input": prompt,
@@ -551,167 +562,113 @@ def call_openrouter_api(prompt: str, api_key: str, model: str) -> tuple[str, lis
         "tools": [
             {
                 "type": "openrouter:web_search",
-                "parameters": {
-                    "engine": "native",
-                    "max_results": 10,
-                    "max_total_results": 25,
-                },
+                "parameters": {"engine": "native", "max_results": 10, "max_total_results": 25},
             }
         ],
     }
-
-    data = post_with_retry(
-        OPENROUTER_RESPONSES_URL,
-        headers=headers,
-        payload=payload,
-        provider_name="OpenRouter",
-    )
-
-    text_chunks: list[str] = []
-    raw_sources: list[dict[str, str]] = []
-
+    data = post_with_retry(OPENROUTER_RESPONSES_URL, headers=headers, payload=payload, provider_name="OpenRouter")
+    chunks: list[str] = []
+    sources: list[dict[str, str]] = []
     if isinstance(data.get("output_text"), str) and data["output_text"].strip():
-        text_chunks.append(data["output_text"].strip())
-
+        chunks.append(data["output_text"].strip())
     for item in data.get("output") or []:
         if item.get("type") != "message":
             continue
         for block in item.get("content") or []:
-            if block.get("type") == "output_text" and isinstance(block.get("text"), str):
-                if not text_chunks:
-                    text_chunks.append(block["text"])
+            if block.get("type") == "output_text" and isinstance(block.get("text"), str) and not chunks:
+                chunks.append(block["text"])
             for ann in block.get("annotations") or []:
                 if ann.get("type") == "url_citation" and ann.get("url"):
-                    raw_sources.append(
-                        {"title": str(ann.get("title") or ""), "url": str(ann["url"])}
-                    )
-
-    markdown = "\n".join(text_chunks).strip()
-    if not markdown:
-        raise RuntimeError(f"OpenRouter returned empty output: {json.dumps(data)[:600]}")
-
-    resolved_model = str(data.get("model") or model)
-    return markdown, normalize_sources(raw_sources), resolved_model
+                    sources.append({"title": str(ann.get("title") or ""), "url": str(ann["url"])})
+    text = "\n".join(chunks).strip()
+    if not text:
+        raise RuntimeError("OpenRouter returned empty output.")
+    return text, normalize_sources(sources), str(data.get("model") or model)
 
 
 def resolve_provider() -> tuple[str, str, str]:
-    """Select Gemini (default) or OpenRouter based on environment configuration."""
     requested = os.getenv("AI_PROVIDER", "").strip().lower()
     gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
     openrouter_key = os.getenv("OPENROUTER_API_KEY", "").strip()
     gemini_model = os.getenv("GEMINI_MODEL", DEFAULT_GEMINI_MODEL).strip() or DEFAULT_GEMINI_MODEL
-    openrouter_model = (
-        os.getenv("OPENROUTER_MODEL", DEFAULT_OPENROUTER_MODEL).strip() or DEFAULT_OPENROUTER_MODEL
-    )
+    openrouter_model = os.getenv("OPENROUTER_MODEL", DEFAULT_OPENROUTER_MODEL).strip() or DEFAULT_OPENROUTER_MODEL
 
     if requested == "gemini":
         if not gemini_key:
-            raise RuntimeError("AI_PROVIDER=gemini requires GEMINI_API_KEY to be set.")
+            raise RuntimeError("AI_PROVIDER=gemini requires GEMINI_API_KEY.")
         return "gemini", gemini_key, gemini_model
-
     if requested == "openrouter":
         if not openrouter_key:
-            raise RuntimeError("AI_PROVIDER=openrouter requires OPENROUTER_API_KEY to be set.")
+            raise RuntimeError("AI_PROVIDER=openrouter requires OPENROUTER_API_KEY.")
         return "openrouter", openrouter_key, openrouter_model
-
     if gemini_key:
         return "gemini", gemini_key, gemini_model
     if openrouter_key:
         return "openrouter", openrouter_key, openrouter_model
-
-    raise RuntimeError(
-        "No API key found. Set GEMINI_API_KEY (recommended, free tier via Google AI Studio) "
-        "or OPENROUTER_API_KEY as an environment variable / GitHub Actions secret."
-    )
+    raise RuntimeError("Set GEMINI_API_KEY or OPENROUTER_API_KEY.")
 
 
 def sanitize_markdown(markdown: str) -> str:
-    """Clean common LLM markdown quirks: literal [brackets] around headings or hard-wrapped bold headlines."""
     text = markdown.replace("\r\n", "\n")
-    # Join broken mid-headline wraps like "- **Nifty 2\n026] (date):**"
     text = re.sub(
         r"(^- \*\*[^\n*]+?)\n([^\n]+?\*\*:?\s*)$",
         lambda m: f"{m.group(1)}{'' if m.group(1)[-1].isdigit() and m.group(2)[0].isdigit() else ' '}{m.group(2)}",
         text,
         flags=re.MULTILINE,
     )
-    # Strip literal [ ] wrapping item headlines: "- **[Title] (Ref):**" -> "- **Title (Ref):**"
-    text = re.sub(
-        r"^(-\s+\*\*)\[([^\]]+)\]([^*\n]*\*\*:?)",
-        r"\1\2\3",
-        text,
-        flags=re.MULTILINE,
-    )
+    text = re.sub(r"^(-\s+\*\*)\[([^\]]+)\]([^*\n]*\*\*:?)", r"\1\2\3", text, flags=re.MULTILINE)
     return text.strip()
 
 
 def extract_spotlight_title(markdown: str) -> str:
-    """Pull the Spotlight headline if present for archive selector convenience."""
     match = re.search(r"^##\s+Deep-Dive Spotlight:\s*(.+)$", markdown, flags=re.MULTILINE)
     return match.group(1).strip() if match else ""
 
 
 def count_words(markdown: str) -> int:
-    """Estimate readable word count excluding pure markdown table dividers/URLs."""
     text = re.sub(r"https?://\S+", "", markdown)
     text = re.sub(r"\|[-: ]+\|", " ", text)
-    words = re.findall(r"[A-Za-z0-9₹$€£]+(?:[-'/.,][A-Za-z0-9]+)*", text)
-    return len(words)
+    return len(re.findall(r"[A-Za-z0-9₹$€£]+(?:[-'/.,][A-Za-z0-9]+)*", text))
 
 
 def load_existing_issues() -> list[dict[str, Any]]:
-    """Load existing archive from data/issues.json if present."""
     if not ISSUES_JSON_PATH.exists():
         return []
     try:
         data = json.loads(ISSUES_JSON_PATH.read_text(encoding="utf-8"))
         if isinstance(data, list):
-            return [item for item in data if isinstance(item, dict) and item.get("date_key")]
+            return [i for i in data if isinstance(i, dict) and i.get("date_key")]
     except Exception as exc:
-        print(f"[WARN] Could not parse existing {ISSUES_JSON_PATH}: {exc}", file=sys.stderr)
+        print(f"[WARN] Could not parse existing archive: {exc}", file=sys.stderr)
     return []
 
 
 def save_archive(issues: list[dict[str, Any]], now_ist: datetime) -> list[dict[str, Any]]:
-    """Sort newest-first, prune beyond 60-day rolling window, and write JSON + JS files."""
     cutoff = (now_ist.date() - timedelta(days=MAX_ARCHIVE_DAYS - 1)).isoformat()
-
     by_date: dict[str, dict[str, Any]] = {}
     for issue in issues:
         key = str(issue.get("date_key", "")).strip()
         if not key or key < cutoff:
             continue
         by_date[key] = issue
-
-    sorted_issues = sorted(by_date.values(), key=lambda x: str(x["date_key"]), reverse=True)
-    if len(sorted_issues) > MAX_ARCHIVE_DAYS:
-        sorted_issues = sorted_issues[:MAX_ARCHIVE_DAYS]
+    sorted_issues = sorted(by_date.values(), key=lambda x: str(x["date_key"]), reverse=True)[:MAX_ARCHIVE_DAYS]
 
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     json_text = json.dumps(sorted_issues, ensure_ascii=False, indent=2) + "\n"
     ISSUES_JSON_PATH.write_text(json_text, encoding="utf-8")
-
-    js_text = (
+    ISSUES_JS_PATH.write_text(
         "// Auto-generated by generate_brief.py — do not edit manually.\n"
-        f"window.CA_BRIEF_ISSUES = {json_text.rstrip()};\n"
+        f"window.CA_BRIEF_ISSUES = {json_text.rstrip()};\n",
+        encoding="utf-8",
     )
-    ISSUES_JS_PATH.write_text(js_text, encoding="utf-8")
     return sorted_issues
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Generate the daily CA Daily Brief archive.")
-    parser.add_argument(
-        "--dry-run",
-        action="store_true",
-        help="Fetch RSS feeds and build the prompt without calling the AI API or writing files.",
-    )
-    parser.add_argument(
-        "--keep-sample",
-        action="store_true",
-        help="Keep any existing sample preview entries instead of pruning them when real issues exist.",
-    )
-    return parser.parse_args()
+    p = argparse.ArgumentParser(description="Generate the 30-minute CA Daily Brief monograph.")
+    p.add_argument("--dry-run", action="store_true", help="Test market quotes & all 20 RSS feeds without calling AI.")
+    p.add_argument("--keep-sample", action="store_true", help="Preserve sample entries.")
+    return p.parse_args()
 
 
 def main() -> int:
@@ -721,30 +678,41 @@ def main() -> int:
     date_label = now_ist.strftime("%A, %d %B %Y")
     generated_at = now_ist.strftime("%d %b %Y, %I:%M %p IST")
 
-    print(f"[INFO] Starting CA Daily Brief run for {date_key} ({generated_at})")
+    print(f"[INFO] Starting CA Daily Brief 30-min edition for {date_key} ({generated_at})")
     market_pulse = fetch_market_pulse()
     feed_sections, rss_sources = fetch_rss_feeds()
-    prompt = build_prompt(now_ist, feed_sections, market_pulse)
+    prompt_a = build_part_a_prompt(now_ist, feed_sections, market_pulse)
+    prompt_b = build_part_b_prompt(now_ist, feed_sections, market_pulse, "")
 
     if args.dry_run:
         print(
-            f"[INFO] Dry run complete. Prompt length: {len(prompt):,} chars | "
-            f"RSS links: {len(rss_sources)} | Market quotes: {len(market_pulse)}"
+            f"[INFO] Dry run OK | Market quotes: {len(market_pulse)} | RSS feeds: {len(feed_sections)} "
+            f"| Total links: {len(rss_sources)} | Part A: {len(prompt_a):,} chars | Part B: {len(prompt_b):,} chars"
         )
         return 0
 
     provider, api_key, model = resolve_provider()
-    print(f"[INFO] Calling provider={provider} model={model} with live web search...")
+    print(f"[INFO] Generating 2-pass monograph via provider={provider} model={model}...")
 
     if provider == "gemini":
-        markdown, web_sources, resolved_model = call_gemini_api(prompt, api_key, model)
+        part_a_md, src_a, model_a, search_ok = call_gemini_pass(prompt_a, api_key, model, pass_label="PartA", try_search=True)
+        print(f"[INFO] Part A done ({count_words(part_a_md):,} words via {model_a})")
+        prompt_b = build_part_b_prompt(now_ist, feed_sections, market_pulse, part_a_md)
+        # Brief pause to respect free-tier RPM
+        time.sleep(4)
+        part_b_md, src_b, model_b, _ = call_gemini_pass(prompt_b, api_key, model, pass_label="PartB", try_search=search_ok)
+        print(f"[INFO] Part B done ({count_words(part_b_md):,} words via {model_b})")
+        web_sources = src_a + src_b
+        resolved_model = model_a if model_a == model_b else f"{model_a} + {model_b}"
     else:
-        markdown, web_sources, resolved_model = call_openrouter_api(prompt, api_key, model)
+        part_a_md, src_a, model_a = call_openrouter_pass(prompt_a, api_key, model)
+        prompt_b = build_part_b_prompt(now_ist, feed_sections, market_pulse, part_a_md)
+        part_b_md, src_b, _ = call_openrouter_pass(prompt_b, api_key, model)
+        web_sources = src_a + src_b
+        resolved_model = model_a
 
-    markdown = sanitize_markdown(markdown)
-
-    # Combine verified web grounding citations with official RSS + news RSS source links
-    combined_sources = normalize_sources(web_sources + rss_sources[:35])
+    markdown = sanitize_markdown(f"{part_a_md}\n\n{part_b_md}")
+    combined_sources = normalize_sources(web_sources + rss_sources)[:MAX_SOURCES_STORED]
     word_count = count_words(markdown)
 
     new_issue: dict[str, Any] = {
@@ -763,17 +731,12 @@ def main() -> int:
 
     existing = load_existing_issues()
     if not args.keep_sample:
-        existing = [item for item in existing if not item.get("is_sample")]
-
-    # Replace same date cleanly
-    updated = [item for item in existing if item.get("date_key") != date_key]
+        existing = [i for i in existing if not i.get("is_sample")]
+    updated = [i for i in existing if i.get("date_key") != date_key]
     updated.append(new_issue)
 
     saved = save_archive(updated, now_ist)
-    print(
-        f"[INFO] Saved {date_key} ({word_count:,} words, {len(combined_sources)} sources). "
-        f"Archive count: {len(saved)}."
-    )
+    print(f"[INFO] Saved {date_key} ({word_count:,} words, {len(combined_sources)} sources). Archive: {len(saved)}.")
     return 0
 
 

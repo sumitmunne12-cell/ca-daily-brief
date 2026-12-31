@@ -16,19 +16,31 @@
       icon: '<svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.6"/><path d="M3 10h14M10 3a11 11 0 0 1 0 14M10 3a11 11 0 0 0 0 14" stroke="currentColor" stroke-width="1.4"/></svg>',
     },
     markets: {
-      label: "Markets",
+      label: "Markets & Deals",
       color: "var(--p-markets)",
       bg: "var(--p-markets-bg)",
       icon: '<svg viewBox="0 0 20 20" fill="none"><path d="M3 14.5 7.5 10l3.2 3L17 6.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 6.5h4v4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     },
-    tax: {
-      label: "Tax & Reg",
-      color: "var(--p-tax)",
-      bg: "var(--p-tax-bg)",
+    directtax: {
+      label: "Direct Tax",
+      color: "var(--p-dtax)",
+      bg: "var(--p-dtax-bg)",
       icon: '<svg viewBox="0 0 20 20" fill="none"><path d="M10 2.5 3.5 5.5v4.8c0 4 2.8 6.4 6.5 7.4 3.7-1 6.5-3.4 6.5-7.4V5.5L10 2.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m7.3 10.2 1.8 1.8 3.6-3.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     },
+    indirecttax: {
+      label: "GST & Customs",
+      color: "var(--p-itax)",
+      bg: "var(--p-itax-bg)",
+      icon: '<svg viewBox="0 0 20 20" fill="none"><path d="M4 5.5h12l-1.5 9H5.5L4 5.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.5 5.5V4a2.5 2.5 0 0 1 5 0v1.5" stroke="currentColor" stroke-width="1.6"/></svg>',
+    },
+    corplaw: {
+      label: "Corp Law & SEBI",
+      color: "var(--p-corp)",
+      bg: "var(--p-corp-bg)",
+      icon: '<svg viewBox="0 0 20 20" fill="none"><path d="M3 7h14M10 3v14M4.5 7l-2 5h4l-2-5ZM15.5 7l-2 5h4l-2-5ZM6 17h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    },
     standards: {
-      label: "Standards",
+      label: "Audit & ESG",
       color: "var(--p-std)",
       bg: "var(--p-std-bg)",
       icon: '<svg viewBox="0 0 20 20" fill="none"><path d="M4.5 3.5h8l3 3v10a1 1 0 0 1-1 1h-10a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M7 9h6M7 12h6M7 15h3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
@@ -303,11 +315,14 @@
 
   function detectPillarKey(text) {
     const s = String(text || "").toLowerCase();
+    if (/indirect|gst|gstat|cbic|customs|dgft|ftp/.test(s)) return "indirecttax";
+    if (/direct tax|cbdt|itat|litigation|income tax|tds|itr|transfer pricing/.test(s)) return "directtax";
+    if (/corporate law|sebi|ibc|ibbi|nclt|fema|mca|companies act|icai/.test(s)) return "corplaw";
+    if (/account|standard|ind as|ifrs|gaap|nfra|audit|esg|brsr/.test(s)) return "standards";
+    if (/real estate|property|reit|rera|office|gcc|infra/.test(s)) return "realestate";
+    if (/market|equity|nifty|sensex|fii|dii|micro|deal|ipo|m&a/.test(s)) return "markets";
     if (/macro|rbi|fed|inflation|g-sec|cpi|gdp/.test(s)) return "macro";
-    if (/market|equity|nifty|sensex|fii|dii|micro/.test(s)) return "markets";
-    if (/tax|regulat|gst|cbdt|sebi|icai|mca|itat/.test(s)) return "tax";
-    if (/account|standard|ind as|ifrs|gaap|nfra|audit/.test(s)) return "standards";
-    if (/real estate|property|reit|rera|office|gcc/.test(s)) return "realestate";
+    if (/tax|regulat/.test(s)) return "directtax";
     return "macro";
   }
 
@@ -315,10 +330,16 @@
     if (/^at a glance/i.test(heading)) return "Overview";
     if (/^deep-dive spotlight/i.test(heading)) return "Spotlight";
     if (/^1\.\s*macro/i.test(heading)) return "Macro";
-    if (/^2\.\s*micro/i.test(heading)) return "Markets";
+    if (/^2\.\s*(micro|markets)/i.test(heading)) return "Markets";
+    if (/^3\.\s*direct tax/i.test(heading)) return "Direct Tax";
     if (/^3\.\s*ca regulatory/i.test(heading)) return "Tax & Reg";
+    if (/^4\.\s*indirect tax/i.test(heading)) return "GST & Customs";
     if (/^4\.\s*accounting/i.test(heading)) return "Standards";
+    if (/^5\.\s*corporate law/i.test(heading)) return "Corp Law";
     if (/^5\.\s*real estate/i.test(heading)) return "Real Estate";
+    if (/^6\.\s*accounting/i.test(heading)) return "Audit & ESG";
+    if (/^7\.\s*real estate/i.test(heading)) return "Real Estate";
+    if (/^quick hits/i.test(heading)) return "Radar";
     if (/^7-day compliance/i.test(heading)) return "Calendar";
     return heading.length > 18 ? heading.slice(0, 16).trim() + "…" : heading;
   }
@@ -414,7 +435,7 @@
     el.marketGrid.innerHTML = pulse
       .map((m, idx) => {
         const pct = Number(m.change_pct || 0);
-        const isEquity = m.id === "nifty" || m.id === "sensex";
+        const isEquity = m.id === "nifty" || m.id === "sensex" || m.id === "sp500";
         let deltaCls = "is-neutral";
         let stroke = "#64748b";
         if (Math.abs(pct) >= 0.01) {
@@ -633,13 +654,14 @@
       })
       .join("");
 
+    const gridCls = tbl.rows.length >= 6 ? "bento-grid bento-grid-7" : "bento-grid bento-grid-5";
     return `
       <section id="${sectionId}" class="brief-section" tabindex="-1">
         <div class="section-header-bar">
           <h2 class="section-heading">At a Glance</h2>
           <span class="section-meta-pill">${tbl.rows.length} key themes</span>
         </div>
-        <div class="bento-grid">${cards}</div>
+        <div class="${gridCls}">${cards}</div>
       </section>
     `;
   }
@@ -687,7 +709,7 @@
                 currentActions.push({
                   id: actionId,
                   group: "Spotlight Playbook",
-                  pillarKey: "tax",
+                  pillarKey: "corplaw",
                   title: cleanTitle,
                   text: cleanDesc || cleanTitle,
                   targetId: sectionId,
@@ -849,6 +871,38 @@
     `;
   }
 
+  function renderQuickHits(sectionTitle, bodyLines, sectionId) {
+    const items = [];
+    for (const raw of bodyLines) {
+      const m = raw.trim().match(/^[-*]\s+(.+)$/);
+      if (!m) continue;
+      const line = m[1].trim();
+      const catMatch = line.match(/^\*\*([^*]+?):?\*\*:?\s*(.*)$/);
+      if (catMatch) {
+        items.push({ cat: stripBold(catMatch[1]).replace(/:$/, "").trim(), text: catMatch[2].trim() });
+      } else {
+        items.push({ cat: "Brief", text: line });
+      }
+    }
+    if (!items.length) {
+      return `<section id="${sectionId}" class="brief-section" tabindex="-1"><div class="section-header-bar"><h2 class="section-heading">${escapeHtml(sectionTitle)}</h2></div><div class="brief-prose">${renderSimpleBlocks(bodyLines)}</div></section>`;
+    }
+    const html = items
+      .map(
+        (it) => `<div class="radar-item"><span class="radar-cat">${escapeHtml(it.cat)}</span><span>${renderInline(it.text)}</span></div>`
+      )
+      .join("");
+    return `
+      <section id="${sectionId}" class="brief-section" tabindex="-1">
+        <div class="section-header-bar">
+          <h2 class="section-heading">${escapeHtml(sectionTitle)}</h2>
+          <span class="section-meta-pill">${items.length} rapid alerts</span>
+        </div>
+        <div class="radar-grid">${html}</div>
+      </section>
+    `;
+  }
+
   function renderCalendar(sectionTitle, bodyLines, sectionId) {
     const tbl = extractTable(bodyLines);
     if (!tbl) {
@@ -925,10 +979,18 @@
     const pillarIdMap = {};
     const metaSections = sections.map((sec, idx) => {
       const id = `sec-${idx + 1}-${slugify(sec.title) || "section"}`;
-      if (/^[1-5]\.\s+/.test(sec.title)) {
+      if (/^[1-7]\.\s+/.test(sec.title)) {
         pillarIdMap[detectPillarKey(sec.title)] = id;
       }
       return { ...sec, id };
+    });
+
+    const presentPillars = [];
+    metaSections.forEach((sec) => {
+      if (/^[1-7]\.\s+/.test(sec.title)) {
+        const pk = detectPillarKey(sec.title);
+        if (!presentPillars.includes(pk)) presentPillars.push(pk);
+      }
     });
 
     let insertedFilterBar = false;
@@ -950,18 +1012,20 @@
         navItems.push({ id: sec.id, label: shortNavLabel(sec.title), dot: "#10b981" });
         continue;
       }
-      if (/^[1-5]\.\s+/.test(sec.title)) {
+      if (/^[1-7]\.\s+/.test(sec.title)) {
         if (!insertedFilterBar) {
           insertedFilterBar = true;
+          const chipHtml = presentPillars
+            .map(
+              (pk) =>
+                `<button type="button" class="filter-chip" data-pfilter="${pk}"><span class="chip-dot" style="background:${PILLAR_META[pk].color}"></span>${escapeHtml(PILLAR_META[pk].label)}</button>`
+            )
+            .join("");
           htmlParts.push(`
             <div class="pillar-filter-bar" role="group" aria-label="Filter by pillar">
               <span class="filter-label">Focus:</span>
               <button type="button" class="filter-chip is-active" data-pfilter="all">All</button>
-              <button type="button" class="filter-chip" data-pfilter="macro"><span class="chip-dot" style="background:var(--p-macro)"></span>Macro</button>
-              <button type="button" class="filter-chip" data-pfilter="markets"><span class="chip-dot" style="background:var(--p-markets)"></span>Markets</button>
-              <button type="button" class="filter-chip" data-pfilter="tax"><span class="chip-dot" style="background:var(--p-tax)"></span>Tax &amp; Reg</button>
-              <button type="button" class="filter-chip" data-pfilter="standards"><span class="chip-dot" style="background:var(--p-std)"></span>Standards</button>
-              <button type="button" class="filter-chip" data-pfilter="realestate"><span class="chip-dot" style="background:var(--p-re)"></span>Real Estate</button>
+              ${chipHtml}
               <button type="button" class="filter-chip" data-pfilter="saved">★ Saved</button>
             </div>
           `);
@@ -969,6 +1033,11 @@
         const pk = detectPillarKey(sec.title);
         htmlParts.push(renderPillar(sec.title, sec.lines, sec.id, issue.date_key));
         navItems.push({ id: sec.id, label: shortNavLabel(sec.title), dot: PILLAR_META[pk].color });
+        continue;
+      }
+      if (/^quick hits/i.test(sec.title)) {
+        htmlParts.push(renderQuickHits(sec.title, sec.lines, sec.id));
+        navItems.push({ id: sec.id, label: shortNavLabel(sec.title), dot: "#64748b" });
         continue;
       }
       if (/^7-day compliance/i.test(sec.title)) {
