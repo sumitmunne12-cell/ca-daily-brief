@@ -151,6 +151,122 @@ window.CA_BRIEF_ISSUES = [
         "title": "US Federal Reserve Press Releases: Federal Reserve Board announces that its additional capital requirement for the largest and most complex banks will be mainta",
         "url": "https://www.federalreserve.gov/newsevents/pressreleases/bcreg20261221a.htm"
       }
+    ],
+    "market_pulse": [
+      {
+        "id": "nifty",
+        "label": "Nifty 50",
+        "symbol": "^NSEI",
+        "price": 25156.25,
+        "change": 77.6,
+        "change_pct": 0.31,
+        "prefix": "",
+        "suffix": "",
+        "series": [
+          25465.2,
+          25526.0,
+          25280.4,
+          25390.65,
+          25274.85,
+          25078.65,
+          25156.25
+        ]
+      },
+      {
+        "id": "sensex",
+        "label": "Sensex",
+        "symbol": "^BSESN",
+        "price": 81814.63,
+        "change": 268.21,
+        "change_pct": 0.33,
+        "prefix": "",
+        "suffix": "",
+        "series": [
+          82831.56,
+          82965.33,
+          82179.2,
+          82519.08,
+          82181.98,
+          81546.42,
+          81814.63
+        ]
+      },
+      {
+        "id": "usdinr",
+        "label": "USD / INR",
+        "symbol": "INR=X",
+        "price": 93.72,
+        "change": 0.15,
+        "change_pct": 0.16,
+        "prefix": "₹",
+        "suffix": "",
+        "series": [
+          92.38,
+          92.75,
+          92.85,
+          92.84,
+          93.5,
+          93.57,
+          93.72
+        ]
+      },
+      {
+        "id": "brent",
+        "label": "Brent Crude",
+        "symbol": "BZ=F",
+        "price": 87.86,
+        "change": 0.83,
+        "change_pct": 0.95,
+        "prefix": "$",
+        "suffix": "",
+        "series": [
+          93.9,
+          90.65,
+          90.8,
+          90.15,
+          89.37,
+          87.03,
+          87.86
+        ]
+      },
+      {
+        "id": "us10y",
+        "label": "US 10Y Yield",
+        "symbol": "^TNX",
+        "price": 5.06,
+        "change": 0.0,
+        "change_pct": 0.0,
+        "prefix": "",
+        "suffix": "%",
+        "series": [
+          5.01,
+          5.01,
+          5.03,
+          5.03,
+          5.04,
+          5.06,
+          5.06
+        ]
+      },
+      {
+        "id": "dxy",
+        "label": "DXY Index",
+        "symbol": "DX-Y.NYB",
+        "price": 107.14,
+        "change": 0.14,
+        "change_pct": 0.13,
+        "prefix": "",
+        "suffix": "",
+        "series": [
+          106.11,
+          106.37,
+          106.06,
+          106.4,
+          106.81,
+          107.0,
+          107.14
+        ]
+      }
     ]
   }
 ];

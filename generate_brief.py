@@ -195,7 +195,69 @@ def fetch_rss_feeds() -> tuple[list[dict[str, Any]], list[dict[str, str]]]:
     return feed_sections, rss_sources
 
 
-def build_prompt(now_ist: datetime, feed_sections: list[dict[str, Any]]) -> str:
+MARKET_SYMBOLS: list[dict[str, str]] = [
+    {"id": "nifty", "label": "Nifty 50", "symbol": "^NSEI", "prefix": "", "suffix": "", "decimals": "2"},
+    {"id": "sensex", "label": "Sensex", "symbol": "^BSESN", "prefix": "", "suffix": "", "decimals": "2"},
+    {"id": "usdinr", "label": "USD / INR", "symbol": "INR=X", "prefix": "₹", "suffix": "", "decimals": "2"},
+    {"id": "brent", "label": "Brent Crude", "symbol": "BZ=F", "prefix": "$", "suffix": "", "decimals": "2"},
+    {"id": "us10y", "label": "US 10Y Yield", "symbol": "^TNX", "prefix": "", "suffix": "%", "decimals": "2"},
+    {"id": "dxy", "label": "DXY Index", "symbol": "DX-Y.NYB", "prefix": "", "suffix": "", "decimals": "2"},
+]
+
+
+def fetch_market_pulse() -> list[dict[str, Any]]:
+    """Fetch free public 7-day market quotes & sparklines from Yahoo Finance (no API key required)."""
+    pulse: list[dict[str, Any]] = []
+    headers = {"User-Agent": "Mozilla/5.0 (compatible; CA-Daily-Brief/1.0)"}
+
+    for item in MARKET_SYMBOLS:
+        url = f"https://query1.finance.yahoo.com/v8/finance/chart/{item['symbol']}?range=10d&interval=1d"
+        try:
+            resp = requests.get(url, headers=headers, timeout=12)
+            resp.raise_for_status()
+            payload = resp.json()
+            result = ((payload.get("chart") or {}).get("result") or [None])[0]
+            if not result:
+                continue
+            closes_raw = (((result.get("indicators") or {}).get("quote") or [{}])[0]).get("close") or []
+            closes = [round(float(c), 2) for c in closes_raw if c is not None]
+            if not closes:
+                continue
+            meta = result.get("meta") or {}
+            price = round(float(meta.get("regularMarketPrice") or closes[-1]), 2)
+            prev = closes[-2] if len(closes) >= 2 else price
+            chg = round(price - prev, 2)
+            chg_pct = round((chg / prev) * 100, 2) if prev else 0.0
+            series = closes[-7:]
+            # Ensure sparkline ends on latest live price
+            if series and abs(series[-1] - price) > 0.001:
+                series[-1] = price
+
+            pulse.append(
+                {
+                    "id": item["id"],
+                    "label": item["label"],
+                    "symbol": item["symbol"],
+                    "price": price,
+                    "change": chg,
+                    "change_pct": chg_pct,
+                    "prefix": item["prefix"],
+                    "suffix": item["suffix"],
+                    "series": series,
+                }
+            )
+            print(f"[INFO] Market pulse {item['label']}: {price} ({chg_pct:+.2f}%)")
+        except Exception as exc:
+            print(f"[WARN] Market pulse failed for {item['label']}: {exc}", file=sys.stderr)
+
+    return pulse
+
+
+def build_prompt(
+    now_ist: datetime,
+    feed_sections: list[dict[str, Any]],
+    market_pulse: list[dict[str, Any]] | None = None,
+) -> str:
     """Build the structured prompt enforcing all CA Daily Brief sections."""
     weekday = now_ist.weekday()  # 5=Sat, 6=Sun, 0=Mon
     is_extended_window = weekday in (0, 5, 6)
@@ -220,6 +282,17 @@ def build_prompt(now_ist: datetime, feed_sections: list[dict[str, Any]]) -> str:
         rss_lines.append("")
 
     rss_block = "\n".join(rss_lines).strip()
+    market_lines = []
+    for m in (market_pulse or []):
+        market_lines.append(
+            f"- {m['label']}: {m['prefix']}{m['price']:,.2f}{m['suffix']} "
+            f"({m['change_pct']:+.2f}% 1D, 7d range: {min(m['series']):,.2f}–{max(m['series']):,.2f})"
+        )
+    market_block = (
+        "\n".join(market_lines)
+        if market_lines
+        else "- Live market snapshot unavailable; cite only verified figures from RSS feeds."
+    )
     date_label = now_ist.strftime("%A, %d %B %Y")
     timestamp_label = now_ist.strftime("%Y-%m-%d %H:%M IST")
 
@@ -227,7 +300,10 @@ def build_prompt(now_ist: datetime, feed_sections: list[dict[str, Any]]) -> str:
 
 **Coverage Window:** {window_note}. India is primary; pair with key US/global cues that move Indian rates, FX, earnings, compliance, accounting, or real estate capital flows.
 
-Use live web search extensively to gather verified figures for Indian & US markets, macro releases, CBDT/GST/MCA/ICAI/SEBI updates, court/tribunal rulings (HC/ITAT/GSTAT), Ind AS/US GAAP/IFRS/NFRA developments, and India/US real estate cues — combined with the official RSS feed snapshots below.
+Use live web search extensively (when available) to gather verified figures for Indian & US markets, macro releases, CBDT/GST/MCA/ICAI/SEBI updates, court/tribunal rulings (HC/ITAT/GSTAT), Ind AS/US GAAP/IFRS/NFRA developments, and India/US real estate cues — combined with the verified market snapshot and official RSS feeds below.
+
+## Verified Live Market Snapshot (use exact numbers below)
+{market_block}
 
 ## Official RSS Feed Snapshot
 {rss_block}
@@ -646,11 +722,15 @@ def main() -> int:
     generated_at = now_ist.strftime("%d %b %Y, %I:%M %p IST")
 
     print(f"[INFO] Starting CA Daily Brief run for {date_key} ({generated_at})")
+    market_pulse = fetch_market_pulse()
     feed_sections, rss_sources = fetch_rss_feeds()
-    prompt = build_prompt(now_ist, feed_sections)
+    prompt = build_prompt(now_ist, feed_sections, market_pulse)
 
     if args.dry_run:
-        print(f"[INFO] Dry run complete. Prompt length: {len(prompt):,} chars | RSS links: {len(rss_sources)}")
+        print(
+            f"[INFO] Dry run complete. Prompt length: {len(prompt):,} chars | "
+            f"RSS links: {len(rss_sources)} | Market quotes: {len(market_pulse)}"
+        )
         return 0
 
     provider, api_key, model = resolve_provider()
@@ -676,6 +756,7 @@ def main() -> int:
         "provider": provider,
         "is_sample": False,
         "spotlight_title": extract_spotlight_title(markdown),
+        "market_pulse": market_pulse,
         "markdown": markdown,
         "sources": combined_sources,
     }
