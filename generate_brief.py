@@ -189,7 +189,7 @@ MARKET_SYMBOLS: list[dict[str, str]] = [
 RSS_FEEDS: list[dict[str, Any]] = [
     # Regulators' own listings. `listing` is the link pattern on a page that has no RSS feed.
     {"name": "RBI Press Releases", "publisher": "RBI", "pillar": "official", "url": "https://www.rbi.org.in/press-releases", "listing": r"/press-releases/[\w-]+-\d{5,}$", "region": "India", "group": "AB", "limit": 10},
-    {"name": "RBI Notifications", "publisher": "RBI", "pillar": "official", "url": "https://www.rbi.org.in/", "listing": r"/notifications/[\w-]+-\d{5,}$", "region": "India", "group": "AB", "limit": 8},
+    {"name": "RBI Master Directions", "publisher": "RBI", "pillar": "official", "url": "https://www.rbi.org.in/notifications/master-directions", "listing": r"/notifications/[\w-]+-\d{5,}$", "region": "India", "group": "AB", "limit": 8},
     # One direction is issued once per type of bank, so read far enough to get past the copies.
     {"name": "RBI Amendment Directions", "publisher": "RBI", "pillar": "official", "url": "https://www.rbi.org.in/notifications/amendment-directions", "listing": r"/notifications/[\w-]+-\d{5,}$", "region": "India", "group": "AB", "limit": 30},
     {"name": "RBI Draft Directions", "publisher": "RBI", "pillar": "official", "url": "https://www.rbi.org.in/notifications/draft-notifications", "listing": r"/(?:notifications|press-releases)/[\w-]+-\d{4,}$", "region": "India", "group": "AB", "limit": 6, "max_age_days": 21},
@@ -280,8 +280,8 @@ RSS_FEEDS: list[dict[str, Any]] = [
     {
         "name": "News: Tax & Company Rule Changes",
         "pillar": "direct_tax",
-        "url": "https://news.google.com/rss/search?q=(CBDT+OR+CBIC+OR+MCA)+(amends+OR+notifies+OR+extends+OR+GAAR+OR+%22income-tax+rules%22+OR+%22amendment+rules%22)+when:3d&hl=en-IN&gl=IN&ceid=IN:en",
-        "region": "India", "group": "B", "limit": 14,
+        "url": "https://news.google.com/rss/search?q=(CBDT+OR+CBIC+OR+MCA+OR+%22income+tax+rules%22)+(amends+OR+notifies+OR+extends+OR+GAAR+OR+%22amendment+rules%22)+when:3d&hl=en-IN&gl=IN&ceid=IN:en",
+        "region": "India", "group": "B", "limit": 24,
     },
     {
         "name": "News: Tax Litigation (ITAT, HC, SC, Transfer Pricing)",
@@ -524,7 +524,8 @@ NOISE_TITLE_PAT = re.compile(
     r"stocks? to (?:buy|sell|watch)|top picks|technical picks|share price target|target price|price target|check (?:target|record|rate)|"
     r"multibagger|do you own|should you (?:buy|sell|invest)|best .{0,20}stock|buy,? sell or hold|RSI |marubozu|\bGMP\b|"
     r"(?:shares?|stock) (?:price )?(?:jumps?|surges?|zooms?|rall(?:y|ies)|soars?|tanks?|slumps?|crash(?:es)?|rebounds?|hits? .{0,12}circuit)|"
-    r"dividend, bonus|gold (?:and silver )?(?:price|rate)s? today|petrol.{0,12}price.{0,12}today|horoscope|vacancy|moot court|internship|strong sell|key financial ratios|allotment status|share price (?:falls|rises|live)|cricket|world cup|\brecruitment\b|\d+% returns",
+    r"dividend, bonus|gold (?:and silver )?(?:price|rate)s? today|petrol.{0,12}price.{0,12}today|horoscope|vacancy|moot court|internship|strong sell|key financial ratios|allotment status|share price (?:falls|rises|live)|cricket|world cup|\brecruitment\b|\d+% returns|"
+    r"section 10\(46\)|for scientific research under|income tax exemption under section 11|(?:customs )?tariff values? of",
     re.IGNORECASE,
 )
 
@@ -872,7 +873,7 @@ def fetch_exa_sections(api_key: str, now_ist: datetime) -> tuple[list[dict[str, 
 
 
 _WEIGHTY_HEADLINE_PATS = (
-    (4, re.compile(r"supreme court|\bGDP\b|ordinance|receives? assent|finance (?:act|bill)|\bbudget\b|repo rate", re.IGNORECASE)),
+    (4, re.compile(r"supreme court|\bGDP\b|ordinance|receives? assent|\bGAAR\b|\bamends?\b.{0,40}\brules?\b|finance (?:act|bill)|\bbudget\b|repo rate", re.IGNORECASE)),
     (3, re.compile(r"high court|CBDT|CBIC|GST council|\b(?:RBI|SEBI|MCA|NFRA)\b|fiscal deficit|inflation|\b(?:CPI|WPI|IIP|PMI)\b|GST collection", re.IGNORECASE)),
     (2, re.compile(r"ITAT|CESTAT|NCLA?T|GSTAT|\bact\b|\bbill\b|circular|notif|Ind AS|trade deficit|downgrade", re.IGNORECASE)),
     (2, re.compile(

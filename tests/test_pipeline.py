@@ -182,6 +182,8 @@ class Listings(unittest.TestCase):
             self.assertTrue(g.MUST_COVER_PAT.search(title), title)
         for title in ("CBDT chairman takes charge", "MCA Recruitment 2026: 18 posts", "How to read Rule 37BA"):
             self.assertFalse(g.MUST_COVER_PAT.search(title), title)
+        self.assertGreater(g.headline_weight("CBDT Amends Rule 75 - Additional Safeguards To Claim Tax Treaty Benefits"), g.headline_weight("Gujarat High Court on reassessment"))
+        self.assertTrue(g.NOISE_TITLE_PAT.search("CBDT Notification No. 170/2026: Section 10(46) Exemption for Maharashtra State CET Cell"))
 
     def test_listing_page_without_links_is_read_again(self):
         today = datetime.now(g.IST)
