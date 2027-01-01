@@ -278,6 +278,12 @@ RSS_FEEDS: list[dict[str, Any]] = [
         "region": "India", "group": "B", "limit": 12,
     },
     {
+        "name": "News: Tax & Company Rule Changes",
+        "pillar": "direct_tax",
+        "url": "https://news.google.com/rss/search?q=(CBDT+OR+CBIC+OR+MCA)+(amends+OR+notifies+OR+extends+OR+GAAR+OR+%22income-tax+rules%22+OR+%22amendment+rules%22)+when:3d&hl=en-IN&gl=IN&ceid=IN:en",
+        "region": "India", "group": "B", "limit": 14,
+    },
+    {
         "name": "News: Tax Litigation (ITAT, HC, SC, Transfer Pricing)",
         "pillar": "direct_tax",
         "url": "https://news.google.com/rss/search?q=(ITAT+OR+%22High+Court%22+OR+%22Supreme+Court%22)+(%22income+tax%22+OR+%22transfer+pricing%22+OR+DTAA+OR+GST)+India+when:5d&hl=en-IN&gl=IN&ceid=IN:en",
