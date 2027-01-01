@@ -26,7 +26,7 @@ NSE_CLOSE_URL = "https://archives.nseindia.com/content/indices/ind_close_all_{:%
 FRED_CSV_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={}&cosd={}"
 MONTHS = {m: i for i, m in enumerate("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(), 1)}
 
-GROUPS = ("India: growth", "India: prices", "India: money and credit", "India: external and fiscal", "Valuation and yields", "United States")
+GROUPS = ("India: growth", "India: prices", "India: money and credit", "India: external and fiscal", "Valuation and yields", "United States", "China and the euro area")
 
 # (id, group, label, Trading Economics name, unit, producer, longest acceptable age in days from the
 #  end of the period, calendar pattern in reference.json, usual release timing when no date is listed)
@@ -49,6 +49,14 @@ US_ROWS = [
     ("us_core", 5, "US core CPI inflation", "Core Inflation Rate", "pct", "BLS", 75, r"US CPI", "mid-month"),
     ("us_jobless", 5, "US unemployment rate", "Unemployment Rate", "pct", "BLS", 75, r"US employment", "early each month"),
     ("us_payrolls", 5, "US payrolls, monthly change", "Non Farm Payrolls", "thousand", "BLS", 75, r"US employment", "early each month"),
+]
+CHINA_ROWS = [
+    ("cn_pmi", 6, "China official manufacturing PMI", "NBS Manufacturing PMI", "index", "NBS", 60, r"China.*PMI", "at month-end"),
+    ("cn_cpi", 6, "China CPI inflation", "Inflation Rate", "pct", "NBS", 75, r"China CPI", "mid-month"),
+]
+EURO_ROWS = [
+    ("eu_cpi", 6, "Euro area inflation", "Inflation Rate", "pct", "Eurostat", 75, r"euro.*(CPI|inflation)", "early each month"),
+    ("eu_rate", 6, "ECB main refinancing rate", "Interest Rate", "pct", "ECB", 75, r"ECB policy", "every six weeks"),
 ]
 
 
@@ -109,6 +117,8 @@ def te_rows(specs: list[tuple], table: dict[str, dict[str, Any]], calendar: list
     for rid, group, label, name, kind, producer, max_age, pattern, cadence in specs:
         t = table.get(name)
         if not t:
+            if table:
+                print(f"[INFO] Macro table: {label} is not listed as {name!r}.", file=sys.stderr)
             continue
         month_end = (t["period"].replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1)
         value, previous = (format_value(t[k], kind, t["unit"]) for k in ("last", "previous"))
@@ -217,6 +227,8 @@ def fetch_macro_table(
     jobs = {
         "india": lambda: parse_te_table(_get(f"{TE_BASE}/india/indicators")),
         "us": lambda: parse_te_table(_get(f"{TE_BASE}/united-states/indicators")),
+        "china": lambda: parse_te_table(_get(f"{TE_BASE}/china/indicators")),
+        "euro": lambda: parse_te_table(_get(f"{TE_BASE}/euro-area/indicators")),
         "valuation": lambda: fetch_valuation(today),
         "valuation_year_ago": lambda: fetch_valuation(today - timedelta(days=365)),
         **{s: (lambda s=s: _fred_series(s, today)) for s in series},
@@ -240,7 +252,8 @@ def fetch_macro_table(
         })
     in10y = next((m["price"] for m in market_pulse if m["id"] == "in10y"), None)
     rows += market_rows(today, got["valuation"], got["valuation_year_ago"], {s: got[s] for s in series}, in10y)
-    rows += te_rows(US_ROWS, got["us"] or {}, calendar, today)
+    for specs, name in ((US_ROWS, "us"), (CHINA_ROWS, "china"), (EURO_ROWS, "euro")):
+        rows += te_rows(specs, got[name] or {}, calendar, today)
 
     before = {r["id"]: r["period"] for r in previous_rows}
     for row in rows:

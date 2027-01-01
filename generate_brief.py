@@ -76,7 +76,7 @@ RSS_MAX_WORKERS = 8
 RSS_SUMMARY_MAX_CHARS = 1200
 BODY_FETCH_TIMEOUT_SECONDS = 10
 BODY_FETCH_MAX_WORKERS = 6
-BODY_FETCH_PER_FEED = 5
+BODY_FETCH_PER_FEED = 8
 BODY_MAX_CHARS = 2500
 OFFICIAL_BODY_MAX_CHARS = 4000
 BODY_MAX_BYTES = 900_000
@@ -89,7 +89,7 @@ FIRECRAWL_TIMEOUT_SECONDS = 45
 EXA_API_URL = "https://api.exa.ai/search"
 EXA_TIMEOUT_SECONDS = 20
 EXA_NUM_RESULTS = 6
-FULL_TEXT_LOOKUPS = 8
+FULL_TEXT_LOOKUPS = 12
 API_TIMEOUT_SECONDS = 240
 CLAUDE_TIMEOUT_SECONDS = 600
 MAX_API_RETRIES = 2
@@ -305,6 +305,7 @@ READER
 SELECTION
 - Include an item only if it changes a rate, rule, price, legal position or expectation that an informed reader would want to know. Routine enforcement orders against unknown individuals, product announcements, broker target prices, and restated older news do not qualify.
 - Data releases outrank commentary about them. Regulators, courts and statistics offices outrank press reports of them: when both are in the feed, cite the primary source.
+- In tax and law, rank by precedent: Supreme Court, then High Courts, then tribunals. A new Supreme Court ruling or Act always gets an item.
 - Spread the sources. Unless the news itself is concentrated, no single publisher should supply more than about a quarter of the items.
 - Skip single-product trade notices (one commodity's tariff value or minimum export price) unless the effect is economy-wide.
 - An item marked "(headline only)" may be a Quick Hit. Give it a full item only if it is a Supreme Court ruling, a new law or a major data release, and say that only the headline was available.
@@ -833,6 +834,9 @@ _WEIGHTY_HEADLINE_PATS = (
 )
 
 
+RANKED_PILLARS = ("direct_tax", "indirect_tax", "corporate_law", "accounting")
+
+
 def headline_weight(title: str) -> int:
     return next((w for w, pat in _WEIGHTY_HEADLINE_PATS if pat.search(title)), 0)
 
@@ -850,7 +854,10 @@ def matches_headline(title: str, found_title: str, found_text: str) -> bool:
 
 def find_full_text(items: list[dict[str, Any]], api_key: str, now_ist: datetime) -> tuple[list[dict[str, Any]], int]:
     """Look up the article behind the weightiest headline-only items, and cite that page instead."""
-    bare = [it for it in items if not it.get("summary") and headline_weight(it["title"])]
+    bare = [
+        it for it in items
+        if not it.get("summary") and headline_weight(it["title"]) and not host_matches(it["link"], BODY_FETCH_DOMAINS)
+    ]
     bare.sort(key=lambda it: (-headline_weight(it["title"]), -float(it.get("sort_ts") or 0)))
     targets = bare[:FULL_TEXT_LOOKUPS]
     if not api_key or not targets:
@@ -897,6 +904,8 @@ def find_full_text(items: list[dict[str, Any]], api_key: str, now_ist: datetime)
             links[canonicalize_url(hit["link"])] = item
     count = sum(1 for hit in found if hit)
     print(f"[INFO] Full text found for {count}/{len(targets)} headline-only item(s)")
+    for item, hit in zip(targets, found):
+        print(f"[INFO]   {'found' if hit else 'none '} | {item['title'][:110]}")
     return [it for it in items if id(it) not in dropped], count
 
 
@@ -1444,6 +1453,9 @@ def _fetch_single_feed(feed_idx: int, feed: dict[str, Any]) -> dict[str, Any]:
                     raise ValueError("no dated links on the listing page; its layout may have changed")
             else:
                 entries = feedparser.parse(resp.content).entries
+            if feed.get("pillar") in RANKED_PILLARS:
+                # These feeds list far more than the limit, so a Supreme Court ruling must not lose its place to the clock.
+                entries = sorted(entries, key=lambda e: -headline_weight(strip_html(str(e.get("title", "")))))
             effective_feed = {**feed, "url": candidate_url}
             required = re.compile(feed["require"], re.IGNORECASE) if feed.get("require") else None
             for entry_idx, entry in enumerate(entries):
@@ -1563,7 +1575,7 @@ def fetch_rss_feeds(
     # Read the official releases themselves.
     per_feed_body_count: dict[int, int] = {}
     body_targets: list[dict[str, Any]] = []
-    for item in deduped_items:
+    for item in sorted(deduped_items, key=lambda it: -headline_weight(it["title"])):
         url = item.get("link", "")
         fidx = int(item.get("feed_idx", -1))
         if not host_matches(url, BODY_FETCH_DOMAINS):
@@ -1820,7 +1832,7 @@ One row each for Macroeconomics, Markets & Deals, Direct Tax & Litigation, Indir
 ## The Economics: [the concept, in 2–6 plain words]
 **240–320 words** that teach the one economic or financial concept that best explains the Spotlight, in exactly these three subsections:
 ### The Idea
-The mechanism from first principles, worked through with today's own figures. Define each technical term when it first appears.
+The mechanism from first principles, worked through with today's own figures. If you need invented round numbers, call them hypothetical. Define each technical term when it first appears.
 ### The Strongest Opposing View
 The best case a serious economist would make against the Spotlight's reading, argued fairly and on evidence. Use a "Research:" source if one bears on it; never attribute a view to a named person or paper that is not in the feeds.
 ### What Would Prove It Wrong
@@ -2856,6 +2868,7 @@ def verify_brief_integrity(
     feed_sections: list[dict[str, Any]],
     market_block: str,
     rates: list[dict[str, Any]],
+    earlier: str = "",
 ) -> dict[str, Any]:
     """Check each ₹/$/%/bps figure and notification number against the source cited beside it.
 
@@ -2869,9 +2882,13 @@ def verify_brief_integrity(
     by_url = {url: extract_quantities(text) for url, text in texts.items()}
     # Tables print units in the header, so their bare cells may support a claim.
     table_bare = {url: [q for q in by_url[url] if q[0] == "bare"] for url, text in texts.items() if "|" in text}
-    shared = extract_quantities(market_block + "\n" + "\n".join(f"{r['value']} {r['note']}" for r in rates))
+    shared = extract_quantities(market_block + "\n" + "\n".join(f"{r['value']} {r['note']}" for r in rates) + "\n" + earlier)
     corpus = shared + [q for qs in by_url.values() for q in qs]
     all_text = "\n".join(texts.values())
+
+    # A worked example that says it is hypothetical invents its amounts; its percentages are still checked.
+    lens = re.search(r"^## The Economics:.*?(?=^## |\Z)", markdown, re.MULTILINE | re.DOTALL)
+    hypothetical = bool(lens and re.search(r"hypothetical", lens[0], re.IGNORECASE))
 
     checked = traced = unlinked_items = 0
     flags: list[dict[str, str]] = []
@@ -2898,6 +2915,8 @@ def verify_brief_integrity(
 
         for claim in extract_quantities(text):
             if claim[0] in ("bare", "amount") or claim[1] == 0:
+                continue
+            if hypothetical and section.startswith("The Economics") and claim[0] in ("inr", "usd") and not _supported(claim, corpus):
                 continue
             checked += 1
             printed = extract_quantities(re.sub(r"[^\d.,]", "", claim[3]).strip(".,"))
@@ -3008,7 +3027,8 @@ def finalize_and_save(ctx: dict[str, Any], now_ist: datetime, part_a_md: str, pa
     market_block = format_market_block(ctx["market_pulse"], ctx["india_flows"], ctx["flow_regime"])
     macro_rows = ctx.get("macro") or []
     verification = verify_brief_integrity(
-        markdown, ctx["feed_sections"], f"{market_block}\n{format_macro_block(macro_rows)}", reference["rates"]
+        markdown, ctx["feed_sections"], f"{market_block}\n{format_macro_block(macro_rows)}", reference["rates"],
+        earlier="\n".join(ctx.get("recent_headlines") or []),
     )
     markdown = merge_calendar(markdown, reference["calendar"], date_key)
 

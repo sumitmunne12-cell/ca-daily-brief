@@ -55,6 +55,13 @@ class Verifier(unittest.TestCase):
         self.assertEqual(check("Notification No. 41/2026-Customs", "Notification No. 41/2026-Customs")["flags"], [])
         self.assertEqual(check("Notification No. 99/2026-Customs", "customs cut")["flags"][0]["figure"], "No. 99/2026")
 
+    def test_hypothetical_example_amounts_are_not_flagged(self):
+        def flags(intro):
+            md = f"## The Economics: X\n\n### The Idea\n{intro} factory sells for ₹100 and prices rise 9.9%."
+            return [f["figure"] for f in g.verify_brief_integrity(md, [{"items": [item("t")]}], "", RATES)["flags"]]
+        self.assertEqual(flags("A hypothetical"), ["9.9%"])
+        self.assertEqual(flags("One"), ["₹100", "9.9%"])
+
     def test_repo_rate_conflict(self):
         self.assertEqual(len(g.find_rate_conflicts("RBI to keep its policy repo rate at 6.25%.", RATES)), 1)
         self.assertEqual(g.find_rate_conflicts("The repo rate is 6.00% after a 50 bps rise.", RATES), [])
@@ -148,6 +155,23 @@ class Listings(unittest.TestCase):
         self.assertIn("q=%28CBDT+OR+%22Income+Tax%22%29+India&", url)
         self.assertEqual(g.unwrap_bing_link("http://www.bing.com/news/apiclick.aspx?ref=x&url=https%3a%2f%2fa.in%2fb&c=1"), "https://a.in/b")
         self.assertEqual(g.unwrap_bing_link("https://a.in/b"), "https://a.in/b")
+
+
+    def test_importance_beats_position_in_a_long_feed(self):
+        titles = [f"ITAT order number {i} on section 68" for i in range(20)] + ["Dividends from Malaysia not taxable in India: Supreme Court"]
+        rss = "<rss><channel>" + "".join(f"<item><title>{t}</title><link>https://e.com/{i}</link></item>" for i, t in enumerate(titles)) + "</channel></rss>"
+        feed = {"name": "X", "url": "https://e.com/feed", "region": "India", "pillar": "direct_tax", "limit": 3}
+        reply = mock.Mock(status_code=200, content=rss.encode(), url="https://e.com/feed")
+        with mock.patch.object(g.requests, "get", return_value=reply):
+            got = g._fetch_single_feed(0, feed)["items"]
+        self.assertEqual(len(got), 3)
+        self.assertIn("Supreme Court", got[0]["title"])
+
+    def test_refusal_is_retried(self):
+        rss = b"<rss><channel><item><title>India growth data released today</title><link>https://e.com/1</link></item></channel></rss>"
+        replies = [mock.Mock(status_code=415), mock.Mock(status_code=200, content=rss, url="u")]
+        with mock.patch.object(g.requests, "get", side_effect=replies), mock.patch.object(g.time, "sleep"):
+            self.assertEqual(len(g._fetch_single_feed(0, {"name": "X", "url": "https://e.com/f", "region": "India"})["items"]), 1)
 
 
 class MacroTable(unittest.TestCase):

@@ -8,7 +8,7 @@ A calm daily briefing on Indian and global macro, markets, tax, corporate law, a
 
 1. `--prepare` fetches market quotes, NSE flows, the macro table, regulators' own listings, the press, research feeds, and optionally Exa and Firecrawl. It then **withholds anything stale or already cited in the last three issues**, so the writer cannot repeat it. Stock tips, auction results and routine penalties are filtered out.
    - **Regulators:** RBI, SEBI and NFRA releases are read in full, including PDFs. If a regulator redesigns its site, that feed fails loudly in the log and the rest of the run continues.
-   - **Headline-only stories:** the weightiest (a Supreme Court ruling before a tribunal order) are looked up through Exa, up to 8 a day, so the brief can cite the article itself.
+   - **Headline-only stories:** the weightiest (a Supreme Court ruling before a tribunal order) are looked up through Exa, up to 12 a day, so the brief can cite the article itself.
    - **Refusals:** feeds that refuse a request are retried, and Google News searches fall back to Bing News.
 2. `--write` writes the brief in two parts using the first writer that works: **Claude** (your Pro subscription token), then **Gemini** (free tier), then **OpenRouter**. Claude runs as a single completion with no tools, because feed text is untrusted. A draft with missing sections is rejected and the next writer is tried.
 3. `--finalize` turns `[S#]` tags into links, checks figures, adds official dates to the calendar, and saves `data/`.
@@ -21,7 +21,7 @@ It holds the current RBI and Fed policy rates and the official release calendar,
 
 ### The numbers and the economics
 
-`macro.py` builds the table: growth, prices, credit, external and fiscal data, valuation and yields, and the United States. Each row shows the latest value, the one before, its period and the next release. Figures come from Trading Economics (which compiles the official releases), NSE and FRED; gaps and spreads are calculated. A row that is out of date, or whose unit changes, is dropped instead of shown. **New** marks a release since the last issue, and the writer must cover it.
+`macro.py` builds the table: growth, prices, credit, external and fiscal data, valuation and yields, the United States, China and the euro area. Each row shows the latest value, the one before, its period and the next release. Figures come from Trading Economics (which compiles the official releases), NSE and FRED; gaps and spreads are calculated. A row that is out of date, or whose unit changes, is dropped instead of shown. **New** marks a release since the last issue, and the writer must cover it.
 
 "The economics" teaches the one concept behind the lead story, argues the strongest opposing view, and names the data that would prove the story wrong. Concepts from the last 60 issues are not repeated.
 
