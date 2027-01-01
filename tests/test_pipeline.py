@@ -213,8 +213,9 @@ class Listings(unittest.TestCase):
         page = f'<a href="/uploads/legalframwork/3220a.pdf">{today.day}th {today:%B}, {today.year} Extension of time for filing Forms</a>'
         feed = next(f for f in g.RSS_FEEDS if f["name"].startswith("IBBI"))
         replies = [mock.Mock(status_code=200, text=t, url=feed["url"]) for t in ("<html></html>", page)]
-        with mock.patch.object(g.requests, "get", side_effect=replies), mock.patch.object(g.time, "sleep"):
+        with mock.patch.object(g.requests, "get", side_effect=replies) as get, mock.patch.object(g.time, "sleep"):
             self.assertEqual(len(g._fetch_single_feed(0, feed)["items"]), 1)
+        self.assertRegex(get.call_args[0][0], r"^https://ibbi\.gov\.in/\?t=\d+$")  # a cached empty copy would come back otherwise
 
     def test_full_text_lookups_go_to_rules_not_people_or_repeats(self):
         titles = ["Sunil Kumar Singh takes charge as CBDT chairman", "MCA extends AOC-4 filing deadline to 31 January 2027", "MCA Extends AOC-4 Filing Deadline for FY 2025-26 to 31 January 2027",
