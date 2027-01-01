@@ -873,7 +873,9 @@ def fetch_exa_sections(api_key: str, now_ist: datetime) -> tuple[list[dict[str, 
 
 
 _WEIGHTY_HEADLINE_PATS = (
-    (4, re.compile(r"supreme court|\bGDP\b|ordinance|receives? assent|\bGAAR\b|\bamends?\b.{0,40}\brules?\b|finance (?:act|bill)|\bbudget\b|repo rate", re.IGNORECASE)),
+    (1, re.compile(r"takes? (?:over|charge)|appoint|\bsucceeds\b|\bwho is\b|(?:becomes|new) .{0,20}(?:chairman|chief)", re.IGNORECASE)),  # people, not rules
+    (5, re.compile(r"\bGAAR\b|\bamends?\b.{0,40}\brules?\b", re.IGNORECASE)),
+    (4, re.compile(r"supreme court|\bGDP\b|ordinance|receives? assent|finance (?:act|bill)|\bbudget\b|repo rate", re.IGNORECASE)),
     (3, re.compile(r"high court|CBDT|CBIC|GST council|\b(?:RBI|SEBI|MCA|NFRA)\b|fiscal deficit|inflation|\b(?:CPI|WPI|IIP|PMI)\b|GST collection", re.IGNORECASE)),
     (2, re.compile(r"ITAT|CESTAT|NCLA?T|GSTAT|\bact\b|\bbill\b|circular|notif|Ind AS|trade deficit|downgrade", re.IGNORECASE)),
     (2, re.compile(
@@ -911,7 +913,13 @@ def find_full_text(items: list[dict[str, Any]], api_key: str, now_ist: datetime)
         if not it.get("summary") and headline_weight(it["title"]) and not host_matches(it["link"], BODY_FETCH_DOMAINS)
     ]
     bare.sort(key=lambda it: (-headline_weight(it["title"]), -float(it.get("sort_ts") or 0)))
-    targets = bare[:FULL_TEXT_LOOKUPS]
+    targets: list[dict[str, Any]] = []
+    for it in bare:  # one lookup for each story, however many headlines report it
+        words = title_tokens(it["title"])
+        if len(targets) < FULL_TEXT_LOOKUPS and not any(
+            len(words & other) >= 0.6 * max(1, min(len(words), len(other))) for other in (title_tokens(t["title"]) for t in targets)
+        ):
+            targets.append(it)
     if not api_key or not targets:
         return items, 0
     start = (now_ist.date() - timedelta(days=10)).isoformat()

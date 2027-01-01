@@ -193,6 +193,15 @@ class Listings(unittest.TestCase):
         with mock.patch.object(g.requests, "get", side_effect=replies), mock.patch.object(g.time, "sleep"):
             self.assertEqual(len(g._fetch_single_feed(0, feed)["items"]), 1)
 
+    def test_full_text_lookups_go_to_rules_not_people_or_repeats(self):
+        titles = ["Sunil Kumar Singh takes charge as CBDT chairman", "MCA extends AOC-4 filing deadline to 31 January 2027", "MCA Extends AOC-4 Filing Deadline for FY 2025-26 to 31 January 2027",
+                  "CBDT Amends Rule 75 - Additional Safeguards To Claim Tax Treaty Benefits"]
+        asked = []
+        reply = mock.Mock(json=lambda: {"results": []})
+        with mock.patch.object(g, "FULL_TEXT_LOOKUPS", 2), mock.patch.object(g.requests, "post", side_effect=lambda *a, **k: (asked.append(k["json"]["query"]), reply)[1]):
+            g.find_full_text([item(t, f"https://news.google.com/{i}") for i, t in enumerate(titles)], "key", NOW)
+        self.assertEqual(sorted(asked), sorted([titles[3], titles[1]]))
+
     def test_refused_feed_falls_back_to_news_search(self):
         rss = b"<rss><channel><item><title>ITAT Delhi on Section 69A - TaxGuru</title><link>https://news.google.com/x</link></item></channel></rss>"
         refused = mock.Mock(status_code=415, raise_for_status=mock.Mock(side_effect=g.requests.HTTPError("415")))
