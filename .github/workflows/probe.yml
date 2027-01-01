@@ -1,0 +1,14 @@
+name: Source probe (temporary)
+on:
+  push:
+    branches: ['claude/nifty-cori-p3ms61']
+    paths: ['probe/**']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+      - run: pip install -q requests feedparser && python probe/probe.py
