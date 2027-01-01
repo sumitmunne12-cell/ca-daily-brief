@@ -27,7 +27,7 @@ import tempfile
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
@@ -36,7 +36,7 @@ from urllib.parse import parse_qsl, urlencode, urljoin, urlparse, urlunparse
 import feedparser
 import requests
 
-from macro import fetch_macro_table, format_macro_block
+from macro import fetch_industry_tables, fetch_macro_table, format_industry_block, format_macro_block
 
 try:
     from zoneinfo import ZoneInfo
@@ -89,7 +89,7 @@ FIRECRAWL_TIMEOUT_SECONDS = 45
 EXA_API_URL = "https://api.exa.ai/search"
 EXA_TIMEOUT_SECONDS = 20
 EXA_NUM_RESULTS = 6
-FULL_TEXT_LOOKUPS = 12
+FULL_TEXT_LOOKUPS = 14
 API_TIMEOUT_SECONDS = 240
 CLAUDE_TIMEOUT_SECONDS = 600
 MAX_API_RETRIES = 2
@@ -112,6 +112,7 @@ READABLE_OFFICIAL_DOMAINS = (
     "sebi.gov.in",
     "federalreserve.gov",
     "cdnbbsr.s3waas.gov.in",  # where NFRA keeps its documents
+    "ibbi.gov.in",
 )
 OFFICIAL_REGULATOR_DOMAINS = READABLE_OFFICIAL_DOMAINS + (
     "nfra.gov.in",
@@ -121,9 +122,12 @@ OFFICIAL_REGULATOR_DOMAINS = READABLE_OFFICIAL_DOMAINS + (
     "cbic.gov.in",
     "incometaxindia.gov.in",
     "incometax.gov.in",
-    "ibbi.gov.in",
 )
 BODY_FETCH_DOMAINS = READABLE_OFFICIAL_DOMAINS + ("taxguru.in",)
+# Industry feeds carry one-line summaries, so the weightiest stories are read on the publisher's page.
+PRESS_BODY_DOMAINS = ("thehindubusinessline.com", "thehindu.com", "livemint.com", "economictimes.indiatimes.com")
+PRESS_BODY_PILLARS = ("industry", "markets")
+PRESS_BODIES_PER_FEED = 4
 DIRECT_PRESS_DOMAINS = (
     "taxguru.in",
     "economictimes.indiatimes.com",
@@ -181,7 +185,7 @@ MARKET_SYMBOLS: list[dict[str, str]] = [
     {"id": "indiavix", "label": "India VIX", "symbol": "^INDIAVIX", "prefix": "", "suffix": ""},
 ]
 
-# group="A" feeds Part A (Pillars 1-4 + Spotlight + Glance); group="B" feeds Part B (Pillars 5-7 + Radar + Calendar)
+# group="A" feeds Part A (lead story, economics, macro, markets, industries); group="B" feeds Part B (tax, law, accounting, real estate, quick hits, calendar)
 RSS_FEEDS: list[dict[str, Any]] = [
     # Regulators' own listings. `listing` is the link pattern on a page that has no RSS feed.
     {"name": "RBI Press Releases", "publisher": "RBI", "pillar": "official", "url": "https://www.rbi.org.in/press-releases", "listing": r"/press-releases/[\w-]+-\d{5,}$", "region": "India", "group": "AB", "limit": 10},
@@ -194,13 +198,14 @@ RSS_FEEDS: list[dict[str, Any]] = [
     {"name": "SEBI Consultation Papers", "publisher": "SEBI", "pillar": "official", "url": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=4&ssid=38&smid=35", "listing": r"/reports-and-statistics/reports/.+\.html$", "region": "India", "group": "AB", "limit": 5},
     {"name": "SEBI Press Releases", "publisher": "SEBI", "pillar": "official", "url": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=6&ssid=23&smid=0", "listing": r"/press-releases/.+\.html$", "region": "India", "group": "AB", "limit": 5},
     {"name": "NFRA Publications", "publisher": "NFRA", "pillar": "accounting", "url": "https://nfra.gov.in/", "listing": r"cdnbbsr\.s3waas\.gov\.in/.+/uploads/20\d\d/\d\d/\d{8}.*\.pdf$", "region": "India", "group": "B", "limit": 5, "max_age_days": 21},
+    {"name": "IBBI Circulars & Regulations", "publisher": "IBBI", "pillar": "corporate_law", "url": "https://ibbi.gov.in/", "listing": r"/uploads/legalframwork/[0-9a-f]+\.pdf$", "region": "India", "group": "B", "limit": 5, "max_age_days": 10},
     {"name": "US Federal Reserve Press Releases", "publisher": "Federal Reserve", "pillar": "official", "url": "https://www.federalreserve.gov/feeds/press_all.xml", "fallback_url": "https://news.google.com/rss/search?q=site:federalreserve.gov+press+release+when:7d&hl=en-US&gl=US&ceid=US:en", "region": "US", "group": "A", "limit": 10},
     {"name": "European Central Bank", "publisher": "ECB", "pillar": "macro", "url": "https://www.ecb.europa.eu/rss/press.html", "region": "Euro area", "group": "A", "limit": 6},
     # Indian tax, legal and financial press
-    {"name": "TaxGuru (Tax, GST, MCA, ITAT)", "publisher": "TaxGuru", "pillar": "direct_tax", "url": "https://taxguru.in/feed/", "region": "India", "group": "AB", "limit": 16},
-    {"name": "A2Z Taxcorp (GST & Customs)", "publisher": "A2Z Taxcorp", "pillar": "indirect_tax", "url": "https://a2ztaxcorp.net/feed/", "region": "India", "group": "A", "limit": 8},
-    {"name": "LiveLaw (Tax & Commercial)", "publisher": "LiveLaw", "pillar": "direct_tax", "url": "https://www.livelaw.in/google_feeds.xml", "require": r"\b(tax|GST|customs|CESTAT|ITAT|excise|IBC|insolvency|NCLA?T|SEBI|arbitra|company|companies|FEMA|PMLA|SARFAESI|RERA)", "region": "India", "group": "AB", "limit": 10},
-    {"name": "IBC Laws (Insolvency & Company Law)", "publisher": "IBC Laws", "pillar": "corporate_law", "url": "https://ibclaw.in/feed/", "region": "India", "group": "B", "limit": 8},
+    {"name": "TaxGuru (Tax, GST, MCA, ITAT)", "publisher": "TaxGuru", "pillar": "direct_tax", "url": "https://taxguru.in/feed/", "fallback_url": "https://news.google.com/rss/search?q=site:taxguru.in+when:2d&hl=en-IN&gl=IN&ceid=IN:en", "region": "India", "group": "B", "limit": 16},
+    {"name": "A2Z Taxcorp (GST & Customs)", "publisher": "A2Z Taxcorp", "pillar": "indirect_tax", "url": "https://a2ztaxcorp.net/feed/", "region": "India", "group": "B", "limit": 8},
+    {"name": "LiveLaw (Tax & Commercial)", "publisher": "LiveLaw", "pillar": "direct_tax", "url": "https://www.livelaw.in/google_feeds.xml", "require": r"\b(tax|GST|customs|CESTAT|ITAT|excise|IBC|insolvency|NCLA?T|SEBI|arbitra|company|companies|FEMA|PMLA|SARFAESI|RERA)", "region": "India", "group": "B", "limit": 10},
+    {"name": "IBC Laws (Insolvency & Company Law)", "publisher": "IBC Laws", "pillar": "corporate_law", "url": "https://ibclaw.in/feed/", "fallback_url": "https://news.google.com/rss/search?q=site:ibclaw.in+when:2d&hl=en-IN&gl=IN&ceid=IN:en", "region": "India", "group": "B", "limit": 8},
     {"name": "Economic Times Economy", "publisher": "Economic Times", "pillar": "macro", "url": "https://economictimes.indiatimes.com/news/economy/rssfeeds/1373380680.cms", "region": "India", "group": "A", "limit": 12},
     {"name": "The Hindu Economy", "publisher": "The Hindu", "pillar": "macro", "url": "https://www.thehindu.com/business/Economy/feeder/default.rss", "region": "India", "group": "A", "limit": 10},
     {"name": "Mint Economy", "publisher": "Mint", "pillar": "macro", "url": "https://www.livemint.com/rss/economy", "region": "India", "group": "A", "limit": 10},
@@ -208,6 +213,20 @@ RSS_FEEDS: list[dict[str, Any]] = [
     {"name": "Economic Times Markets", "publisher": "Economic Times", "pillar": "markets", "url": "https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms", "region": "India", "group": "A", "limit": 10},
     {"name": "Mint Companies", "publisher": "Mint", "pillar": "markets", "url": "https://www.livemint.com/rss/companies", "region": "India", "group": "A", "limit": 10},
     {"name": "BusinessLine Banking", "publisher": "BusinessLine", "pillar": "markets", "url": "https://www.thehindubusinessline.com/money-and-banking/feeder/default.rss", "region": "India", "group": "A", "limit": 10},
+    # Industries: what changes costs, demand, prices or rules for listed companies
+    {"name": "Economic Times Industry", "publisher": "Economic Times", "pillar": "industry", "url": "https://economictimes.indiatimes.com/industry/rssfeeds/13352306.cms", "region": "India", "group": "A", "limit": 14},
+    {"name": "Economic Times Industrial Goods", "publisher": "Economic Times", "pillar": "industry", "url": "https://economictimes.indiatimes.com/industry/indl-goods/svs/rssfeeds/13357688.cms", "region": "India", "group": "A", "limit": 8},
+    {"name": "Economic Times Energy", "publisher": "Economic Times", "pillar": "industry", "url": "https://economictimes.indiatimes.com/industry/energy/rssfeeds/13358350.cms", "region": "India", "group": "A", "limit": 8},
+    {"name": "Economic Times Telecom", "publisher": "Economic Times", "pillar": "industry", "url": "https://economictimes.indiatimes.com/industry/telecom/rssfeeds/13354103.cms", "region": "India", "group": "A", "limit": 5},
+    {"name": "BusinessLine Companies", "publisher": "BusinessLine", "pillar": "industry", "url": "https://www.thehindubusinessline.com/companies/feeder/default.rss", "region": "India", "group": "A", "limit": 14},
+    {"name": "BusinessLine Policy", "publisher": "BusinessLine", "pillar": "industry", "url": "https://www.thehindubusinessline.com/economy/policy/feeder/default.rss", "region": "India", "group": "A", "limit": 12},
+    {"name": "BusinessLine Commodities", "publisher": "BusinessLine", "pillar": "industry", "url": "https://www.thehindubusinessline.com/markets/commodities/feeder/default.rss", "region": "India", "group": "A", "limit": 8},
+    {"name": "BusinessLine Logistics", "publisher": "BusinessLine", "pillar": "industry", "url": "https://www.thehindubusinessline.com/economy/logistics/feeder/default.rss", "region": "India", "group": "A", "limit": 5},
+    {"name": "BusinessLine Agriculture", "publisher": "BusinessLine", "pillar": "industry", "url": "https://www.thehindubusinessline.com/economy/agri-business/feeder/default.rss", "region": "India", "group": "A", "limit": 6},
+    {"name": "The Hindu Industry", "publisher": "The Hindu", "pillar": "industry", "url": "https://www.thehindu.com/business/Industry/feeder/default.rss", "region": "India", "group": "A", "limit": 12},
+    {"name": "Mint Industry", "publisher": "Mint", "pillar": "industry", "url": "https://www.livemint.com/rss/industry", "region": "India", "group": "A", "limit": 12},
+    {"name": "ETEnergyWorld", "publisher": "ETEnergyWorld", "pillar": "industry", "url": "https://energy.economictimes.indiatimes.com/rss/topstories", "region": "India", "group": "A", "limit": 8},
+    {"name": "ETAuto", "publisher": "ETAuto", "pillar": "industry", "url": "https://auto.economictimes.indiatimes.com/rss/topstories", "region": "India", "group": "A", "limit": 8},
     # Research and argument, for the economics section
     {"name": "Research: Central bank speeches (BIS)", "publisher": "BIS", "pillar": "ideas", "url": "https://www.bis.org/doclist/cbspeeches.rss", "region": "Global", "group": "A", "limit": 8, "max_age_days": 21},
     {"name": "Research: BIS working papers", "publisher": "BIS", "pillar": "ideas", "url": "https://www.bis.org/doclist/wppubls.rss", "region": "Global", "group": "A", "limit": 5, "max_age_days": 30},
@@ -241,22 +260,34 @@ RSS_FEEDS: list[dict[str, Any]] = [
         "region": "India", "group": "A", "limit": 12,
     },
     {
+        "name": "News: Duties, Price Controls & Industry Policy",
+        "pillar": "industry",
+        "url": "https://news.google.com/rss/search?q=India+(%22anti-dumping%22+OR+%22import+duty%22+OR+%22export+duty%22+OR+PLI+OR+%22price+cap%22+OR+NPPA+OR+%22export+ban%22+OR+%22safeguard+duty%22+OR+%22Cabinet+approves%22)+when:3d&hl=en-IN&gl=IN&ceid=IN:en",
+        "region": "India", "group": "A", "limit": 12,
+    },
+    {
+        "name": "News: Pharma, IT & Telecom",
+        "pillar": "industry",
+        "url": "https://news.google.com/rss/search?q=India+(USFDA+OR+%22drug+prices%22+OR+%22pharma+exports%22+OR+%22IT+services%22+OR+TCS+OR+Infosys+OR+TRAI+OR+%22telecom+tariff%22+OR+ARPU)+when:3d&hl=en-IN&gl=IN&ceid=IN:en",
+        "region": "India", "group": "A", "limit": 10,
+    },
+    {
         "name": "News: Direct Tax, CBDT, TDS & ITR",
         "pillar": "direct_tax",
         "url": "https://news.google.com/rss/search?q=(CBDT+OR+%22Income+Tax%22+OR+TDS+OR+ITR+OR+%22Form+26AS%22+OR+%22Section+43B%22)+India+when:3d&hl=en-IN&gl=IN&ceid=IN:en",
-        "region": "India", "group": "A", "limit": 12,
+        "region": "India", "group": "B", "limit": 12,
     },
     {
         "name": "News: Tax Litigation (ITAT, HC, SC, Transfer Pricing)",
         "pillar": "direct_tax",
         "url": "https://news.google.com/rss/search?q=(ITAT+OR+%22High+Court%22+OR+%22Supreme+Court%22)+(%22income+tax%22+OR+%22transfer+pricing%22+OR+DTAA+OR+GST)+India+when:5d&hl=en-IN&gl=IN&ceid=IN:en",
-        "region": "India", "group": "A", "limit": 12,
+        "region": "India", "group": "B", "limit": 12,
     },
     {
         "name": "News: Indirect Tax, GST, CBIC & GSTAT",
         "pillar": "indirect_tax",
         "url": "https://news.google.com/rss/search?q=(GST+OR+CBIC+OR+GSTAT+OR+GSTR+OR+%22input+tax+credit%22+OR+customs+OR+DGFT)+India+when:3d&hl=en-IN&gl=IN&ceid=IN:en",
-        "region": "India", "group": "A", "limit": 12,
+        "region": "India", "group": "B", "limit": 12,
     },
     {
         "name": "News: Corporate Law, MCA, Companies Act & ICAI",
@@ -296,7 +327,7 @@ RSS_FEEDS: list[dict[str, Any]] = [
     },
 ]
 
-SYSTEM_INSTRUCTION = """You write "Daily Brief", a calm, analytical daily briefing on Indian and global macroeconomics, markets, tax and litigation, corporate and securities law, accounting standards, and real estate.
+SYSTEM_INSTRUCTION = """You write "Daily Brief", a calm, analytical daily briefing on Indian and global macroeconomics, markets, industries, tax and litigation, corporate and securities law, accounting standards, and real estate.
 
 READER
 - One finance-literate, CA-qualified reader who is NOT in practice, and who is training to think as an economist and a finance expert. They read to understand what changed and why, not to act for clients.
@@ -307,7 +338,8 @@ SELECTION
 - Data releases outrank commentary about them. Regulators, courts and statistics offices outrank press reports of them: when both are in the feed, cite the primary source.
 - In tax and law, rank by precedent: Supreme Court, then High Courts, then tribunals. A new Supreme Court ruling or Act always gets an item.
 - Spread the sources. Unless the news itself is concentrated, no single publisher should supply more than about a quarter of the items.
-- Skip single-product trade notices (one commodity's tariff value or minimum export price) unless the effect is economy-wide.
+- Skip single-product trade notices (one commodity's tariff value or minimum export price) unless they change the costs or prices of a whole industry.
+- Of tribunal orders, keep only those that settle or open a question of principle. Two orders on the same point are one item. Condonation of delay, clerical errors and remands on facts never qualify.
 - An item marked "(headline only)" may be a Quick Hit. Give it a full item only if it is a new law or a major data release, and say that only the headline was available. Tax sites often repost old judgments: a ruling gets a full item only if its text shows a recent decision date or reports it as new.
 - Fewer good items beat a full section. If a section has nothing material, write only the line: Nothing material today.
 
@@ -315,10 +347,11 @@ STYLE
 - Plain, specific sentences. State the mechanism ("higher repo resets external-benchmark loans within a quarter"), not a slogan ("underscores the importance of").
 - Separate fact from inference: facts come from the sources; mark your own inference with words such as "suggests" or "likely".
 - In finance items, name the metric that carries the point (spread, multiple, margin, leverage, cost of capital) and what it implies.
+- In rulings, give the question, the holding and the court's reason, then what the decision leaves open.
 - Never generalise one tribunal order into settled law; say which forum decided, and that it binds only as far as that forum's orders do.
 
 ACCURACY
-1. Every figure, date, case name, section and circular number must appear in the cited source, the Market Snapshot, the Macro Table or the Reference Facts. If a detail is missing, leave it out. Never fill gaps from memory.
+1. Every figure, date, case name, section and circular number must appear in the cited source, the Market Snapshot, the Macro Table, the Sector and Input Price Tables or the Reference Facts. If a detail is missing, leave it out. Never fill gaps from memory.
 2. Reference Facts are hand-checked and override any feed that disagrees. A forecast or proposal must be described as one, never as the current position.
 3. Keep the source's own unit (crore, lakh crore, $ billion). Do not convert or add figures up.
 4. Yields and policy rates move in basis points. Write "up 14 bps to 5.20%", never "rose 2.85%".
@@ -328,7 +361,7 @@ ACCURACY
 CITATIONS
 - Sources carry IDs such as [S12]. Put the ID in the item's headline reference. In the body, cite only when a sentence relies on a DIFFERENT source from the headline, once, at the end of that sentence.
 - In the Spotlight, cite each source once per paragraph, at the end of the last sentence that uses it.
-- Write IDs plainly: no backticks, no raw URLs, no invented tags. Market Snapshot and Macro Table figures need no citation.
+- Write IDs plainly: no backticks, no raw URLs, no invented tags. Figures from the Market Snapshot and the tables need no citation.
 
 FORMAT
 - Clean Markdown with the exact headings requested. No preamble, closing remarks, code fences or diagrams. Each headline stays on one line without square brackets around it."""
@@ -472,6 +505,7 @@ def entry_sort_ts(entry: Any) -> float:
 
 LISTING_MONTHS = {m: i for i, m in enumerate("jan feb mar apr may jun jul aug sep oct nov dec".split(), 1)}
 _LISTING_LINK_PAT = re.compile(r"<a\s((?:[^>\"']|\"[^\"]*\"|'[^']*')*)>(.*?)</a>", re.IGNORECASE | re.DOTALL)
+_LEADING_DATE_PAT = re.compile(r"^(\d{1,2})(?:st|nd|rd|th)\s+([A-Z][a-z]{2})[a-z]*,?\s+(20\d{2})\s+")
 _LISTING_DATE_PAT = re.compile(r"\b([A-Z][a-z]{2})[a-z]*\.?\s+(\d{1,2}),\s+(20\d{2})")
 # Auction results, daily liquidity tables and penalties on small lenders: published daily, rarely news.
 ROUTINE_RELEASE_PAT = re.compile(
@@ -484,7 +518,7 @@ NOISE_TITLE_PAT = re.compile(
     r"stocks? to (?:buy|sell|watch)|top picks|technical picks|share price target|target price|price target|check (?:target|record|rate)|"
     r"multibagger|do you own|should you (?:buy|sell|invest)|best .{0,20}stock|buy,? sell or hold|RSI |marubozu|\bGMP\b|"
     r"(?:shares?|stock) (?:price )?(?:jumps?|surges?|zooms?|rall(?:y|ies)|soars?|tanks?|slumps?|crash(?:es)?|rebounds?|hits? .{0,12}circuit)|"
-    r"dividend, bonus|gold (?:and silver )?(?:price|rate)s? today|petrol.{0,12}price.{0,12}today|horoscope|vacancy|moot court|internship",
+    r"dividend, bonus|gold (?:and silver )?(?:price|rate)s? today|petrol.{0,12}price.{0,12}today|horoscope|vacancy|moot court|internship|strong sell|key financial ratios|allotment status|share price (?:falls|rises|live)|cricket|world cup|\brecruitment\b|\d+% returns",
     re.IGNORECASE,
 )
 
@@ -504,13 +538,17 @@ def parse_listing(page: str, base_url: str, link_pattern: str) -> list[dict[str,
         before = strip_html(page[max(0, m.start() - 500) : m.start()].partition(">")[2])
         in_url = re.search(r"/uploads/20\d\d/\d\d/(20\d\d)(\d\d)(\d\d)", url)
         dated = next(reversed(list(_LISTING_DATE_PAT.finditer(before))), None) or _LISTING_DATE_PAT.search(text)
+        leading = _LEADING_DATE_PAT.match(text)
         if in_url:
             day = tuple(int(x) for x in in_url.groups())
+        elif leading and leading[2].lower() in LISTING_MONTHS:
+            day = (int(leading[3]), LISTING_MONTHS[leading[2].lower()], int(leading[1]))
+            text = text[leading.end() :]
         elif dated and dated[1].lower() in LISTING_MONTHS:
             day = (int(dated[3]), LISTING_MONTHS[dated[1].lower()], int(dated[2]))
         else:
             continue
-        title = re.sub(r"Click here to .*$|\s+New$", "", text)
+        title = re.sub(r"Click here to .*$|\s+New$|\.?\s*PDF \([\d.]+ [KM]B\)\s*$", "", text)
         title = re.sub(r"\(\s+", "(", re.sub(r"\s+([,.)])", r"\1", title)).strip(" ,.|-")
         if len(title) < 12:
             continue
@@ -604,7 +642,7 @@ class _ArticleParagraphExtractor(HTMLParser):
 
 def fetch_article_body(url: str) -> str:
     """Best-effort paragraph fetch for public non-paywalled direct feeds only."""
-    if not url.startswith(("http://", "https://")) or not host_matches(url, BODY_FETCH_DOMAINS):
+    if not url.startswith(("http://", "https://")) or not host_matches(url, BODY_FETCH_DOMAINS + PRESS_BODY_DOMAINS):
         return ""
     path_lower = urlparse(url).path.lower()
     official = host_matches(url, READABLE_OFFICIAL_DOMAINS)
@@ -728,7 +766,7 @@ EXA_QUERIES: list[dict[str, Any]] = [
         "query": "India income tax CBDT Supreme Court High Court ITAT GSTAT GST circular ruling",
         "region": "India",
         "pillar": "direct_tax",
-        "group": "A",
+        "group": "B",
     },
     {
         "name": "Exa: India Corporate Law, SEBI, IBC, NCLT & FEMA",
@@ -831,10 +869,17 @@ _WEIGHTY_HEADLINE_PATS = (
     (4, re.compile(r"supreme court|\bGDP\b|ordinance|receives? assent|finance (?:act|bill)|\bbudget\b|repo rate", re.IGNORECASE)),
     (3, re.compile(r"high court|CBDT|CBIC|GST council|\b(?:RBI|SEBI|MCA|NFRA)\b|fiscal deficit|inflation|\b(?:CPI|WPI|IIP|PMI)\b|GST collection", re.IGNORECASE)),
     (2, re.compile(r"ITAT|CESTAT|NCLA?T|GSTAT|\bact\b|\bbill\b|circular|notif|Ind AS|trade deficit|downgrade", re.IGNORECASE)),
+    (2, re.compile(
+        r"(?:import|export|customs|excise|anti-?dumping|countervailing|safeguard) dut|tariff|\bPLI\b|price (?:cap|control|hike|cut)|NPPA|"
+        r"export (?:ban|curb|quota)|force majeure|stock limit|windfall|subsid|cabinet (?:approve|clear)|shortage|spectrum", re.IGNORECASE)),
+    (1, re.compile(
+        r"(?:sales|output|production|volumes?|exports?|imports?|demand|offtake) .{0,25}(?:rise|fall|grow|jump|drop|slip|surge|decline|moderat|\d%)|"
+        r"capacity|margins?|order (?:win|book)|net profit|quarter|acqui|merger|demerger|\bstake\b", re.IGNORECASE)),
 )
 
 
-RANKED_PILLARS = ("direct_tax", "indirect_tax", "corporate_law", "accounting")
+LAW_PILLARS = ("direct_tax", "indirect_tax", "corporate_law", "accounting")
+RANKED_PILLARS = LAW_PILLARS + ("industry",)
 
 
 def headline_weight(title: str) -> int:
@@ -1449,12 +1494,19 @@ def _fetch_single_feed(feed_idx: int, feed: dict[str, Any]) -> dict[str, Any]:
             resp.raise_for_status()
             if feed.get("listing") and not is_gnews:
                 entries = parse_listing(resp.text, resp.url, feed["listing"])
+                if not entries:  # RBI's page sometimes arrives without its links.
+                    time.sleep(RETRY_WAITS_SECONDS[-1])
+                    resp = requests.get(candidate_url, headers=ARTICLE_HEADERS, timeout=RSS_TIMEOUT_SECONDS)
+                    entries = parse_listing(resp.text, resp.url, feed["listing"])
                 if not entries:
                     raise ValueError("no dated links on the listing page; its layout may have changed")
             else:
                 entries = feedparser.parse(resp.content).entries
             if feed.get("pillar") in RANKED_PILLARS:
                 # These feeds list far more than the limit, so a Supreme Court ruling must not lose its place to the clock.
+                # Old entries go first, or a weighty story from last month would take a fresh one's place.
+                oldest = time.time() - 86_400 * (feed.get("max_age_days") or MAX_ITEM_AGE_DAYS)
+                entries = [e for e in entries if not entry_sort_ts(e) or entry_sort_ts(e) >= oldest]
                 entries = sorted(entries, key=lambda e: -headline_weight(strip_html(str(e.get("title", "")))))
             effective_feed = {**feed, "url": candidate_url}
             required = re.compile(feed["require"], re.IGNORECASE) if feed.get("require") else None
@@ -1578,9 +1630,10 @@ def fetch_rss_feeds(
     for item in sorted(deduped_items, key=lambda it: -headline_weight(it["title"])):
         url = item.get("link", "")
         fidx = int(item.get("feed_idx", -1))
-        if not host_matches(url, BODY_FETCH_DOMAINS):
+        press = item.get("pillar") in PRESS_BODY_PILLARS and headline_weight(item["title"]) and host_matches(url, PRESS_BODY_DOMAINS)
+        if not press and not host_matches(url, BODY_FETCH_DOMAINS):
             continue
-        if per_feed_body_count.get(fidx, 0) >= BODY_FETCH_PER_FEED:
+        if per_feed_body_count.get(fidx, 0) >= (PRESS_BODIES_PER_FEED if press else BODY_FETCH_PER_FEED):
             continue
         per_feed_body_count[fidx] = per_feed_body_count.get(fidx, 0) + 1
         body_targets.append(item)
@@ -1659,13 +1712,17 @@ def _format_item(item: dict[str, Any]) -> str:
     return f"- {sid}{item['publisher']} | {item['published']} | {item['title']}{summary}"
 
 
-MUST_COVER_PAT = re.compile(r"supreme court|receives? (?:the )?(?:presidential |president.s )?assent|ordinance promulgated", re.IGNORECASE)
+MUST_COVER_PAT = re.compile(
+    r"supreme court|receives? (?:the )?(?:presidential |president.s )?assent|ordinance promulgated|\bGAAR\b|"
+    r"\b(?:CBDT|CBIC|MCA|government|govt|centre)\b.{0,40}\b(?:amends?|notif(?:y|ies|ied))\b.{0,60}\b(?:rules?|act|regulations)\b",
+    re.IGNORECASE,
+)
 
 
-def must_cover(feed_sections: list[dict[str, Any]], group_letter: str = "", limit: int = 5) -> list[dict[str, Any]]:
-    """New Supreme Court rulings and Acts in the tax and law feeds. The general instruction alone let one slip."""
+def must_cover(feed_sections: list[dict[str, Any]], group_letter: str = "", limit: int = 7) -> list[dict[str, Any]]:
+    """New Supreme Court rulings, Acts and rule changes in the tax and law feeds. The general instruction alone let one slip."""
     found = [
-        it for sec in feed_sections if sec.get("pillar") in RANKED_PILLARS for it in sec["items"]
+        it for sec in feed_sections if sec.get("pillar") in LAW_PILLARS for it in sec["items"]
         if MUST_COVER_PAT.search(it["title"]) and it.get("source_id")
         and group_letter in str(it.get("groups", sec.get("group", "")))
     ]
@@ -1678,7 +1735,7 @@ def format_must_cover(feed_sections: list[dict[str, Any]], group_letter: str) ->
         return ""
     return (
         "\n## Check Each of These First\n"
-        "Each may report a new Supreme Court ruling or a new Act. Give each one that does a full item, ahead of any "
+        "Each may report a new Supreme Court ruling, a new Act or a change to tax or company rules. Give each one that does a full item, ahead of any "
         "High Court or tribunal item. Skip one only if it is commentary, an old ruling or already covered.\n"
         + "\n".join(f"- [{it['source_id']}] {it['title']}" for it in rows) + "\n"
     )
@@ -1814,6 +1871,25 @@ ITEM_FORMAT = """**ITEM FORMAT:**
   - **Why It Matters:** 2–3 sentences on the mechanism and the likely consequence. Say what is still uncertain if that matters."""
 
 
+INDUSTRY_ITEM_FORMAT = """**ITEM FORMAT FOR SECTION 3:**
+- **Industry: short specific headline (DD Mon YYYY · [S#]):**
+  - **Numbers & Context:** What happened, with the figures and dates the source gives and the prior position.
+  - **Why It Matters:** 2–3 sentences tracing it to profits through one named channel: input cost, demand, selling price, regulation, competition or funding cost. Explain it directly; never write "the channel is". Say who bears it and whether it is temporary or lasting.
+  - **Exposure:** One sentence on which industries gain and which lose, naming listed companies only where the source names them. This describes exposure; never recommend buying, selling or holding, and never predict a share price."""
+
+
+def earlier_tests(issues: list[dict[str, Any]], today: str, max_age_days: int = 45, limit: int = 12) -> list[str]:
+    """What recent issues said would prove their lead story wrong, so that new data can be held against it."""
+    oldest = (date.fromisoformat(today) - timedelta(days=max_age_days)).isoformat()
+    out: list[str] = []
+    for issue in issues:
+        m = re.search(r"^### What Would Prove It Wrong\s*$(.*?)(?=^##|\Z)", str(issue.get("markdown") or ""), re.MULTILINE | re.DOTALL)
+        if m and oldest <= issue["date_key"] < today:
+            bullets = re.findall(r"^[-*]\s+(.+)$", m[1], re.MULTILINE)
+            out += [f"[{issue['date_key']}, on \"{issue.get('spotlight_title', '')}\"] {re.sub(r'[*]{2}', '', b)}" for b in bullets]
+    return out[:limit]
+
+
 def _context_blocks(ctx: dict[str, Any], group_letter: str) -> str:
     """Shared factual context for both parts."""
     recent = ctx.get("recent_headlines") or []
@@ -1830,15 +1906,24 @@ def _context_blocks(ctx: dict[str, Any], group_letter: str) -> str:
 
 ## Macro Table (the reader sees this table too; NEW marks a release since the last issue)
 {format_macro_block(ctx.get("macro") or []) or "- Unavailable today."}
-{format_reference_block(ctx["reference"])}{recent_block}{f"{chr(10)}{threads}{chr(10)}" if threads else ""}{format_must_cover(ctx["feed_sections"], group_letter)}
+{_industry_context(ctx) if group_letter == "A" else ""}{format_reference_block(ctx["reference"])}{recent_block}{f"{chr(10)}{threads}{chr(10)}" if threads else ""}{format_must_cover(ctx["feed_sections"], group_letter)}
 ## Feed Snapshot (publisher | date | headline | text)
 {format_feeds_block(ctx["feed_sections"], group_letter)}"""
+
+
+def _industry_context(ctx: dict[str, Any]) -> str:
+    block = format_industry_block(ctx.get("industry") or {})
+    tests = ctx.get("earlier_tests") or []
+    out = f"\n## Sector and Input Price Tables (shown to the reader below section 3)\n{block}\n" if block else ""
+    if tests:
+        out += "\n## What Earlier Issues Said Would Prove Them Wrong\n" + "\n".join(f"- {t}" for t in tests) + "\n"
+    return out
 
 
 def build_part_a_prompt(ctx: dict[str, Any], now_ist: datetime) -> str:
     taught = "; ".join(ctx.get("recent_lenses") or [])
     return f"""Write **PART 1 of 2** of the Daily Brief for **{now_ist.strftime("%A, %d %B %Y")}** (data as of {now_ist.strftime("%H:%M IST")}).
-Length: **at most 2,500 words**. A quiet day should be shorter.
+Length: **at most 2,250 words**. A quiet day should be shorter.
 
 {_context_blocks(ctx, "A")}
 
@@ -1846,16 +1931,16 @@ Length: **at most 2,500 words**. A quiet day should be shorter.
 
 ## At a Glance
 A Markdown table: | Pillar | Development | Key Metric / Date | Takeaway |
-One row each for Macroeconomics, Markets & Deals, Direct Tax & Litigation, Indirect Tax & GST, each matching an item below. Omit a row if that pillar has nothing material. Part 2 adds the other pillars.
+One row each for Macroeconomics, Markets & Deals, Industries, each matching an item below. Omit a row if that pillar has nothing material. Part 2 adds the other pillars.
 
 ## Deep-Dive Spotlight: [Specific Title]
-**380–480 words** on the single most consequential development, in exactly these three subsections:
+**340–430 words** on the single most consequential development, in exactly these three subsections:
 ### What Happened & Key Numbers
 ### How It Transmits
 ### Second-Order Effects & What to Watch
 
 ## The Economics: [the concept, in 2–6 plain words]
-**240–320 words** that teach the one economic or financial concept that best explains the Spotlight, in exactly these three subsections:
+**230–300 words** that teach the one economic or financial concept that best explains the Spotlight, in exactly these three subsections:
 ### The Idea
 The mechanism from first principles, worked through with today's own figures. If you need invented round numbers, call them hypothetical. Define each technical term when it first appears.
 ### The Strongest Opposing View
@@ -1864,14 +1949,19 @@ The best case a serious economist would make against the Spotlight's reading, ar
 Two or three observable results, each naming an indicator, the direction against its latest published value, and when it is next released. Do not invent thresholds.
 {f"Concepts already taught, so choose another: {taught}." if taught else ""}
 
-Then **0–4 items per section**. Do not repeat the Spotlight as an item. Open section 1 with any release marked NEW in the Macro Table, or reported in the feeds as just published: give the level, the prior reading and what it changes in the outlook. At least one item in section 2 should be about corporate finance (results, credit, valuation or deal economics) when the feeds support one. Open section 2 with one item on the day's moves from the Market Snapshot (its reference may be "DD Mon YYYY · Market Snapshot").
+Then the numbered sections, each item under about 115 words. Section 1 has **0–3 items**. Do not repeat the Spotlight as an item. Open section 1 with any release marked NEW in the Macro Table, or reported in the feeds as just published: give the level, the prior reading and what it changes in the outlook. If a release in today's feeds or a NEW row settles something listed under "What Earlier Issues Said Would Prove Them Wrong", say so in that item in one sentence, including when the earlier view turned out wrong.
+
+Section 2 has 3–4 items. Open it with one item on the day's moves from the Market Snapshot, including which sectors led and lagged (its reference may be "DD Mon YYYY · Market Snapshot"). At least two others should be about corporate finance (results, credit, valuation, capital raising or deal economics) when the feeds support them; show the arithmetic that matters, such as the multiple paid, the interest saved or the dilution.
+
+Section 3 has **3–5 items**, each on a different industry. Choose events that change costs, demand, selling prices, rules or funding for an industry with listed companies: duties and trade measures, price controls, supply disruptions, input prices, monthly sales and output data, sector policy, or results that say something about the whole industry. Prefer a change that lasts to a one-day move. Real estate belongs in Part 2. Stock tips, target prices, appointments, awards and single-company product launches do not qualify.
 
 ## 1. Macroeconomics (India & Global)
 ## 2. Markets, FII/DII & Corporate Deals
-## 3. Direct Tax & Litigation
-## 4. Indirect Tax, GST & Customs
+## 3. Industries & Companies
 
-{ITEM_FORMAT}"""
+{ITEM_FORMAT.replace("ITEM FORMAT:", "ITEM FORMAT FOR SECTIONS 1 AND 2:")}
+
+{INDUSTRY_ITEM_FORMAT}"""
 
 
 def extract_part_a_summary(part_a_md: str) -> str:
@@ -1913,7 +2003,7 @@ def extract_part_a_summary(part_a_md: str) -> str:
     if spotlight:
         parts.append(f"Spotlight topic (do NOT repeat): {spotlight}")
     if headlines:
-        parts.append("Part A headlines (do NOT repeat in Pillars 5–7 or Quick Hits Radar):\n" + "\n".join(headlines))
+        parts.append("Part A headlines (do NOT repeat in Sections 4–8 or Quick Hits Radar):\n" + "\n".join(headlines))
     if numeric_facts:
         parts.append("Part A numeric facts & claims (stay 100% consistent; never contradict yields, FX, spreads, or dates):\n" + "\n".join(numeric_facts))
     return "\n\n".join(parts) if parts else part_a_md[:2500]
@@ -1924,7 +2014,7 @@ def build_part_a_radar_candidates(
     part_a_md: str,
     limit: int = 10,
 ) -> str:
-    """Pick unused Part A headlines (macro/markets/tax/GST) so Quick Hits Radar stays balanced."""
+    """Pick unused Part A headlines (macro/markets/industries) so Quick Hits Radar stays balanced."""
     used_low = (part_a_md or "").lower()
     candidates: list[str] = []
     seen_pillars: dict[str, int] = {}
@@ -1954,7 +2044,7 @@ def build_part_b_prompt(ctx: dict[str, Any], now_ist: datetime, part_a_md: str) 
     extras_block = f"\n## Headlines Part 1 Did Not Use (candidates for the Radar)\n{extras}\n" if extras else ""
     scheduled = "\n".join(f"- {c['date']}: {c['event']}" for c in ctx["reference"]["calendar"])
     return f"""Write **PART 2 of 2** of the Daily Brief for **{now_ist.strftime("%A, %d %B %Y")}**.
-Length: **at most 1,700 words**. A quiet day should be shorter.
+Length: **at most 1,450 words**, so choose few items and keep each under about 105 words. A quiet day should be shorter.
 
 ## Already Covered in Part 1 (do not repeat, do not contradict)
 {extract_part_a_summary(part_a_md)}
@@ -1965,23 +2055,25 @@ Length: **at most 1,700 words**. A quiet day should be shorter.
 
 ## At a Glance
 A Markdown table: | Pillar | Development | Key Metric / Date | Takeaway |
-One row each for Corporate Law & SEBI, Accounting & ESG, Real Estate & Infra, each matching an item below. Omit a row if that pillar has nothing material.
+One row each for Direct Tax & Litigation, Indirect Tax & GST, Corporate Law & SEBI, Accounting & ESG, Real Estate & Infra, each matching an item below. Omit a row if that pillar has nothing material.
 
-**0–4 items per section.** Accounting & ESG is for financial reporting, audit and sustainability disclosure only.
+**0–3 items per section and at most 9 in all**, most important first: changes to law or rules, then the Supreme Court, High Courts and tribunals. A single-bench order belongs in the Radar unless its principle matters widely. Accounting & ESG is for financial reporting, audit and sustainability disclosure only.
 
-## 5. Corporate Law, SEBI, IBC & FEMA
-## 6. Accounting, Audit & ESG Reporting
-## 7. Real Estate, REITs & Infrastructure
+## 4. Direct Tax & Litigation
+## 5. Indirect Tax, GST & Customs
+## 6. Corporate Law, SEBI, IBC & FEMA
+## 7. Accounting, Audit & ESG Reporting
+## 8. Real Estate, REITs & Infrastructure
 
 {ITEM_FORMAT}
 
 ## Quick Hits Radar
-**5–8 one-line items** not covered above, mixing macro, markets and tax with the Part 2 topics:
+**5–8 one-line items** not covered above, mixing macro, markets and industries with the Part 2 topics:
 - **Category:** What happened, in one factual sentence (DD Mon YYYY · [S#]).
 
 ## Upcoming Dates & Macro Calendar
 A Markdown table: | Date | Jurisdiction / Body | Event or Due Date | Why It Matters |
-List up to 6 dates **after** {now_ist.strftime("%d %B %Y")} that the feeds mention, as DD Mon YYYY with an [S#]. These are added automatically, so do not list them:
+List up to 4 dates **after** {now_ist.strftime("%d %B %Y")} that the feeds mention, as DD Mon YYYY with an [S#]. These are added automatically, so do not list them:
 {scheduled or "- (none)"}"""
 
 
@@ -2085,8 +2177,8 @@ def _extract_gemini_response(data: dict[str, Any]) -> tuple[str, list[dict[str, 
 
 
 REQUIRED_HEADINGS: dict[str, tuple[str, ...]] = {
-    "A": ("At a Glance", "Deep-Dive Spotlight:", "The Economics:", "1.", "2.", "3.", "4."),
-    "B": ("5.", "6.", "7.", "Quick Hits", "Upcoming"),
+    "A": ("At a Glance", "Deep-Dive Spotlight:", "The Economics:", "1.", "2.", "3."),
+    "B": ("4.", "5.", "6.", "7.", "8.", "Quick Hits", "Upcoming"),
 }
 
 
@@ -2545,7 +2637,7 @@ def _extract_issue_items(markdown: str, spotlight_title: str) -> list[dict[str, 
     for line in markdown.splitlines():
         if line.startswith("## "):
             cur_sec = line[3:].strip()
-        elif line.startswith("- **") and re.match(r"^[1-7]\.\s+", cur_sec):
+        elif line.startswith("- **") and re.match(r"^[1-9]\.\s+", cur_sec):
             m_url = re.search(r"\]\((https?://[^)\s]+)\)", line)
             title = re.sub(r"\s*\([^)]*\]\(https?://[^)]+\)[^)]*\)", "", line[2:])
             title = re.sub(r"\s*\([^)]*Market Snapshot[^)]*\)", "", title, flags=re.IGNORECASE)
@@ -2742,7 +2834,9 @@ _LIB_STATUTE_PATTERNS: list[tuple[str, str]] = [
     ("ESG / BRSR", r"BRSR|ESG|sustainability (?:disclosure|reporting)"),
 ]
 # A pillar says which law applies only where the pillar IS one body of law.
-_LIB_PILLAR_STATUTE = {"3": "Income-tax Act", "4": "GST / Indirect Tax", "6": "Ind AS / Audit / GAAP"}
+# Matched by name: issues before 2 January 2027 number their sections differently.
+_LIB_PILLAR_STATUTE = {"Direct Tax": "Income-tax Act", "Indirect Tax": "GST / Indirect Tax", "Accounting": "Ind AS / Audit / GAAP"}
+_LIB_SECTION_PAT = re.compile(r"^\d\.\s*(Direct Tax|Indirect Tax|Corporate Law|Accounting)")
 
 
 _LIB_REF_PAT = re.compile(
@@ -2764,8 +2858,9 @@ def _classify_lib_entry(title: str, section: str) -> tuple[list[str], list[str],
         return [name for name, pat in patterns if re.search(rf"\b(?:{pat})\b", title, re.IGNORECASE)]
 
     bodies, statutes = _match(_LIB_BODY_PATTERNS), _match(_LIB_STATUTE_PATTERNS)
-    if not statutes and section[:1] in _LIB_PILLAR_STATUTE:
-        statutes = [_LIB_PILLAR_STATUTE[section[:1]]]
+    pillar = _LIB_SECTION_PAT.match(section)
+    if not statutes and pillar and pillar[1] in _LIB_PILLAR_STATUTE:
+        statutes = [_LIB_PILLAR_STATUTE[pillar[1]]]
     refs = list(dict.fromkeys(re.sub(r"\s+", " ", r).strip() for r in _LIB_REF_PAT.findall(title)))
     return bodies, statutes, refs[:6]
 
@@ -2788,14 +2883,14 @@ def _find_official_match_url(title: str, sources: list[dict[str, Any]]) -> str:
 
 
 def library_entries(issue: dict[str, Any]) -> list[dict[str, Any]]:
-    """Rulings, circulars and standards from one issue: pillars 3-6, plus Radar lines naming a court or regulator."""
+    """Rulings, circulars and standards from one issue: the tax, law and accounting sections, plus Radar lines naming a court or regulator."""
     date_key = str(issue["date_key"])
     sources = [s for s in issue.get("sources") or [] if isinstance(s, dict)]
     src_by_url = {s.get("url"): s for s in sources}
     entries: list[dict[str, Any]] = []
     for it in _extract_issue_items(str(issue.get("markdown") or ""), ""):
         bodies, statutes, refs = _classify_lib_entry(it["title"], it["section"])
-        if not (it["section"][:1] in "3456" and (bodies or statutes)) and not (it["section"] == "Radar" and bodies):
+        if not (_LIB_SECTION_PAT.match(it["section"]) and (bodies or statutes)) and not (it["section"] == "Radar" and bodies):
             continue
         is_official = host_matches(it["url"], OFFICIAL_REGULATOR_DOMAINS)
         entries.append(
@@ -2869,6 +2964,8 @@ def find_rate_conflicts(markdown: str, rates: list[dict[str, Any]]) -> list[str]
     current = float(repo["value"].rstrip("%"))
     found: list[str] = []
     for line in replace_markdown_links(markdown, lambda label, url: "").splitlines():
+        # Somebody's forecast of the rate is not a claim about today's.
+        line = " ".join(x for x in re.split(r"(?<=[.;])\s+", line) if not re.search(r"\b(?:forecasts?|expects?|projects?|predicts?|sees)\b", x, re.IGNORECASE))
         # Auction cut-offs such as a 6.02% variable-rate repo are not the policy rate.
         stated = [
             v
@@ -2927,7 +3024,7 @@ def verify_brief_integrity(
         text = replace_markdown_links(line, lambda label, url: (urls.append(url), "")[1])
         if line.startswith("- **"):
             parent_urls = urls
-            if re.match(r"[1-7]\.|Quick Hits", section) and not urls and "market snapshot" not in line.lower():
+            if re.match(r"[1-9]\.|Quick Hits", section) and not urls and "market snapshot" not in line.lower():
                 unlinked_items += 1
         # A body sentence without its own link relies on the item's headline source.
         scope = [u for u in dict.fromkeys(urls + parent_urls) if u in by_url]
@@ -2945,9 +3042,9 @@ def verify_brief_integrity(
                 continue
             checked += 1
             printed = extract_quantities(re.sub(r"[^\d.,]", "", claim[3]).strip(".,"))
-            if _supported(claim, cited if scope else corpus) or (bare and printed and _supported(printed[0], bare)):
+            if _supported(claim, cited if scope else corpus) or (bare and printed and (_supported(printed[0], bare) or ("billion" in claim[3].lower() and _supported(printed[0], bare, 1000)))):
                 traced += 1
-            elif scope and (_supported(claim, cited, 10) or _supported(claim, cited, 0.1)):
+            elif scope and claim[0] in ("inr", "usd") and (_supported(claim, cited, 10) or _supported(claim, cited, 0.1)):
                 _flag(claim[3], "may be out by a factor of ten against its source")
             elif _supported(claim, corpus):
                 _flag(claim[3], "appears in a different source from the one cited")
@@ -3055,7 +3152,7 @@ def finalize_and_save(ctx: dict[str, Any], now_ist: datetime, part_a_md: str, pa
     market_block = format_market_block(ctx["market_pulse"], ctx["india_flows"], ctx["flow_regime"])
     macro_rows = ctx.get("macro") or []
     verification = verify_brief_integrity(
-        markdown, ctx["feed_sections"], f"{market_block}\n{format_macro_block(macro_rows)}", reference["rates"],
+        markdown, ctx["feed_sections"], f"{market_block}\n{format_macro_block(macro_rows)}\n{format_industry_block(ctx.get('industry') or {})}", reference["rates"],
         earlier="\n".join(ctx.get("recent_headlines") or []),
     )
     markdown = merge_calendar(markdown, reference["calendar"], date_key)
@@ -3087,6 +3184,7 @@ def finalize_and_save(ctx: dict[str, Any], now_ist: datetime, part_a_md: str, pa
         },
         "market_pulse": ctx["market_pulse"],
         "macro": macro_rows,
+        "industry": ctx.get("industry") or {},
         "markdown": markdown,
         "sources": build_stored_sources(source_registry, cited_ids, set(links), web_sources),
     }
@@ -3157,6 +3255,8 @@ def prepare(dry_run: bool = False) -> None:
         "recent_headlines": recent_headlines_from(recent_issues),
         "recent_lenses": [i["economics_title"] for i in past_issues if i.get("economics_title")],
         "macro": macro,
+        "industry": fetch_industry_tables(now_ist.date()),
+        "earlier_tests": earlier_tests(past_issues, date_key),
         "reference": reference,
         "feed_sections": _json_safe_sections(feed_sections),
         "source_registry": source_registry,

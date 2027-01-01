@@ -8,10 +8,11 @@ from __future__ import annotations
 import csv
 import html
 import io
+import json
 import re
 import sys
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
 import requests
@@ -22,6 +23,7 @@ HEADERS = {
 }
 TIMEOUT_SECONDS = 20
 TE_BASE = "https://tradingeconomics.com"
+YAHOO_CHART_URL = "https://query1.finance.yahoo.com/v8/finance/chart/{}?range=1mo&interval=1d"
 NSE_CLOSE_URL = "https://archives.nseindia.com/content/indices/ind_close_all_{:%d%m%Y}.csv"
 FRED_CSV_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={}&cosd={}"
 MONTHS = {m: i for i, m in enumerate("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(), 1)}
@@ -262,6 +264,130 @@ def fetch_macro_table(
     rows.sort(key=lambda r: GROUPS.index(r["group"]))
     print(f"[INFO] Macro table: {len(rows)} rows, new since the last issue: {[r['id'] for r in rows if r['new']] or 'none'}")
     return rows
+
+
+# (label, index name in NSE's file, benchmark)
+SECTOR_INDICES = [
+    ("Banks", "Nifty Bank", False), ("State-owned banks", "Nifty PSU Bank", False),
+    ("Financials, excluding banks", "Nifty Financial Services Ex-Bank", False), ("IT", "Nifty IT", False),
+    ("Autos", "Nifty Auto", False), ("Pharma", "Nifty Pharma", False), ("Consumer staples", "Nifty FMCG", False),
+    ("Consumer durables", "Nifty Consumer Durables", False), ("Metals", "Nifty Metal", False),
+    ("Oil and gas", "Nifty Oil & Gas", False), ("Capital goods", "Nifty Capital Goods", False),
+    ("Real estate", "Nifty Realty", False), ("Defence", "Nifty India Defence", False),
+    ("Nifty 50", "Nifty 50", True), ("Midcaps", "Nifty Midcap 150", True), ("Smallcaps", "Nifty Smallcap 250", True),
+]
+# (label, Yahoo symbol, unit, decimals): raw materials that move Indian companies' costs or selling prices.
+INPUT_PRICES = [
+    ("Natural gas, US", "NG=F", "$/MMBtu", 2), ("Coal, Rotterdam", "MTF=F", "$/tonne", 0), ("Copper", "HG=F", "$/lb", 2),
+    ("Aluminium", "ALI=F", "$/tonne", 0), ("Steel, US hot-rolled", "HRC=F", "$/short ton", 0), ("Iron ore", "TIO=F", "$/tonne", 0),
+    ("Silver", "SI=F", "$/oz", 2), ("Cotton", "CT=F", "US cents/lb", 1), ("Sugar", "SB=F", "US cents/lb", 1), ("Soybean oil", "ZL=F", "US cents/lb", 1),
+]
+
+
+def parse_nse_sectors(text: str) -> dict[str, dict[str, Any]]:
+    """{index name: {date, close, change, pe}} from NSE's daily index file."""
+    out: dict[str, dict[str, Any]] = {}
+    for row in csv.DictReader(io.StringIO(text)):
+        try:
+            entry = {
+                "date": datetime.strptime(row["Index Date"].strip(), "%d-%m-%Y").date(),
+                "close": float(row["Closing Index Value"]), "change": float(row["Change(%)"]),
+            }
+        except (KeyError, ValueError, AttributeError):
+            continue
+        try:
+            entry["pe"] = float(row["P/E"])
+        except (KeyError, ValueError):
+            entry["pe"] = None
+        out[row["Index Name"].strip().lower()] = entry
+    return out
+
+
+def _sector_file(on_or_before: date) -> tuple[dict[str, dict[str, Any]], str]:
+    for back in range(7):
+        day = on_or_before - timedelta(days=back)
+        if day.weekday() < 5:
+            url = NSE_CLOSE_URL.format(day)
+            try:
+                found = parse_nse_sectors(_get(url))
+            except requests.HTTPError:
+                continue
+            if found:
+                return found, url
+    return {}, ""
+
+
+def sector_rows(latest: dict[str, dict[str, Any]], month_ago: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+    """Sectors from best to worst on the day, then the benchmarks to compare them with."""
+    rows = []
+    for label, name, benchmark in SECTOR_INDICES:
+        now, old = latest.get(name.lower()), month_ago.get(name.lower())
+        if now:
+            rows.append({
+                "label": label, "index": name, "benchmark": benchmark, "day": now["change"],
+                "month": round((now["close"] / old["close"] - 1) * 100, 1) if old and old["close"] else None, "pe": now["pe"],
+            })
+    return sorted(rows, key=lambda r: (r["benchmark"], 0 if r["benchmark"] else -r["day"]))
+
+
+def parse_input_price(payload: dict[str, Any], today: date) -> dict[str, Any] | None:
+    """Last daily close, with its change on the day and over the month, from a Yahoo chart."""
+    result = payload["chart"]["result"][0]
+    closes = [(t, c) for t, c in zip(result["timestamp"], result["indicators"]["quote"][0]["close"]) if c]
+    if len(closes) < 10:
+        return None
+    day = datetime.fromtimestamp(closes[-1][0], tz=timezone.utc).date()
+    if (today - day).days > 7:
+        return None
+    last = closes[-1][1]
+    return {
+        "price": last, "date": f"{day:%d %b %Y}", "day": round((last / closes[-2][1] - 1) * 100, 2),
+        "month": round((last / closes[0][1] - 1) * 100, 1),
+    }
+
+
+def price_text(value: float, unit: str, digits: int) -> str:
+    return f"${value:,.{digits}f}{unit[1:]}" if unit.startswith("$") else f"{value:,.{digits}f} {unit}"
+
+
+def fetch_industry_tables(today: date) -> dict[str, Any]:
+    """Sector moves from NSE and input prices from Yahoo. Whatever fails is left out."""
+    def sectors() -> dict[str, Any]:
+        latest, url = _sector_file(today)
+        rows = sector_rows(latest, _sector_file(today - timedelta(days=30))[0])
+        return {"date": f"{latest['nifty 50']['date']:%d %b %Y}", "url": url, "rows": rows} if rows and "nifty 50" in latest else {}
+
+    def price(spec: tuple[str, str, str, int]) -> dict[str, Any] | None:
+        label, symbol, unit, digits = spec
+        try:
+            got = parse_input_price(json.loads(_get(YAHOO_CHART_URL.format(symbol))), today)
+        except Exception as exc:
+            print(f"[INFO] Input price {label} unavailable ({type(exc).__name__}).")
+            return None
+        return got and {**got, "label": label, "price": price_text(got["price"], unit, digits), "url": f"https://finance.yahoo.com/quote/{symbol}"}
+
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        table = pool.submit(sectors)
+        inputs = [p for p in pool.map(price, INPUT_PRICES) if p]
+        try:
+            found = table.result()
+        except Exception as exc:
+            print(f"::warning::Sector table unavailable ({type(exc).__name__}).")
+            found = {}
+    print(f"[INFO] Industry tables: {len(found.get('rows') or [])} indices ({found.get('date', 'none')}), {len(inputs)} input prices")
+    return {"sectors": found, "inputs": inputs}
+
+
+def format_industry_block(tables: dict[str, Any]) -> str:
+    """Both tables as prompt text, which the figure check also reads."""
+    sectors, lines = tables.get("sectors") or {}, []
+    for r in sectors.get("rows") or []:
+        month = f", {r['month']:+.1f}% in a month" if r["month"] is not None else ""
+        pe = f", P/E {r['pe']:.1f}x" if r["pe"] else ""
+        lines.append(f"- {r['label']} ({r['index']}), close of {sectors['date']}: {r['day']:+.2f}% on the day{month}{pe}")
+    for r in tables.get("inputs") or []:
+        lines.append(f"- {r['label']}: {r['price']} ({r['date']}): {r['day']:+.2f}% on the day, {r['month']:+.1f}% in a month")
+    return "\n".join(lines)
 
 
 def format_macro_block(rows: list[dict[str, Any]]) -> str:

@@ -343,13 +343,14 @@
     if (/^the numbers/i.test(heading)) return "Numbers";
     if (/^1\.\s*macro/i.test(heading)) return "Macro";
     if (/^2\.\s*(micro|markets)/i.test(heading)) return "Markets";
-    if (/^3\.\s*direct tax/i.test(heading)) return "Direct tax";
+    if (/^\d\.\s*direct tax/i.test(heading)) return "Direct tax";
+    if (/^3\.\s*industries/i.test(heading)) return "Industries";
     if (/^3\.\s*ca regulatory/i.test(heading)) return "Tax & regulation";
-    if (/^4\.\s*indirect tax/i.test(heading)) return "GST & customs";
+    if (/^\d\.\s*indirect tax/i.test(heading)) return "GST & customs";
     if (/^4\.\s*accounting/i.test(heading)) return "Standards";
-    if (/^5\.\s*corporate law/i.test(heading)) return "Corporate law";
-    if (/^6\.\s*accounting/i.test(heading)) return "Accounting";
-    if (/^(5|7)\.\s*real estate/i.test(heading)) return "Real estate";
+    if (/^\d\.\s*corporate law/i.test(heading)) return "Corporate law";
+    if (/^[67]\.\s*accounting/i.test(heading)) return "Accounting";
+    if (/^\d\.\s*real estate/i.test(heading)) return "Real estate";
     if (/^quick hits/i.test(heading)) return "Quick hits";
     if (/calendar/i.test(heading)) return "Calendar";
     return heading.length > 18 ? heading.slice(0, 16).trim() + "…" : heading;
@@ -574,7 +575,29 @@
     return renderSection("The numbers", id, "macro", `<div class="macro-groups">${tables}</div><p class="board-note macro-note">Official figures, mostly as compiled by Trading Economics; each name opens its source. Gaps and spreads are calculated.</p>`);
   }
 
-  function renderPillar(title, lines, id) {
+  /* Sector moves and raw-material prices, below the industry stories. */
+  function renderIndustryTables(data) {
+    const pct = (n, digits) => (n === null || n === undefined || !Number.isFinite(Number(n)) ? "–" : signed(Number(n), digits, "%"));
+    const moves = (r) => `<td class="moves-day">${pct(r.day, 2)}</td><td>${pct(r.month, 1)}</td>`;
+    const table = (caption, last, rows) =>
+      `<table class="moves"><caption>${caption}</caption><thead><tr><th scope="col"><span class="visually-hidden">Name</span></th><th scope="col">Day</th><th scope="col">Month</th>${last ? `<th scope="col">${last}</th>` : ""}</tr></thead><tbody>${rows}</tbody></table>`;
+    const s = (data && data.sectors) || {};
+    const sectors = Array.isArray(s.rows) ? s.rows : [];
+    const inputs = data && Array.isArray(data.inputs) ? data.inputs : [];
+    const first = sectors.findIndex((r) => r.benchmark);
+    const out = [];
+    if (sectors.length) {
+      const rows = sectors.map((r, i) => `<tr${i === first ? ' class="moves-break"' : ""}><th scope="row">${escapeHtml(r.label)}</th>${moves(r)}<td>${r.pe ? `${Number(r.pe).toFixed(1)}x` : "–"}</td></tr>`).join("");
+      out.push(table(`Sectors <span>close of ${escapeHtml(s.date || "")}</span>`, "P/E", rows));
+    }
+    if (inputs.length) {
+      const rows = inputs.map((r) => `<tr><th scope="row">${escapeHtml(r.label)}<span class="moves-price">${escapeHtml(r.price)}</span></th>${moves(r)}</tr>`).join("");
+      out.push(table("Input prices <span>latest close</span>", "", rows));
+    }
+    return out.length ? `<div class="moves-grid">${out.join("")}</div><p class="board-note moves-note">Sector indices from NSE. Input prices are front-month futures from Yahoo Finance. P/E is price to earnings.</p>` : "";
+  }
+
+  function renderPillar(title, lines, id, after) {
     const items = [];
     let cur = null;
     const hasH3 = lines.some((l) => /^###\s+/.test(l.trim()));
@@ -644,7 +667,7 @@
       })
       .join("");
 
-    return renderSection(title, id, "pillar", cards || `<div class="section-quiet">${renderBlocks(lines)}</div>`);
+    return renderSection(title, id, "pillar", (cards || `<div class="section-quiet">${renderBlocks(lines)}</div>`) + (after || ""));
   }
 
   function renderRadar(title, lines, id) {
@@ -727,12 +750,12 @@
     sections.unshift(lead);
     const macroRows = Array.isArray(issue.macro) ? issue.macro.filter((r) => r && r.label && r.value) : [];
     if (macroRows.length) {
-      const firstPillar = sections.findIndex((sec) => /^[1-7]\.\s+/.test(sec.title));
+      const firstPillar = sections.findIndex((sec) => /^[1-9]\.\s+/.test(sec.title));
       sections.splice(firstPillar === -1 ? sections.length : firstPillar, 0, { title: "The numbers", lines: [], isMacro: true });
     }
     sections.forEach((sec, idx) => {
       sec.id = `s-${idx + 1}-${slugify(sec.title) || "lead"}`;
-      sec.pillar = /^[1-7]\.\s+/.test(sec.title);
+      sec.pillar = /^[1-9]\.\s+/.test(sec.title);
     });
 
     const nav = sections
@@ -746,7 +769,7 @@
         if (/^at a glance/i.test(sec.title)) return renderGlance(sec.title, sec.lines, sec.id, nav);
         if (sec.isMacro) return renderMacro(macroRows, sec.id);
         if (/^the economics/i.test(sec.title)) return renderEconomics(sec.title, sec.lines, sec.id);
-        if (sec.pillar) return renderPillar(sec.title, sec.lines, sec.id);
+        if (sec.pillar) return renderPillar(sec.title, sec.lines, sec.id, /^\d\.\s*industries/i.test(sec.title) ? renderIndustryTables(issue.industry) : "");
         if (/^quick hits/i.test(sec.title)) return renderRadar(sec.title, sec.lines, sec.id);
         if (/calendar/i.test(sec.title)) return renderCalendar(sec.title, sec.lines, sec.id);
         return renderSection(sec.title, sec.id, "", `<div class="prose">${renderBlocks(sec.lines)}</div>`);
@@ -871,7 +894,7 @@
     const q = el.searchInput.value.trim().toLowerCase();
     clearMarks(el.article);
     const secs = el.article.querySelectorAll(".brief-section");
-    const rowSel = ".entry, .ledger-row, .radar-row, .cal-row, .macro-row";
+    const rowSel = ".entry, .ledger-row, .radar-row, .cal-row, .macro-row, .moves tbody tr";
     const rows = el.article.querySelectorAll(rowSel);
     if (!q) {
       secs.forEach((s) => s.classList.remove("section-is-hidden"));
