@@ -105,6 +105,12 @@ class Inputs(unittest.TestCase):
         self.assertGreater(g.REPEAT_SOURCE_DAYS, max(longest, g.MAX_OFFICIAL_ITEM_AGE_DAYS))
         self.assertGreater(g.REPEAT_TITLE_DAYS, g.MAX_ITEM_AGE_DAYS)
 
+    def test_writer_is_told_about_quick_hits_too(self):
+        md = "## 1. Macro\n\n- **December GST collections rise 24% (01 Jan 2027 · [PIB](https://e.com/1)):**\n  - **Numbers & Context:** x\n\n## Quick Hits Radar\n\n- **Company filings:** The MCA extended the AOC-4 deadline (30 Dec 2026 · [TaxGuru](https://e.com/2)).\n"
+        got = " | ".join(g.recent_headlines_from([{"date_key": "2027-01-01", "markdown": md}]))
+        self.assertIn("December GST collections rise 24%", got)
+        self.assertIn("AOC-4", got)
+
     def test_keeps_new_numbers_and_uncited(self):
         self.assertEqual(len(self.kept(item("Rupee falls 44 paise to 93.90 against US dollar at close", "https://f.com/2"))), 1)
         self.assertEqual(len(self.kept(item("An uncited headline nobody used yesterday", "https://e.com/unused"))), 1)

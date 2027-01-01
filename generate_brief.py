@@ -1403,11 +1403,11 @@ def issues_within(issues: list[dict[str, Any]], today: date, days: int) -> list[
 
 
 def recent_headlines_from(issues: list[dict[str, Any]]) -> list[str]:
+    """Everything recent issues said, quick hits included: another outlet may reword one enough to pass the repeat check."""
     return [
-        f"[{issue['date_key']}] {it['title']}"
+        f"[{issue['date_key']}] {truncate_words(it['title'], 170)}"
         for issue in issues
         for it in _extract_issue_items(str(issue.get("markdown") or ""), str(issue.get("spotlight_title") or ""))
-        if it["section"] != "Radar"
     ]
 
 
@@ -1926,7 +1926,7 @@ def _context_blocks(ctx: dict[str, Any], group_letter: str) -> str:
     """Shared factual context for both parts."""
     recent = ctx.get("recent_headlines") or []
     recent_block = (
-        "\n## Covered in the Last Week (include only if something has changed, and say what changed)\n"
+        "\n## Covered in the Last Week (a reworded report of the same event is a repeat; include one only if something has changed, and say what)\n"
         + "\n".join(f"- {h}" for h in recent)
         + "\n"
         if recent
