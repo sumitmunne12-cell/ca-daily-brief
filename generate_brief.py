@@ -189,7 +189,7 @@ MARKET_SYMBOLS: list[dict[str, str]] = [
 RSS_FEEDS: list[dict[str, Any]] = [
     # Regulators' own listings. `listing` is the link pattern on a page that has no RSS feed.
     {"name": "RBI Press Releases", "publisher": "RBI", "pillar": "official", "url": "https://www.rbi.org.in/press-releases", "listing": r"/press-releases/[\w-]+-\d{5,}$", "region": "India", "group": "AB", "limit": 10},
-    {"name": "RBI Notifications", "publisher": "RBI", "pillar": "official", "url": "https://www.rbi.org.in/", "listing": r"/notifications/[\w-]+-\d{5,}$", "region": "India", "group": "AB", "limit": 8},
+    {"name": "RBI Master Directions", "publisher": "RBI", "pillar": "official", "url": "https://www.rbi.org.in/notifications/master-directions", "listing": r"/notifications/[\w-]+-\d{5,}$", "region": "India", "group": "AB", "limit": 8},
     # One direction is issued once per type of bank, so read far enough to get past the copies.
     {"name": "RBI Amendment Directions", "publisher": "RBI", "pillar": "official", "url": "https://www.rbi.org.in/notifications/amendment-directions", "listing": r"/notifications/[\w-]+-\d{5,}$", "region": "India", "group": "AB", "limit": 30},
     {"name": "RBI Draft Directions", "publisher": "RBI", "pillar": "official", "url": "https://www.rbi.org.in/notifications/draft-notifications", "listing": r"/(?:notifications|press-releases)/[\w-]+-\d{4,}$", "region": "India", "group": "AB", "limit": 6, "max_age_days": 21},
@@ -276,6 +276,12 @@ RSS_FEEDS: list[dict[str, Any]] = [
         "pillar": "direct_tax",
         "url": "https://news.google.com/rss/search?q=(CBDT+OR+%22Income+Tax%22+OR+TDS+OR+ITR+OR+%22Form+26AS%22+OR+%22Section+43B%22)+India+when:3d&hl=en-IN&gl=IN&ceid=IN:en",
         "region": "India", "group": "B", "limit": 12,
+    },
+    {
+        "name": "News: Tax & Company Rule Changes",
+        "pillar": "direct_tax",
+        "url": "https://news.google.com/rss/search?q=(CBDT+OR+CBIC+OR+MCA+OR+%22income+tax+rules%22)+(amends+OR+notifies+OR+extends+OR+GAAR+OR+%22amendment+rules%22)+when:3d&hl=en-IN&gl=IN&ceid=IN:en",
+        "region": "India", "group": "B", "limit": 24,
     },
     {
         "name": "News: Tax Litigation (ITAT, HC, SC, Transfer Pricing)",
@@ -518,7 +524,8 @@ NOISE_TITLE_PAT = re.compile(
     r"stocks? to (?:buy|sell|watch)|top picks|technical picks|share price target|target price|price target|check (?:target|record|rate)|"
     r"multibagger|do you own|should you (?:buy|sell|invest)|best .{0,20}stock|buy,? sell or hold|RSI |marubozu|\bGMP\b|"
     r"(?:shares?|stock) (?:price )?(?:jumps?|surges?|zooms?|rall(?:y|ies)|soars?|tanks?|slumps?|crash(?:es)?|rebounds?|hits? .{0,12}circuit)|"
-    r"dividend, bonus|gold (?:and silver )?(?:price|rate)s? today|petrol.{0,12}price.{0,12}today|horoscope|vacancy|moot court|internship|strong sell|key financial ratios|allotment status|share price (?:falls|rises|live)|cricket|world cup|\brecruitment\b|\d+% returns",
+    r"dividend, bonus|gold (?:and silver )?(?:price|rate)s? today|petrol.{0,12}price.{0,12}today|horoscope|vacancy|moot court|internship|strong sell|key financial ratios|allotment status|share price (?:falls|rises|live)|cricket|world cup|\brecruitment\b|\d+% returns|"
+    r"section 10\(46\)|for scientific research under|income tax exemption under section 11|(?:customs )?tariff values? of",
     re.IGNORECASE,
 )
 
@@ -866,6 +873,9 @@ def fetch_exa_sections(api_key: str, now_ist: datetime) -> tuple[list[dict[str, 
 
 
 _WEIGHTY_HEADLINE_PATS = (
+    # People, not rules
+    (0, re.compile(r"takes? charge|takes over as|\bwho is\b|(?:appoint\w*|becomes|named|new) .{0,40}\b(?:chair(?:man|person)|chief|C[EF]O|MD)\b", re.IGNORECASE)),
+    (5, re.compile(r"\bGAAR\b|\bamends?\b.{0,40}\brules?\b", re.IGNORECASE)),
     (4, re.compile(r"supreme court|\bGDP\b|ordinance|receives? assent|finance (?:act|bill)|\bbudget\b|repo rate", re.IGNORECASE)),
     (3, re.compile(r"high court|CBDT|CBIC|GST council|\b(?:RBI|SEBI|MCA|NFRA)\b|fiscal deficit|inflation|\b(?:CPI|WPI|IIP|PMI)\b|GST collection", re.IGNORECASE)),
     (2, re.compile(r"ITAT|CESTAT|NCLA?T|GSTAT|\bact\b|\bbill\b|circular|notif|Ind AS|trade deficit|downgrade", re.IGNORECASE)),
@@ -904,7 +914,13 @@ def find_full_text(items: list[dict[str, Any]], api_key: str, now_ist: datetime)
         if not it.get("summary") and headline_weight(it["title"]) and not host_matches(it["link"], BODY_FETCH_DOMAINS)
     ]
     bare.sort(key=lambda it: (-headline_weight(it["title"]), -float(it.get("sort_ts") or 0)))
-    targets = bare[:FULL_TEXT_LOOKUPS]
+    targets: list[dict[str, Any]] = []
+    for it in bare:  # one lookup for each story, however many headlines report it
+        words = title_tokens(it["title"])
+        if len(targets) < FULL_TEXT_LOOKUPS and not any(
+            len(words & other) >= 0.6 * max(1, min(len(words), len(other))) for other in (title_tokens(t["title"]) for t in targets)
+        ):
+            targets.append(it)
     if not api_key or not targets:
         return items, 0
     start = (now_ist.date() - timedelta(days=10)).isoformat()

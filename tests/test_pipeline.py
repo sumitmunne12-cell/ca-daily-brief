@@ -182,6 +182,8 @@ class Listings(unittest.TestCase):
             self.assertTrue(g.MUST_COVER_PAT.search(title), title)
         for title in ("CBDT chairman takes charge", "MCA Recruitment 2026: 18 posts", "How to read Rule 37BA"):
             self.assertFalse(g.MUST_COVER_PAT.search(title), title)
+        self.assertGreater(g.headline_weight("CBDT Amends Rule 75 - Additional Safeguards To Claim Tax Treaty Benefits"), g.headline_weight("Gujarat High Court on reassessment"))
+        self.assertTrue(g.NOISE_TITLE_PAT.search("CBDT Notification No. 170/2026: Section 10(46) Exemption for Maharashtra State CET Cell"))
 
     def test_listing_page_without_links_is_read_again(self):
         today = datetime.now(g.IST)
@@ -190,6 +192,15 @@ class Listings(unittest.TestCase):
         replies = [mock.Mock(status_code=200, text=t, url=feed["url"]) for t in ("<html></html>", page)]
         with mock.patch.object(g.requests, "get", side_effect=replies), mock.patch.object(g.time, "sleep"):
             self.assertEqual(len(g._fetch_single_feed(0, feed)["items"]), 1)
+
+    def test_full_text_lookups_go_to_rules_not_people_or_repeats(self):
+        titles = ["Sunil Kumar Singh takes charge as CBDT chairman", "MCA extends AOC-4 filing deadline to 31 January 2027", "MCA Extends AOC-4 Filing Deadline for FY 2025-26 to 31 January 2027",
+                  "CBDT Amends Rule 75 - Additional Safeguards To Claim Tax Treaty Benefits"]
+        asked = []
+        reply = mock.Mock(json=lambda: {"results": []})
+        with mock.patch.object(g, "FULL_TEXT_LOOKUPS", 2), mock.patch.object(g.requests, "post", side_effect=lambda *a, **k: (asked.append(k["json"]["query"]), reply)[1]):
+            g.find_full_text([item(t, f"https://news.google.com/{i}") for i, t in enumerate(titles)], "key", NOW)
+        self.assertEqual(sorted(asked), sorted([titles[3], titles[1]]))
 
     def test_refused_feed_falls_back_to_news_search(self):
         rss = b"<rss><channel><item><title>ITAT Delhi on Section 69A - TaxGuru</title><link>https://news.google.com/x</link></item></channel></rss>"
@@ -298,6 +309,7 @@ class Industries(unittest.TestCase):
         ranked = sorted(["NTPC appoints new CFO", "Tata Motors December sales rise 18%", "India imposes anti-dumping duty on steel"], key=lambda t: -g.headline_weight(t))
         self.assertEqual(ranked[0], "India imposes anti-dumping duty on steel")
         self.assertEqual(ranked[-1], "NTPC appoints new CFO")
+        self.assertEqual(g.headline_weight("Supreme Court on appointment of arbitrators under Section 11"), 4)
 
 
 class Output(unittest.TestCase):
