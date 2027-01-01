@@ -606,8 +606,11 @@ article a:hover,
 }
 
 /* The numbers */
+.lens {
+  padding-bottom: 12px;
+}
 .lens + .macro {
-  padding-top: 0;
+  padding-top: clamp(24px, 3vw, 44px);
 }
 .macro-groups {
   columns: 2;
