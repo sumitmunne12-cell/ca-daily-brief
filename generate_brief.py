@@ -1494,6 +1494,10 @@ def _fetch_single_feed(feed_idx: int, feed: dict[str, Any]) -> dict[str, Any]:
             resp.raise_for_status()
             if feed.get("listing") and not is_gnews:
                 entries = parse_listing(resp.text, resp.url, feed["listing"])
+                if not entries:  # RBI's page sometimes arrives without its links.
+                    time.sleep(RETRY_WAITS_SECONDS[-1])
+                    resp = requests.get(candidate_url, headers=ARTICLE_HEADERS, timeout=RSS_TIMEOUT_SECONDS)
+                    entries = parse_listing(resp.text, resp.url, feed["listing"])
                 if not entries:
                     raise ValueError("no dated links on the listing page; its layout may have changed")
             else:

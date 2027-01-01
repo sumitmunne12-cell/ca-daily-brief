@@ -183,6 +183,14 @@ class Listings(unittest.TestCase):
         for title in ("CBDT chairman takes charge", "MCA Recruitment 2026: 18 posts", "How to read Rule 37BA"):
             self.assertFalse(g.MUST_COVER_PAT.search(title), title)
 
+    def test_listing_page_without_links_is_read_again(self):
+        today = datetime.now(g.IST)
+        page = f'<a href="/uploads/legalframwork/3220a.pdf">{today.day}th {today:%B}, {today.year} Extension of time for filing Forms</a>'
+        feed = next(f for f in g.RSS_FEEDS if f["name"].startswith("IBBI"))
+        replies = [mock.Mock(status_code=200, text=t, url=feed["url"]) for t in ("<html></html>", page)]
+        with mock.patch.object(g.requests, "get", side_effect=replies), mock.patch.object(g.time, "sleep"):
+            self.assertEqual(len(g._fetch_single_feed(0, feed)["items"]), 1)
+
     def test_refused_feed_falls_back_to_news_search(self):
         rss = b"<rss><channel><item><title>ITAT Delhi on Section 69A - TaxGuru</title><link>https://news.google.com/x</link></item></channel></rss>"
         refused = mock.Mock(status_code=415, raise_for_status=mock.Mock(side_effect=g.requests.HTTPError("415")))
