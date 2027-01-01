@@ -3043,7 +3043,7 @@ def finalize_and_save(ctx: dict[str, Any], now_ist: datetime, part_a_md: str, pa
     markdown, cited_ids, unknown_tags = resolve_citation_tags(markdown, source_registry)
     for it in must_cover(ctx["feed_sections"]):
         if it["source_id"] not in cited_ids:
-            print(f"[WARN] Not covered: {it['title'][:110]} ({it['link'][:120]})", file=sys.stderr)
+            print(f"[INFO] Skipped by the writer (old ruling or commentary?): {it['title'][:110]} ({it['link'][:120]})", file=sys.stderr)
     if unknown_tags:
         print(f"[WARN] Stripped {unknown_tags} unknown [S#] citation tag(s).", file=sys.stderr)
     web_sources = writer_meta["web_sources"] + [

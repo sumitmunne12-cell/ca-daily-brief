@@ -51,7 +51,7 @@ US_ROWS = [
     ("us_payrolls", 5, "US payrolls, monthly change", "Non Farm Payrolls", "thousand", "BLS", 75, r"US employment", "early each month"),
 ]
 CHINA_ROWS = [
-    ("cn_pmi", 6, "China official manufacturing PMI", "Nbs Manufacturing PMI", "index", "NBS", 60, r"China.*PMI", "at month-end"),
+    ("cn_pmi", 6, "China official composite PMI", "NBS General PMI", "index", "NBS", 60, r"China.*PMI", "at month-end"),
     ("cn_cpi", 6, "China CPI inflation", "Inflation Rate", "pct", "NBS", 75, r"China CPI", "mid-month"),
 ]
 EURO_ROWS = [
