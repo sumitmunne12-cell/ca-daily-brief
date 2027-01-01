@@ -563,7 +563,7 @@
     const row = (r) => {
       const url = sanitizeUrl(r.url);
       const name = url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.label)}</a>` : escapeHtml(r.label);
-      const next = r.next && r.next !== "Daily" ? `next ${/^\d/.test(r.next) ? r.next : r.next.toLowerCase()}` : "";
+      const next = !r.next || r.next === "daily" ? "" : /^\d/.test(r.next) ? `next ${r.next}` : `out ${r.next}`;
       const about = [r.period, next].filter(Boolean).map(escapeHtml).join(" · ");
       const was = r.previous ? (/ago$/.test(r.previous) ? r.previous : `was ${r.previous}`) : "";
       return `<tr class="macro-row" title="${escapeHtml(r.source || "")}"><th scope="row">${name}<span class="macro-about">${r.new ? '<strong class="macro-new">New</strong> · ' : ""}${about}</span></th><td><span class="macro-value">${escapeHtml(r.value)}</span>${was ? `<span class="macro-was">${escapeHtml(was)}</span>` : ""}</td></tr>`;

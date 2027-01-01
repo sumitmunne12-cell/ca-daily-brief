@@ -31,24 +31,24 @@ GROUPS = ("India: growth", "India: prices", "India: money and credit", "India: e
 # (id, group, label, Trading Economics name, unit, producer, longest acceptable age in days from the
 #  end of the period, calendar pattern in reference.json, usual release timing when no date is listed)
 INDIA_ROWS = [
-    ("in_gdp", 0, "GDP growth, year on year", "GDP Annual Growth Rate", "pct", "MoSPI", 170, r"GDP", "Quarterly"),
-    ("in_iip", 0, "Industrial production, year on year", "Industrial Production", "pct", "MoSPI", 75, r"IIP|Industrial Production", "Late month"),
-    ("in_pmi", 0, "Composite PMI (above 50 is expansion)", "Composite PMI", "index", "S&P Global", 60, r"India.*PMI", "Start of month"),
-    ("in_cpi", 1, "CPI inflation", "Inflation Rate", "pct", "MoSPI", 60, r"India CPI", "12th"),
-    ("in_food", 1, "Food inflation", "Food Inflation", "pct", "MoSPI", 60, r"India CPI", "12th"),
-    ("in_wpi", 1, "Wholesale inflation (WPI)", "Producer Prices Change", "pct", "Office of the Economic Adviser", 60, r"India WPI", "Mid-month"),
-    ("in_credit", 2, "Bank credit growth", "Loan Growth", "pct", "RBI", 60, r"bank credit", "Fortnightly"),
-    ("in_deposits", 2, "Bank deposit growth", "Deposit Growth", "pct", "RBI", 60, r"bank credit", "Fortnightly"),
-    ("in_trade", 3, "Goods trade balance", "Balance of Trade", "usd", "Ministry of Commerce", 60, r"trade (data|balance)", "Mid-month"),
-    ("in_ca", 3, "Current account, quarter", "Current Account", "usd", "RBI", 200, r"balance of payments", "Quarterly"),
-    ("in_fx", 3, "Foreign exchange reserves", "Foreign Exchange Reserves", "usd", "RBI", 45, r"reserves", "Fridays"),
-    ("in_fiscal", 3, "Central fiscal balance, year to date", "Government Budget Value", "crore", "CGA", 75, r"fiscal deficit", "Month-end"),
+    ("in_gdp", 0, "GDP growth, year on year", "GDP Annual Growth Rate", "pct", "MoSPI", 170, r"GDP", "quarterly"),
+    ("in_iip", 0, "Industrial production, year on year", "Industrial Production", "pct", "MoSPI", 75, r"IIP|Industrial Production", "late each month"),
+    ("in_pmi", 0, "Composite PMI (above 50 is expansion)", "Composite PMI", "index", "S&P Global", 60, r"India.*PMI", "early each month"),
+    ("in_cpi", 1, "CPI inflation", "Inflation Rate", "pct", "MoSPI", 60, r"India CPI", "mid-month"),
+    ("in_food", 1, "Food inflation", "Food Inflation", "pct", "MoSPI", 60, r"India CPI", "mid-month"),
+    ("in_wpi", 1, "Wholesale inflation (WPI)", "Producer Prices Change", "pct", "Office of the Economic Adviser", 60, r"India WPI", "mid-month"),
+    ("in_credit", 2, "Bank credit growth", "Loan Growth", "pct", "RBI", 60, r"bank credit", "fortnightly"),
+    ("in_deposits", 2, "Bank deposit growth", "Deposit Growth", "pct", "RBI", 60, r"bank credit", "fortnightly"),
+    ("in_trade", 3, "Goods trade balance", "Balance of Trade", "usd", "Ministry of Commerce", 60, r"trade (data|balance)", "mid-month"),
+    ("in_ca", 3, "Current account, quarter", "Current Account", "usd", "RBI", 200, r"balance of payments", "quarterly"),
+    ("in_fx", 3, "Foreign exchange reserves", "Foreign Exchange Reserves", "usd", "RBI", 45, r"reserves", "on Fridays"),
+    ("in_fiscal", 3, "Central fiscal balance, year to date", "Government Budget Value", "crore", "CGA", 75, r"fiscal deficit", "at month-end"),
 ]
 US_ROWS = [
-    ("us_cpi", 5, "US CPI inflation", "Inflation Rate", "pct", "BLS", 75, r"US CPI", "Mid-month"),
-    ("us_core", 5, "US core CPI inflation", "Core Inflation Rate", "pct", "BLS", 75, r"US CPI", "Mid-month"),
-    ("us_jobless", 5, "US unemployment rate", "Unemployment Rate", "pct", "BLS", 75, r"US employment", "Start of month"),
-    ("us_payrolls", 5, "US payrolls, monthly change", "Non Farm Payrolls", "thousand", "BLS", 75, r"US employment", "Start of month"),
+    ("us_cpi", 5, "US CPI inflation", "Inflation Rate", "pct", "BLS", 75, r"US CPI", "mid-month"),
+    ("us_core", 5, "US core CPI inflation", "Core Inflation Rate", "pct", "BLS", 75, r"US CPI", "mid-month"),
+    ("us_jobless", 5, "US unemployment rate", "Unemployment Rate", "pct", "BLS", 75, r"US employment", "early each month"),
+    ("us_payrolls", 5, "US payrolls, monthly change", "Non Farm Payrolls", "thousand", "BLS", 75, r"US employment", "early each month"),
 ]
 
 
@@ -101,7 +101,7 @@ def format_value(value: float, kind: str, unit: str) -> str:
 
 def next_release(pattern: str, cadence: str, calendar: list[dict[str, Any]]) -> str:
     hit = next((c for c in calendar if re.search(pattern, c["event"], re.IGNORECASE)), None)
-    return f"{datetime.strptime(hit['date'], '%Y-%m-%d'):%d %b}" if hit else cadence
+    return f"{datetime.strptime(hit['date'], '%Y-%m-%d'):%d %b}".lstrip("0") if hit else cadence
 
 
 def te_rows(specs: list[tuple], table: dict[str, dict[str, Any]], calendar: list[dict[str, Any]], today: date) -> list[dict[str, Any]]:
@@ -129,7 +129,7 @@ def parse_nse_valuations(text: str, index_name: str = "Nifty 50") -> dict[str, A
             try:
                 return {
                     "date": datetime.strptime(row["Index Date"].strip(), "%d-%m-%Y").date(),
-                    "pe": float(row["P/E"]), "pb": float(row["P/B"]), "dy": float(row["Div Yield"]),
+                    "pe": float(row["P/E"]),
                 }
             except (KeyError, ValueError):
                 return None
@@ -178,14 +178,13 @@ def market_rows(today: date, valuation: Any, valuation_year_ago: Any, fred: dict
         if (today - day).days <= 12:
             rows.append({
                 "id": rid, "group": GROUPS[4], "label": label, "value": value, "previous": previous,
-                "period": f"{day:%d %b %Y}", "next": "Daily", "source": source, "url": url, "number": number,
+                "period": f"{day:%d %b %Y}", "next": "daily", "source": source, "url": url, "number": number,
             })
 
     if valuation:
         v, url = valuation
         old = valuation_year_ago[0] if valuation_year_ago else None
         add("nifty_pe", "Nifty 50 price-to-earnings", f"{v['pe']:.2f}x", f"{old['pe']:.2f}x a year ago" if old else "", v["date"], "NSE Indices", url, v["pe"])
-        add("nifty_pb", "Nifty 50 price-to-book", f"{v['pb']:.2f}x", f"{old['pb']:.2f}x a year ago" if old else "", v["date"], "NSE Indices", url, v["pb"])
         if in10y and v["pe"] > 0:
             gap = 100 / v["pe"] - in10y
             add("equity_gap", "Nifty earnings yield minus India 10Y yield", _bps(gap), "", v["date"], "Calculated from NSE and the 10Y yield", url, gap)
