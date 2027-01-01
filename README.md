@@ -25,7 +25,7 @@ Every ₹, $, % and bps figure is compared with the text of the source cited bes
 - `data/issues/YYYY-MM-DD.json`: one file per issue, kept for 180 days. Everything else in `data/` is derived.
 - `data/index.json`, `data/threads.json`, `data/library.json`: archive list, story threads, and the searchable tax, law and accounting library.
 - `data/latest.js`: latest issue, index and library for offline use.
-- `index.html`, `styles.css`, `app.js`: the reader.
+- `index.html`, `styles.css`, `app.js`: the reader. The day's lead story and the market table open the page; the other sections follow in full-width bands. The typeface is bundled in `fonts/` (Open Font License), so the page looks the same offline.
 - `.github/workflows/daily-brief.yml`: runs at 12:47 PM IST, with a backup at 1:47 PM that is skipped if the issue exists. Only runs on `main` publish.
 
 `python generate_brief.py --rebuild` regenerates the derived files without network access. Run the tests with `python -m unittest discover tests`.

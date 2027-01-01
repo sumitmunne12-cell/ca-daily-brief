@@ -95,6 +95,9 @@ class Inputs(unittest.TestCase):
         spec = g.MARKET_SYMBOLS[0]
         self.assertEqual(g.parse_yahoo_chart_payload(payload, spec, ts)["session"], "live")
         self.assertEqual(g.parse_yahoo_chart_payload(payload, spec, ts + 20_000)["session"], "close")
+        series = g.parse_yahoo_chart_payload(payload, spec, ts)["series"]
+        self.assertEqual(series[-1], g.parse_yahoo_chart_payload(payload, spec, ts)["price"])
+        self.assertLessEqual(len(series), 30)
 
     def test_yields_are_given_in_bps(self):
         row = {"label": "US 10Y", "price": 5.2, "change": 0.14, "change_pct": 2.85, "prefix": "", "suffix": "%"}
