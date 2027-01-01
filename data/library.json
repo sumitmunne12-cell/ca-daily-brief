@@ -10,29 +10,13 @@
       "Income-tax Act"
     ],
     "refs": [],
-    "section": "3. Direct Tax & Litigation",
+    "section": "4. Direct Tax & Litigation",
     "url": "https://www.livelawbiz.com/income-tax/income-tax-reassessment-cannot-be-based-solely-on-unverified-insight-portal-data-564411",
     "primary_url": "",
     "publisher": "livelawbiz.com"
   },
   {
     "id": "2027-01-01-2",
-    "date_key": "2027-01-01",
-    "title": "ITAT Mumbai: contested loss set-off cannot be denied during return processing",
-    "bodies": [
-      "ITAT"
-    ],
-    "statutes": [
-      "Income-tax Act"
-    ],
-    "refs": [],
-    "section": "3. Direct Tax & Litigation",
-    "url": "https://taxguru.in/income-tax/section-143-1-cannot-resolve-contested-dividend-loss-set-off-claims-itat-mumbai.html",
-    "primary_url": "",
-    "publisher": "TaxGuru"
-  },
-  {
-    "id": "2027-01-01-3",
     "date_key": "2027-01-01",
     "title": "ITAT Jaipur: a senior officer's approval cannot replace the prescribed one",
     "bodies": [
@@ -42,29 +26,29 @@
       "Income-tax Act"
     ],
     "refs": [],
-    "section": "3. Direct Tax & Litigation",
+    "section": "4. Direct Tax & Litigation",
     "url": "https://taxguru.in/income-tax/higher-authoritys-approval-cannot-cure-invalid-reassessment-section-148-itat-jaipur.html",
     "primary_url": "",
     "publisher": "taxguru.in"
   },
   {
-    "id": "2027-01-01-4",
+    "id": "2027-01-01-3",
     "date_key": "2027-01-01",
-    "title": "Three GST Amendment Acts become law",
+    "title": "Three GST amendment Acts become law",
     "bodies": [],
     "statutes": [
       "GST / Indirect Tax"
     ],
     "refs": [],
-    "section": "4. Indirect Tax, GST & Customs",
+    "section": "5. Indirect Tax, GST & Customs",
     "url": "https://a2ztaxcorp.net/three-landmark-gst-amendment-acts-2026-receive-presidential-assent-major-relief-on-itc-refunds-registration-penalties-and-prosecution/",
     "primary_url": "",
     "publisher": "A2Z Taxcorp"
   },
   {
-    "id": "2027-01-01-5",
+    "id": "2027-01-01-4",
     "date_key": "2027-01-01",
-    "title": "Supreme Court: extended GST limitation needs fraud facts in the notice",
+    "title": "Supreme Court upholds whey protein classification, remands valuation",
     "bodies": [
       "Supreme Court"
     ],
@@ -72,31 +56,15 @@
       "GST / Indirect Tax"
     ],
     "refs": [],
-    "section": "4. Indirect Tax, GST & Customs",
-    "url": "https://lawtext.in/judgement.php?bid=88536",
-    "primary_url": "",
-    "publisher": "lawtext.in"
-  },
-  {
-    "id": "2027-01-01-6",
-    "date_key": "2027-01-01",
-    "title": "Supreme Court: whey classification stands, valuation goes back",
-    "bodies": [
-      "Supreme Court"
-    ],
-    "statutes": [
-      "GST / Indirect Tax"
-    ],
-    "refs": [],
-    "section": "4. Indirect Tax, GST & Customs",
+    "section": "5. Indirect Tax, GST & Customs",
     "url": "https://taxguru.in/custom-duty/whey-protein-classification-upheld-customs-valuation-remanded-supreme-court.html",
     "primary_url": "",
     "publisher": "TaxGuru"
   },
   {
-    "id": "2027-01-01-7",
+    "id": "2027-01-01-5",
     "date_key": "2027-01-01",
-    "title": "GSTAT Mumbai: housing society GST applies only above ₹7,500",
+    "title": "GSTAT Mumbai: society maintenance taxed only above ₹7,500",
     "bodies": [
       "GSTAT"
     ],
@@ -104,29 +72,15 @@
       "GST / Indirect Tax"
     ],
     "refs": [],
-    "section": "4. Indirect Tax, GST & Customs",
+    "section": "5. Indirect Tax, GST & Customs",
     "url": "https://a2ztaxcorp.net/gst-on-society-maintenance-payable-only-above-%e2%82%b97500-rules-tribunal/",
     "primary_url": "",
     "publisher": "A2Z Taxcorp"
   },
   {
-    "id": "2027-01-01-8",
+    "id": "2027-01-01-6",
     "date_key": "2027-01-01",
-    "title": "RBI's special dollar swap window closes to new foreign borrowings",
-    "bodies": [
-      "RBI"
-    ],
-    "statutes": [],
-    "refs": [],
-    "section": "5. Corporate Law, SEBI, IBC & FEMA",
-    "url": "https://www.rbi.org.in/press-releases/data-forex-inflows-fcnrb-deposits-external-commercial-borrowings-ecbs-and-overseas-foreign-currency-borrowings-ofcbs-under-reserve-banks-swap-facility-645770",
-    "primary_url": "https://www.rbi.org.in/press-releases/data-forex-inflows-fcnrb-deposits-external-commercial-borrowings-ecbs-and-overseas-foreign-currency-borrowings-ofcbs-under-reserve-banks-swap-facility-645770",
-    "publisher": "RBI"
-  },
-  {
-    "id": "2027-01-01-9",
-    "date_key": "2027-01-01",
-    "title": "SEBI lets clearing corporations invest in gilt funds, state debt and PSU bonds",
+    "title": "SEBI scraps the additional disclosure framework for foreign investors",
     "bodies": [
       "SEBI"
     ],
@@ -134,13 +88,13 @@
       "SEBI Regulations"
     ],
     "refs": [],
-    "section": "5. Corporate Law, SEBI, IBC & FEMA",
-    "url": "https://www.sebi.gov.in/legal/circulars/dec-2026/framework-for-deployment-of-funds-by-clearing-corporations_106454.html",
-    "primary_url": "https://www.sebi.gov.in/legal/circulars/dec-2026/framework-for-deployment-of-funds-by-clearing-corporations_106454.html",
+    "section": "6. Corporate Law, SEBI, IBC & FEMA",
+    "url": "https://www.sebi.gov.in/legal/circulars/jan-2027/removal-of-additional-disclosure-framework_106609.html",
+    "primary_url": "https://www.sebi.gov.in/legal/circulars/jan-2027/removal-of-additional-disclosure-framework_106609.html",
     "publisher": "SEBI"
   },
   {
-    "id": "2027-01-01-10",
+    "id": "2027-01-01-7",
     "date_key": "2027-01-01",
     "title": "SEBI proposes automatic trading freezes for all price-sensitive events",
     "bodies": [
@@ -150,15 +104,15 @@
       "SEBI Regulations"
     ],
     "refs": [],
-    "section": "5. Corporate Law, SEBI, IBC & FEMA",
+    "section": "6. Corporate Law, SEBI, IBC & FEMA",
     "url": "https://www.sebi.gov.in/reports-and-statistics/reports/dec-2026/consultation-paper-on-draft-circular-on-extension-of-automated-trading-window-closure-to-all-upsi-specified-under-sebi-pit-regulations-2015-_106488.html",
     "primary_url": "https://www.sebi.gov.in/reports-and-statistics/reports/dec-2026/consultation-paper-on-draft-circular-on-extension-of-automated-trading-window-closure-to-all-upsi-specified-under-sebi-pit-regulations-2015-_106488.html",
     "publisher": "SEBI"
   },
   {
-    "id": "2027-01-01-11",
+    "id": "2027-01-01-8",
     "date_key": "2027-01-01",
-    "title": "NFRA staff: automated confirmations do not prove more than paper ones",
+    "title": "NFRA staff: automated confirmations still prove only so much",
     "bodies": [
       "NFRA"
     ],
@@ -166,15 +120,61 @@
       "Ind AS / Audit / GAAP"
     ],
     "refs": [],
-    "section": "6. Accounting, Audit & ESG Reporting",
+    "section": "7. Accounting, Audit & ESG Reporting",
     "url": "https://cdnbbsr.s3waas.gov.in/s3e2ad76f2326fbc6b56a45a56c59fafdb/uploads/2026/12/202612311799847603.pdf",
     "primary_url": "https://cdnbbsr.s3waas.gov.in/s3e2ad76f2326fbc6b56a45a56c59fafdb/uploads/2026/12/202612311799847603.pdf",
     "publisher": "NFRA"
   },
   {
+    "id": "2027-01-01-9",
+    "date_key": "2027-01-01",
+    "title": "Tax administration: Sunil Kumar Singh took charge as CBDT Chairman, succeeding Ravi Agrawal",
+    "bodies": [
+      "CBDT"
+    ],
+    "statutes": [
+      "Income-tax Act"
+    ],
+    "refs": [],
+    "section": "Radar",
+    "url": "https://ianslive.in/sunil-kumar-singh-takes-charge-as-cbdt-chief--20270101150431",
+    "primary_url": "",
+    "publisher": "ianslive.in"
+  },
+  {
+    "id": "2027-01-01-10",
+    "date_key": "2027-01-01",
+    "title": "Tax evidence: ITAT Delhi rejected additions resting on third-party WhatsApp chats without corroboration",
+    "bodies": [
+      "ITAT"
+    ],
+    "statutes": [],
+    "refs": [],
+    "section": "Radar",
+    "url": "https://taxguru.in/income-tax/whatsapp-chats-cannot-justify-sections-68-69a-additions-itat-delhi.html",
+    "primary_url": "",
+    "publisher": "TaxGuru"
+  },
+  {
+    "id": "2027-01-01-11",
+    "date_key": "2027-01-01",
+    "title": "GST procedure: The Calcutta High Court upheld a single notice covering July 2017 to March 2020, as separate notices would not have been time-barred",
+    "bodies": [
+      "High Court"
+    ],
+    "statutes": [
+      "GST / Indirect Tax"
+    ],
+    "refs": [],
+    "section": "Radar",
+    "url": "https://taxguru.in/goods-and-service-tax/gst-notice-covering-multiple-years-valid-limitation-not-breached-calcutta-high-court.html",
+    "primary_url": "",
+    "publisher": "TaxGuru"
+  },
+  {
     "id": "2027-01-01-12",
     "date_key": "2027-01-01",
-    "title": "Bond Markets: SEBI replaced the advertisement code for online bond platforms, requiring a warning that \"fixed returns are not guaranteed returns\" from 8 April 2027",
+    "title": "Market infrastructure: SEBI allowed clearing corporations to put up to 10% of their own funds and core settlement guarantee corpus in gilt funds",
     "bodies": [
       "SEBI"
     ],
@@ -183,95 +183,9 @@
     ],
     "refs": [],
     "section": "Radar",
-    "url": "https://www.sebi.gov.in/legal/circulars/dec-2026/advertisement-code-for-online-bond-platform-providers-obpps-_106527.html",
-    "primary_url": "https://www.sebi.gov.in/legal/circulars/dec-2026/advertisement-code-for-online-bond-platform-providers-obpps-_106527.html",
+    "url": "https://www.sebi.gov.in/legal/circulars/dec-2026/framework-for-deployment-of-funds-by-clearing-corporations_106454.html",
+    "primary_url": "https://www.sebi.gov.in/legal/circulars/dec-2026/framework-for-deployment-of-funds-by-clearing-corporations_106454.html",
     "publisher": "SEBI"
-  },
-  {
-    "id": "2027-01-01-13",
-    "date_key": "2027-01-01",
-    "title": "GST, High Court: The Calcutta High Court upheld a single Section 74 notice covering July 2017 to March 2020, observing that separate notices would not have been time-barred",
-    "bodies": [
-      "High Court"
-    ],
-    "statutes": [
-      "GST / Indirect Tax"
-    ],
-    "refs": [
-      "Section 74"
-    ],
-    "section": "Radar",
-    "url": "https://taxguru.in/goods-and-service-tax/gst-notice-covering-multiple-years-valid-limitation-not-breached-calcutta-high-court.html",
-    "primary_url": "",
-    "publisher": "TaxGuru"
-  },
-  {
-    "id": "2027-01-01-14",
-    "date_key": "2027-01-01",
-    "title": "GST, Tribunal: GSTAT Hyderabad held that no interest was due on late returns where the tax was paid entirely from input tax credit and no Section 73 or 74 proceedings had begun",
-    "bodies": [
-      "GSTAT"
-    ],
-    "statutes": [
-      "GST / Indirect Tax"
-    ],
-    "refs": [
-      "Section 73"
-    ],
-    "section": "Radar",
-    "url": "https://taxguru.in/goods-and-service-tax/gst-interest-not-payable-tax-discharged-itc-gstat-hyderabad.html",
-    "primary_url": "",
-    "publisher": "TaxGuru"
-  },
-  {
-    "id": "2027-01-01-15",
-    "date_key": "2027-01-01",
-    "title": "Customs: CBIC reset import tariff values from 1 January, with specified gold at $1,143 per 10 grams and crude palm oil at $1,123 per tonne",
-    "bodies": [
-      "CBIC"
-    ],
-    "statutes": [
-      "GST / Indirect Tax"
-    ],
-    "refs": [],
-    "section": "Radar",
-    "url": "https://taxguru.in/custom-duty/cbic-revises-customs-tariff-values-edible-oils-brass-scrap-gold-silver-1-january-2027.html",
-    "primary_url": "",
-    "publisher": "TaxGuru"
-  },
-  {
-    "id": "2027-01-01-16",
-    "date_key": "2027-01-01",
-    "title": "Tax Policy: ICAI has proposed optional joint income tax filing for married couples ahead of Budget 2027",
-    "bodies": [
-      "ICAI"
-    ],
-    "statutes": [
-      "Income-tax Act"
-    ],
-    "refs": [],
-    "section": "Radar",
-    "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxOdkRYOEo5bUxhNlJiQkc5RDViT05vRDVuZnRJSm9peERrZFN5Qm1pdkJBQmdPZGZHTEdfWl9OTW43RGhjSmp1cmFOVUpHOTFGRHB4TnpjdWxXMmItZUFmT2oxb0FleDdEeHU3ZDcybG9yVmRDS29FdldTUElSYndLWDYyQ0hTbWVqUllnbHJrSmhfMjdyTUV4V09zQU1zd0lWVnVGRVRVdGpOY3ZoSXFhbnBjM2gtaVNxUEdGeGd5c05MdVFIdlE0MzJn?oc=5",
-    "primary_url": "",
-    "publisher": "CAclubindia"
-  },
-  {
-    "id": "2027-01-01-17",
-    "date_key": "2027-01-01",
-    "title": "Company Law: The MCA extended the deadline for filing FY 2025-26 financial statements in Form AOC-4 without additional fees to 31 January 2027",
-    "bodies": [
-      "MCA"
-    ],
-    "statutes": [
-      "Companies Act / MCA"
-    ],
-    "refs": [
-      "Form AOC-4"
-    ],
-    "section": "Radar",
-    "url": "https://news.google.com/rss/articles/CBMi_gFBVV95cUxONkRjS1Y3M0ZSVlFyZXVyYUFhZWU3R2VJckFzVWJBNmFHZThsT2pKOVF3YW9vUThtOEp5NG0wR2MzUS0tTTN6cFZYNzJXS3Y0QjZiODBnU0c0Z2ZXMFFPWHJRQ0w1d2l1dmFaTlFQcWU5NUx4SmtXWUtFZm1Td2ZsSDdTWVhDYzl3YUlpOExlZUhBdzI0Z0ZuTmJtdE9ZWk40VlVNWXI1TlFVT05KRWVweXctSFNyZ1VZUEdVZ0FJcTMwUmQ4U1ZsWi04UGhmSWU2THdLcDQ4dnlCbXFocWRkNG9rYTFYVzgxTXNVYWV4TF9kRlJjVTFhbGpQN1dyQQ?oc=5",
-    "primary_url": "",
-    "publisher": "A2Z Taxcorp LLP"
   },
   {
     "id": "2026-12-31-1",
