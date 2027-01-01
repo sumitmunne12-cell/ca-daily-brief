@@ -1,13 +1,13 @@
 import sys
 sys.path.insert(0,'.')
-import macro, generate_brief as g, collections
-from datetime import date,datetime
-from concurrent.futures import ThreadPoolExecutor
+import generate_brief as g, requests, feedparser, re
+from datetime import datetime
 now=datetime.now(g.IST)
-t=macro.fetch_industry_tables(now.date()); print('TABLES\n'+macro.format_industry_block(t)+'\nEND')
-secs,reg,h=g.fetch_rss_feeds(now,[])
-for s in secs:
-    if s.get('pillar') in('industry','markets','corporate_law') : 
-        print('==',s['name'],s.get('group'))
-        for it in s['items']: print('  ',g.headline_weight(it['title']),len(it.get('summary') or ''),it['published'],it['title'][:105])
-for L in 'AB': print('LEN',L,len(g.format_feeds_block(secs,L)))
+for f in g.RSS_FEEDS:
+    if f['name'] in ('Economic Times Autos','Economic Times Industrial Goods','Economic Times Energy','Economic Times Telecom'):
+        r=requests.get(f['url'],headers=g.HTTP_HEADERS,timeout=20); e=feedparser.parse(r.content).entries
+        print('ETX',f['name'],r.status_code,r.headers.get('content-type'),len(r.content),len(e),[ (x.get('published'),x.title[:60]) for x in e[:14]])
+        res=g._fetch_single_feed(0,f); print('ETY',len(res['items']),res['error'])
+    if f['name'].startswith('IBBI'):
+        r=requests.get(f['url'],headers=g.ARTICLE_HEADERS,timeout=25); got=g.parse_listing(r.text,f['url'],f['listing']); print('IBBI',r.status_code,len(r.text),[(x['title'][:80],x['published_parsed'][:3],x['link'][-30:]) for x in got[:8]])
+        res=g._fetch_single_feed(0,f); print('IBBIY',len(res['items']),res['error'])
