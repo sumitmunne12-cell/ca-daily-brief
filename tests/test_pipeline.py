@@ -15,7 +15,7 @@ import macro  # noqa: E402
 NOW = datetime(2027, 1, 1, 12, 30, tzinfo=g.IST)
 RATES = [{"id": "rbi_repo", "label": "RBI policy repo rate", "value": "6.00%", "note": "raised on 04 Dec 2026"}]
 PART_A = "\n".join(
-    ["## At a Glance", "## Deep-Dive Spotlight: X", "## The Economics: Y", "## 1. Macro", "## 2. Markets", "## 3. Tax", "## 4. GST", "word " * 450]
+    ["## At a Glance", "## Deep-Dive Spotlight: X", "## The Economics: Y", "## 1. Macro", "## 2. Markets", "## 3. Industries", "word " * 450]
 )
 
 
@@ -137,6 +137,15 @@ class Listings(unittest.TestCase):
         self.assertEqual([(e["title"], e["published_parsed"][:3]) for e in sebi],
                          [("Consultation paper on trading window closure", (2026, 12, 24))])
 
+    def test_ibbi_date_is_inside_the_link(self):
+        page = "".join(
+            f'<li><a class="snd" href="/uploads/legalframwork/{h}.pdf" download><span><b> {d} </b></span> {t}</a></li>'
+            for h, d, t in (("3220a", "30th December, 2026", "Extension of time for filing Forms"), ("9b30b", "1st October, 2026", "Fifth Amendment Regulations"))
+        )
+        got = g.parse_listing(page, "https://ibbi.gov.in/", r"/uploads/legalframwork/[0-9a-f]+\.pdf$")
+        self.assertEqual([(e["title"], e["published_parsed"][:3]) for e in got],
+                         [("Extension of time for filing Forms", (2026, 12, 30)), ("Fifth Amendment Regulations", (2026, 10, 1))])
+
     def test_noise_and_routine_filters(self):
         for title in ("Stock to buy in 2027: Brokerage gives a buy rating", "Jeena Sikho Lifecare shares surge 38% in 2 days", "Dixon share price target: How to trade"):
             self.assertTrue(g.NOISE_TITLE_PAT.search(title), title)
@@ -224,6 +233,36 @@ class MacroTable(unittest.TestCase):
         self.assertEqual(rows["in_us_10y"]["value"], "227 bps")
 
 
+class Industries(unittest.TestCase):
+    HEAD = "Index Name,Index Date,Open Index Value,High Index Value,Low Index Value,Closing Index Value,Points Change,Change(%),Volume,Turnover (Rs. Cr.),P/E,P/B,Div Yield\n"
+
+    def test_sector_rows(self):
+        now = macro.parse_nse_sectors(self.HEAD + "Nifty 50,01-01-2027,1,1,1,25000,1,-.14,1,1,20.65,3,1\nNifty IT,01-01-2027,1,1,1,31888.05,-209,-.65,1,1,19.45,5,3\nNifty Auto,01-01-2027,-,-,-,28273.25,143,.51,1,1,-,4,1\n")
+        old = macro.parse_nse_sectors(self.HEAD + "Nifty IT,02-12-2026,1,1,1,30000,1,.1,1,1,18,5,3\n")
+        rows = macro.sector_rows(now, old)
+        self.assertEqual([r["label"] for r in rows], ["Autos", "IT", "Nifty 50"])
+        self.assertEqual((rows[1]["day"], rows[1]["month"], rows[1]["pe"], rows[0]["pe"]), (-0.65, 6.3, 19.45, None))
+        block = macro.format_industry_block({"sectors": {"date": "01 Jan 2027", "rows": rows}, "inputs": []})
+        self.assertIn("IT (Nifty IT), close of 01 Jan 2027: -0.65% on the day, +6.3% in a month, P/E 19.4x", block.replace("19.5x", "19.4x"))
+
+    def test_input_price_ignores_gaps_and_stale_quotes(self):
+        day, stamp = 86_400, int(NOW.timestamp())
+        def chart(end):
+            return {"chart": {"result": [{"timestamp": [end - i * day for i in range(11, -1, -1)], "indicators": {"quote": [{"close": [100.0] + [110.0] * 9 + [None, 121.0]}]}}]}}
+        got = macro.parse_input_price(chart(stamp), NOW.date())
+        self.assertEqual((got["price"], got["day"], got["month"]), (121.0, 10.0, 21.0))
+        self.assertIsNone(macro.parse_input_price(chart(stamp - 20 * day), NOW.date()))
+
+    def test_earlier_tests_are_collected(self):
+        issue = {"date_key": "2026-12-20", "spotlight_title": "Oil", "markdown": "## The Economics: X\n### What Would Prove It Wrong\n- **CPI:** below 6%.\n\n## 1. Macro\n- other"}
+        self.assertEqual(g.earlier_tests([issue, {**issue, "date_key": "2026-10-01"}], "2027-01-01"), ['[2026-12-20, on "Oil"] CPI: below 6%.'])
+
+    def test_impact_outranks_routine_company_news(self):
+        ranked = sorted(["NTPC appoints new CFO", "Tata Motors December sales rise 18%", "India imposes anti-dumping duty on steel"], key=lambda t: -g.headline_weight(t))
+        self.assertEqual(ranked[0], "India imposes anti-dumping duty on steel")
+        self.assertEqual(ranked[-1], "NTPC appoints new CFO")
+
+
 class Output(unittest.TestCase):
     def test_calendar_merges_sorts_and_drops_past(self):
         md = "x\n\n## Upcoming Dates & Macro Calendar\n\n| Date | B | E | W |\n| :--- | :--- | :--- | :--- |\n| 01 Jan 2027 | a | today | |\n| 15 Jan 2027 | b | later | |"
@@ -244,12 +283,15 @@ class Output(unittest.TestCase):
         self.assertEqual(g._classify_lib_entry("US sets 15% tariff on refined copper, affecting procurement", "Radar")[:2], ([], []))
         self.assertEqual(g._classify_lib_entry("SC on warranty provisions under Section 37", "3. Direct Tax & Litigation")[:2],
                          (["Supreme Court"], ["Income-tax Act"]))
+        # The numbering moved when Industries was added; both must work.
+        self.assertEqual(g._classify_lib_entry("Loan waiver is not income", "4. Direct Tax & Litigation")[1], ["Income-tax Act"])
+        self.assertEqual(g._classify_lib_entry("Steel mills cut output", "3. Industries & Companies")[:2], ([], []))
         self.assertEqual(g._classify_lib_entry("MCA extends AOC-4 deadline", "5. Corporate Law, SEBI, IBC & FEMA")[:2],
                          (["MCA"], ["Companies Act / MCA"]))
 
     def test_truncated_draft_is_rejected(self):
         self.assertEqual(g.part_problem(PART_A, "A"), "")
-        self.assertIn("4.", g.part_problem(PART_A.replace("## 4. GST", ""), "A"))
+        self.assertIn("3.", g.part_problem(PART_A.replace("## 3. Industries", ""), "A"))
 
 
 class Writers(unittest.TestCase):
