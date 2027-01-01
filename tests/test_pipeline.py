@@ -88,6 +88,29 @@ class Inputs(unittest.TestCase):
         self.assertEqual(self.kept(item("Reworded", "https://www.e.com/old?utm_source=x")), [])
         self.assertEqual(self.kept(item("JD.com selling China sheds to REIT for data centre", "https://f.com/1")), [])
 
+    def test_repeat_windows(self):
+        def issue(day, url="https://rbi.in/old", title="Weekly Statistical Supplement Extract"):
+            return {"date_key": day, "sources": [{"group": "cited", "url": url, "title": title}]}
+
+        def kept(day, **it):
+            return len(g.drop_stale_and_covered([item(**it)], [issue(day)], NOW)[0])
+
+        same_page = {"title": "Reworded circular", "link": "https://rbi.in/old", "max_age_days": 30}
+        next_week = {"title": "Weekly Statistical Supplement Extract", "link": "https://rbi.in/new"}
+        self.assertEqual(kept("2026-12-02", **same_page), 0)  # 30 days later: still the same page
+        self.assertEqual(kept("2026-11-30", **same_page), 1)
+        self.assertEqual(kept("2026-12-28", **next_week), 0)  # the same story from another outlet
+        self.assertEqual(kept("2026-12-26", **next_week), 1)  # this week's release under last week's title
+        longest = max(f.get("max_age_days") or 0 for f in g.RSS_FEEDS)
+        self.assertGreater(g.REPEAT_SOURCE_DAYS, max(longest, g.MAX_OFFICIAL_ITEM_AGE_DAYS))
+        self.assertGreater(g.REPEAT_TITLE_DAYS, g.MAX_ITEM_AGE_DAYS)
+
+    def test_writer_is_told_about_quick_hits_too(self):
+        md = "## 1. Macro\n\n- **December GST collections rise 24% (01 Jan 2027 · [PIB](https://e.com/1)):**\n  - **Numbers & Context:** x\n\n## Quick Hits Radar\n\n- **Company filings:** The MCA extended the AOC-4 deadline (30 Dec 2026 · [TaxGuru](https://e.com/2)).\n"
+        got = " | ".join(g.recent_headlines_from([{"date_key": "2027-01-01", "markdown": md}]))
+        self.assertIn("December GST collections rise 24%", got)
+        self.assertIn("AOC-4", got)
+
     def test_keeps_new_numbers_and_uncited(self):
         self.assertEqual(len(self.kept(item("Rupee falls 44 paise to 93.90 against US dollar at close", "https://f.com/2"))), 1)
         self.assertEqual(len(self.kept(item("An uncited headline nobody used yesterday", "https://e.com/unused"))), 1)
