@@ -1,663 +1,548 @@
 [
   {
-    "id": "fomc-december-minutes-signal-unanimous-sup",
-    "label": "FOMC December Minutes Signal Unanimous Support for Further Monetary…",
+    "id": "india-gross-gst-collections-surge-27-2-yoy",
+    "label": "India Gross GST Collections Surge 27.2% YoY to ₹2.16 Lakh Crore in…",
     "first_seen": "2026-12-31",
     "last_seen": "2027-01-01",
     "tokens": [
-      "confirm",
-      "escalates",
-      "fed",
-      "further",
-      "minutes",
-      "monetary",
-      "rate",
-      "signal",
-      "support",
-      "tightening",
-      "unanimous",
-      "yield"
+      "collections",
+      "gross",
+      "gst",
+      "november",
+      "rise",
+      "surge",
+      "yoy"
     ],
     "events": [
       {
         "date_key": "2026-12-31",
-        "title": "FOMC December Minutes Signal Unanimous Support for Further Monetary Tightening",
-        "section": "1. Macroeconomics (India & Global)",
-        "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261230a.htm"
+        "title": "India Gross GST Collections Surge 27.2% YoY to ₹2.16 Lakh Crore in November 2026",
+        "section": "4. Indirect Tax, GST & Customs",
+        "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNWEJLYkVoOWtVOVJpbm9jQ0NLcHp0S19hTWFvTTZjaGk0Y2oyYkwwRUd0Y1NzZkxPdHJXNXdZNGJfSU5xdU4wUjlnamtFelpmSjBZbHFwTG1lWkxTMS14bVFMTUVkNWdDYkFkeHRsU2xwMEJiYzV4aTIxeC1NNjdPZ3ZXTUI4SUxZOFF4dGtKekFjR2VsZTNvTmdDSG1qWm1JdnlKSGxBdFA4a2xLWkk2LTlhSHM5VXgzbVE?oc=5"
       },
       {
         "date_key": "2027-01-01",
-        "title": "FOMC Minutes Confirm Unanimous Rate Support as US 10-Year Yield Escalates to 5.20%",
-        "section": "1. Macroeconomics (India & Global)",
-        "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261230a.htm"
+        "title": "December gross GST collections rise 24% to over ₹2.16 lakh crore",
+        "section": "4. Indirect Tax, GST & Customs",
+        "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPMEJPdmxfRFdCRjd4U3J6aFVVc3Zkb3RhOW4ydzlWa0hmcG5rUVo1aFFrYjRXY1Iycng3N1JCLWw5dzd0Z2VDc3Z2ZGFjc0R5ek1SdDh4U1VtT21oVUVYcl9aSTMxUmhPQ3NyTkJUT05tMEhKNUh3U1dnd25PcUZuMXFZdkphdlJwekE1SFV0N2dtZm91S0hIdXBKUGt2M2ZYY1hhWHVwX3Znazk4N2Rn0gGzAUFVX3lxTE9KVDUydERzbmd6MUJUZmRjVU9ZYm1YTXdNSG5qS19MS1FnSWJXaDdMWkJDNTFsVjFvZTBDOTBoOExnY0RFWmh1RlJLd0pXZUZleU4zb3pYY3Qtb0F3S3ppemE1TDFqWUZnTmswWkI3RXBfS21veUU4V1lxVU15TVBrSlpaZHE3a2J4Y1k5Q2xQRlItMldKVV8yeGRZdE8yck9IeElZR2N2RXRiX2REUVB5TURR?oc=5"
       }
     ]
   },
   {
-    "id": "mca-notifies-ind-as-118-effective-april-20",
-    "label": "MCA Notifies Ind AS 118 Effective April 2027 to Replace Ind AS 1",
-    "first_seen": "2026-12-31",
-    "last_seen": "2027-01-01",
-    "tokens": [
-      "april",
-      "formally",
-      "indas",
-      "mca",
-      "notifies",
-      "presentation",
-      "profit",
-      "replace",
-      "restructure"
-    ],
-    "events": [
-      {
-        "date_key": "2026-12-31",
-        "title": "MCA Notifies Ind AS 118 Effective April 2027 to Replace Ind AS 1",
-        "section": "6. Accounting, Audit & ESG Reporting",
-        "url": "https://thetaxcorp.in/article/mca-notifies-companies-indian-accounting-standards-second-amendment-rules-2026"
-      },
-      {
-        "date_key": "2027-01-01",
-        "title": "MCA Formally Notifies Ind AS 118 Effective April 2027 to Restructure Profit Presentation",
-        "section": "6. Accounting, Audit & ESG Reporting",
-        "url": "https://www.shanmugamiasacademy.in/current-affairs/4857"
-      }
-    ]
-  },
-  {
-    "id": "icai-enforces-mandatory-peer-review-certif",
-    "label": "ICAI Enforces Mandatory Peer Review Certificate for Statutory Audit…",
-    "first_seen": "2026-12-31",
-    "last_seen": "2027-01-01",
-    "tokens": [
-      "audit",
-      "certificate",
-      "certification",
-      "enforces",
-      "firms",
-      "framework",
-      "icai",
-      "mandatory",
-      "peer",
-      "statutory"
-    ],
-    "events": [
-      {
-        "date_key": "2026-12-31",
-        "title": "ICAI Enforces Mandatory Peer Review Certificate for Statutory Audit Firms from January 1",
-        "section": "6. Accounting, Audit & ESG Reporting",
-        "url": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxQdVdGSXd4NGY2SmJON1dJRkxTMU1iSGFvMXU2MUcwRXhYeHpPWjh5VHlNNTNFaGRQR3VLNndtTEM1U0NnVFZsRXZKSXdVWHY4ZWRJWVdRZmZxbC14WFcyRWJxMTAxT24yWW1iSmJkUE8zU1dVMnI5c01la015NXAyV3BXdGlXZzdZd294azIwR2kwTmpyalR3Qy1XM0Nka0lYNDR2QWZSN184cUZJVklVWl80aGplVXBaZUtxQnZPV195ZjdkTWJKTk51VVY1blFiVWtIQU9XY2RKNFRFUVJmWlpCaUFxYUXSAecBQVVfeXFMUHVXRkl3eDRmNkpiTjdXSUZMUzFNYkhhbzF1NjFHMEV4WHh6T1o4eVR5TTUzRWhkUEd1SzZ3bUxDNVNDZ1RWbEV2Skl3VVh2OGVkSVlXUWZmcWwteFhXMkVicTEwMU9uMlltYkpiZFBPM1NXVTJyOXNNZWtNeTVwMldwV3RpV2c3WXdveGsyMEdpME5qcmpUd0MtVzNDZGtJWDQ0dkFmUjdfOHFGSVZJVVpfNGhqZVVwWmVLcUJ2T1dfeWY3ZE1iSk5OdVVWNW5RYlVrSEFPV2NkSjRURVFSZlpaQmlBcWFF?oc=5"
-      },
-      {
-        "date_key": "2027-01-01",
-        "title": "ICAI Enforces Mandatory Peer Review Certification Framework for Audit Firms from January 1",
-        "section": "6. Accounting, Audit & ESG Reporting",
-        "url": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxOZkk2YmUtQ1V2QzRHNXlqUnk5bzN0aGNsUTZWU2NnVl8xWmVOUVlSai1GOXhhQTJ1ZzhxNEEwOGpZTjZsaFRFTEJCMmVfZ1E1Rng2T19rYTVtVkpnQzlKaUFrbEhTa05QdDlnRlhybHJNOGVpTkZEREl2MUlpdjBvUERudHM3Z2gtcUQyOU9nbXV6TzRadU9SdV9wLW9XNVZiUUQwRFFWQ2dNell6aF80WGZwTnpDbzRDQTFCdks3TjRvcnlYY0YyN3JQVGE1LXRneU5zZTlLbzhhOXZJOUg1RnFR0gHnAUFVX3lxTFB1V0ZJd3g0ZjZKYk43V0lGTFMxTWJIYW8xdTYxRzBFeFh4ek9aOHlUeU01M0VoZFBHdUs2d21MQzVTQ2dUVmxFdkpJd1VYdjhlZElZV1FmZnFsLXhYVzJFYnExMDFPbjJZbWJKYmRQTzNTV1UycjlzTWVrTXk1cDJXcFd0aVdnN1l3b3hrMjBHaTBOanJqVHdDLVczQ2RrSVg0NHZBZlI3XzhxRklWSVVaXzRoamVVcFplS3FCdk9XX3lmN2RNYkpOTnVVVjVuUWJVa0hBT1djZEo0VEVRUmZaWkJpQXFhRQ?oc=5"
-      }
-    ]
-  },
-  {
-    "id": "motilal-oswal-initiates-coverage-on-embass",
-    "label": "Motilal Oswal Initiates Coverage on Embassy REIT with ₹500 Target on…",
-    "first_seen": "2026-12-31",
-    "last_seen": "2027-01-01",
-    "tokens": [
-      "coverage",
-      "demand",
-      "embassy",
-      "gcc",
-      "initiates",
-      "institutional",
-      "motilal",
-      "oswal",
-      "premium",
-      "reit",
-      "target",
-      "traction"
-    ],
-    "events": [
-      {
-        "date_key": "2026-12-31",
-        "title": "Motilal Oswal Initiates Coverage on Embassy REIT with ₹500 Target on GCC Demand",
-        "section": "7. Real Estate, REITs & Infrastructure",
-        "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQOEtWWmJtdl84b2d0cEt2OUFOeGVGRThkNm1mcE9uZ2JOa0swTU84OVpSbk9QS1lKUk1xNWF0dUwtcGtuU21LbDhOTjVEMGlNRmpCWHF0NGdwN1JGdE8tbU04a0tDUzRSQkxXV2EzRXRtcXFNd185dFZKSm5adVFGV3BCRlhiOWkyWjVJT1Y4eWxSQUhoeVVSNS1UUEt5RlFYU0dDRUVB?oc=5"
-      },
-      {
-        "date_key": "2027-01-01",
-        "title": "Institutional Coverage Initiates on Embassy REIT with ₹500 Target on Premium GCC Traction",
-        "section": "7. Real Estate, REITs & Infrastructure",
-        "url": "https://news.google.com/rss/articles/CBMi7wFBVV95cUxQSEJKZ3c4MEV0alEyd24tTjRSYmZ0eW1jZFVKYWhZNnJUN0tPenRwcktranZwY2I4WG01QnJfb01POVdxLWVMUWxUZTB4eTRBZXBmLXhQMElubDhMWm1WZzlOcXBuXy1ISjhpUkE2ZlRTRV96TlIwQ2FmN0hPYUJ3LUVnTDlwUlVMYmtXbVJLNXNtbnhMV09lYVR2TEhJXzdTa19sLTgxNUxhUW9aUzg0TmJ1c2tXTy13aUY3bUI2bm1CUVFRdEVabU1YWV83OGVTWHVaaExxdFhSN2Z2UVhWTEkzdWVmeWpnYkVQWUF2Z9IB9gFBVV95cUxNOXJGbzlET0ExTVpYQ2lURkEyanNGeWtTaHpPWWV0eXUwNkxPSnhIZktBdWlWS0g1Z0JpekFRNUxoNEdjZ2lYNnd5LWhhdkVUQ3dpQnRQcVhVU0hHLWl6YlZIVFZFX0twei1uRmI5eWNrX0N3NVhVWWRsUnZMMlhGOFNpS3EyQ0ZvemZud3BBeXltTjZyZXVyaGRxSVlJZHBWcnFkMWpIR1QwNl9mcnA1UUM0YkNfSmZud1J4TlhQTWZMbU96T3YxaDgtTUNGNTBuaXpfTFVBS2pWaWkzaGgzR3RHYjYwX3B1YllmM3B1eTRyOXl3aXc?oc=5"
-      }
-    ]
-  },
-  {
-    "id": "fomc-minutes-and-oil-shock-trigger-global-",
-    "label": "FOMC Minutes and Oil Shock Trigger Global Rate Reset as US Yields…",
+    "id": "iran-risk-lifts-oil-and-us-yields-together",
+    "label": "Iran Risk Lifts Oil and US Yields Together, Squeezing Indian Bonds and…",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "fed",
-      "minutes",
+      "bonds",
+      "iran",
+      "lifts",
       "oil",
-      "rate",
-      "reach",
-      "reset",
-      "shock",
-      "trigger",
+      "risk",
+      "rupee",
+      "squeezing",
+      "together",
       "yield"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "FOMC Minutes and Oil Shock Trigger Global Rate Reset as US Yields Reach 5.20%",
+        "title": "Iran Risk Lifts Oil and US Yields Together, Squeezing Indian Bonds and the Rupee",
         "section": "Spotlight",
-        "url": "https://www.rttnews.com/content/marketanalysis.aspx"
+        "url": "https://www.barchart.com/story/news/9495397/dollar-jumps-with-crude-prices-and-t-note-yields"
       }
     ]
   },
   {
-    "id": "hsbc-projects-india-2027-gdp-growth-to-mod",
-    "label": "HSBC Projects India 2027 GDP Growth to Moderate to 7.0% Amid Sustained…",
+    "id": "forecasters-split-on-the-rbi-s-end-point-f",
+    "label": "Forecasters split on the RBI's end-point, from 6.25% to 6.5% or higher",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "gdp",
-      "growth",
-      "hsbc",
-      "moderate",
-      "pause",
-      "projects",
-      "rate",
+      "end",
+      "forecasters",
+      "higher",
+      "point",
       "rbi",
-      "sustained"
+      "split"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "HSBC Projects India 2027 GDP Growth to Moderate to 7.0% Amid Sustained RBI Rate Pause",
+        "title": "Forecasters split on the RBI's end-point, from 6.25% to 6.5% or higher",
         "section": "1. Macroeconomics (India & Global)",
         "url": "https://economictimes.indiatimes.com/news/economy/finance/india-gdp-growth-may-moderate-to-7-in-2027-as-inflation-eases-to-455-by-december-hsbc-mutual-fund/articleshow/137215655.cms"
       }
     ]
   },
   {
-    "id": "federal-reserve-indexation-adjusts-communi",
-    "label": "Federal Reserve Indexation Adjusts Community Reinvestment Act…",
+    "id": "us-house-prices-post-their-steepest-monthl",
+    "label": "US house prices post their steepest monthly fall since 2011 as the job…",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "act",
-      "adjusts",
-      "community",
-      "fed",
-      "indexation",
-      "reinvestment",
-      "thresholds"
-    ],
-    "events": [
-      {
-        "date_key": "2027-01-01",
-        "title": "Federal Reserve Indexation Adjusts Community Reinvestment Act Thresholds by 3.49% for 2027",
-        "section": "1. Macroeconomics (India & Global)",
-        "url": "https://www.federalreserve.gov/newsevents/pressreleases/bcreg20261229a.htm"
-      }
-    ]
-  },
-  {
-    "id": "domestic-equity-benchmarks-hold-flat-as-en",
-    "label": "Domestic Equity Benchmarks Hold Flat as Energy Rally Offsets Dual…",
-    "first_seen": "2027-01-01",
-    "last_seen": "2027-01-01",
-    "tokens": [
-      "benchmarks",
-      "domestic",
-      "dual",
-      "energy",
-      "equity",
-      "flat",
+      "fall",
+      "firm",
       "hold",
-      "inflows",
-      "institutional",
-      "offsets",
-      "rally"
+      "house",
+      "job",
+      "monthly",
+      "post",
+      "prices",
+      "since",
+      "steepest"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "Domestic Equity Benchmarks Hold Flat as Energy Rally Offsets Dual Institutional Inflows",
-        "section": "2. Markets, FII/DII & Corporate Deals",
-        "url": "https://economictimes.indiatimes.com/markets/forex/forex-news/rupee-starts-2027-in-the-red-falls-44-paise-to-93-90-as-oil-surges-on-iran-tensions/articleshow/137215765.cms"
+        "title": "US house prices post their steepest monthly fall since 2011 as the job market holds firm",
+        "section": "1. Macroeconomics (India & Global)",
+        "url": "https://www.troweprice.com/financial-intermediary/ca/en/thinking/articles/global-markets-weekly-update.html"
       }
     ]
   },
   {
-    "id": "zepto-secures-444-crore-pre-ipo-round-at-1",
-    "label": "Zepto Secures ₹444 Crore Pre-IPO Round at 19% Lower Valuation to Trim…",
+    "id": "new-gdp-back-series-shows-double-digit-gro",
+    "label": "New GDP back series shows double-digit growth in FY22 and FY23",
+    "first_seen": "2027-01-01",
+    "last_seen": "2027-01-01",
+    "tokens": [
+      "back",
+      "digit",
+      "double",
+      "fy22",
+      "fy23",
+      "gdp",
+      "growth",
+      "series",
+      "shows"
+    ],
+    "events": [
+      {
+        "date_key": "2027-01-01",
+        "title": "New GDP back series shows double-digit growth in FY22 and FY23",
+        "section": "1. Macroeconomics (India & Global)",
+        "url": "https://www.livemint.com/economy/india-gdp-growth-new-back-series-indian-economy-11798720875405.html"
+      }
+    ]
+  },
+  {
+    "id": "us-law-bars-chinese-made-cars-for-15-years",
+    "label": "US law bars Chinese-made cars for 15 years",
+    "first_seen": "2027-01-01",
+    "last_seen": "2027-01-01",
+    "tokens": [
+      "bars",
+      "cars",
+      "chinese",
+      "law",
+      "made",
+      "years"
+    ],
+    "events": [
+      {
+        "date_key": "2027-01-01",
+        "title": "US law bars Chinese-made cars for 15 years",
+        "section": "1. Macroeconomics (India & Global)",
+        "url": "https://www.livemint.com/economy/trump-signs-15-year-chinese-car-ban-how-will-it-affect-billions-in-auto-trade-between-us-and-china-11798737766257.html"
+      }
+    ]
+  },
+  {
+    "id": "indian-equities-steady-despite-a-weak-us-c",
+    "label": "Indian equities steady despite a weak US close and higher oil",
+    "first_seen": "2027-01-01",
+    "last_seen": "2027-01-01",
+    "tokens": [
+      "close",
+      "despite",
+      "equities",
+      "higher",
+      "hold",
+      "oil",
+      "weak"
+    ],
+    "events": [
+      {
+        "date_key": "2027-01-01",
+        "title": "Indian equities steady despite a weak US close and higher oil",
+        "section": "2. Markets, FII/DII & Corporate Deals",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "id": "zepto-raises-444-crore-before-its-ipo-at-a",
+    "label": "Zepto raises ₹444 crore before its IPO at a 19% lower valuation",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
       "ipo",
-      "issue",
       "lower",
-      "pre",
-      "round",
-      "secures",
-      "size",
-      "trim",
       "valuation",
       "zepto"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "Zepto Secures ₹444 Crore Pre-IPO Round at 19% Lower Valuation to Trim Issue Size",
+        "title": "Zepto raises ₹444 crore before its IPO at a 19% lower valuation",
         "section": "2. Markets, FII/DII & Corporate Deals",
         "url": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxONUpBNG1sVkU2YnlJeTByR2RGSVRCcng3X0dXNHBWQVhlZUZiVUNfUVYzcTQwbGJlSjVCMVVxcHktcm1xZFZ4V29JbS1Ga1R2dzBEb1N6QTRudlQtOE9iNmsxX2xaWDdrTlNwRzMxTVlybWVxNHN5X0ZYXzR4VlpTbngyUXdibkhWX3pJOVZpTDY3VjB3TzV1OTBXbUNNUElGVkRIMFJmLXVTellWYng2dTdwZ0lKTEUya3NGVUg3MVNya21rY2czbi1weGNBaXNmeDJZRzJnTnJNSXBZSkx5N9IB5gFBVV95cUxQWk8tNENMMHc5eXFaWmU5UTB1ak9HNzdxeGhnSWkzVzU0TWpvbEZ3SGpMSVduNEd0VmUtN0pVTUhwdmhkeGhtN1JkNElDVDlSWlZ5VGU0UVp1VWhEZ01JUF81NVNSZG9CQXVSczJGemdVVVRTTUdURVk3Q3JYMUJRT0doMUNwLWhabFFnZWRUb2pwYllRVUg4YmV1MGpBeHdkdHJUazVQTUltSEhnREpBSWtPMkpkdEdEeFp5dGJTLWw0bTVRNkpKR2pGTHIzNW9pdG1MWEpnZFFsc2VxUG4xa2ZvcGFVUQ?oc=5"
       }
     ]
   },
   {
-    "id": "indian-primary-market-fundraising-outlines",
-    "label": "Indian Primary Market Fundraising Outlines ₹4 Lakh Crore Pipeline for…",
+    "id": "2026-gains-lay-outside-the-nifty-while-mos",
+    "label": "2026 gains lay outside the Nifty, while most SME listings lost ground",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "following",
-      "fundraising",
-      "mobilisation",
-      "outlines",
-      "pipeline",
-      "primary"
+      "gains",
+      "ground",
+      "lay",
+      "listings",
+      "lost",
+      "most",
+      "nifty",
+      "outside",
+      "sme",
+      "while"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "Indian Primary Market Fundraising Outlines ₹4 Lakh Crore Pipeline for 2027 Following 2026 Mobilisation",
+        "title": "2026 gains lay outside the Nifty, while most SME listings lost ground",
         "section": "2. Markets, FII/DII & Corporate Deals",
-        "url": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxQRTJnSld6VUJlal9WbmxiV05hbTRXbEtHeXdReHE4alN5Mnp3LTBELW9BM21fV3FuXzJvUmZSaDgwazU5cjY1eE1kUnpEaEpnZFk3d291aENDb1N0RkZQVWZNZXhkQVM3VnYwS0FXX0txYXVTQVF0M1BKQ1pob3VHT3hMRVRsVlJfdGd2Ujg2bEhjSnJBeWxJbWNId1hPend2bFdYbVp3Qk9mLXlwc255Nk1aRkZrTmFjZTlkVHlDaFRKeDRTeEJXZWhacGVRM290SGdoQdIB2gFBVV95cUxQNGxRR0RVYkRrQmZrOGdtcFJVX2ZIZ2trQ3RsR0xWRXUzU2NkaFBobWpqQUlZYUltOGNCa0dZdlVzVVhOVUNLMmxieElWcnRtUTNMOC1ZbzJ3eFpIUy1OUTBueVBDeWk5VXBSR243OFQ4ckVxT0tuVzhOZUIxbXNYSzlnSThJSF94c0tSbWNaTjVseEI3WTFzNkQzd2hSM1k0WDFZcFU5R0xQdTNTSGNuQXRTLWFoZlFiOVJpWWVDS05tTjEtcnV0Uk9fNWI2N1E4Rl9OQS01OWhidw?oc=5"
+        "url": "https://www.livemint.com/market/stock-market-news/nse-market-cap-rises-by-6-to-rs-501-lakh-crore-in-2026-despite-niftys-3-fall-key-highlights-11798781285337.html"
       }
     ]
   },
   {
-    "id": "carlsberg-india-appoints-legal-counsel-for",
-    "label": "Carlsberg India Appoints Legal Counsel for Proposed ₹3,672.80 Crore…",
+    "id": "gold-s-fall-triggers-margin-calls-on-gold-",
+    "label": "Gold's fall triggers margin calls on gold loans",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "appoints",
-      "carlsberg",
-      "counsel",
-      "ipo",
-      "legal",
-      "mainboard",
-      "proposed"
+      "calls",
+      "fall",
+      "gold",
+      "loans",
+      "margin",
+      "triggers"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "Carlsberg India Appoints Legal Counsel for Proposed ₹3,672.80 Crore Mainboard IPO",
+        "title": "Gold's fall triggers margin calls on gold loans",
         "section": "2. Markets, FII/DII & Corporate Deals",
-        "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxQMUx5MnBMM25PcjYtdTJzUVFBR3ItYksxOU5kbnJDNmkzcUoyelJZdldNR2phdG94WHlwYTVVTHFQTFdvdVF6emxnaUpJMUVTRlhIRmZfUmFNa1Rac2RyWHNQMEE2bkpDenZXMUxQQ2didWNRLVcxTzlDQ3UxTTAtRDNpQk5JYkY1U2cyNF9HaC0wWE1hQ1Y5ZnBkZTZpLTVxalhB?oc=5"
+        "url": "https://www.livemint.com/economy/gold-prices-set-for-biggest-slump-since-2013-gold-loan-borrowers-face-margin-calls-could-you-lose-pledged-jewellery-11798688633593.html"
       }
     ]
   },
   {
-    "id": "supreme-court-directs-high-courts-to-decid",
-    "label": "Supreme Court Directs High Courts to Decide Vires Challenges to…",
+    "id": "supreme-court-reported-to-hold-malaysian-d",
+    "label": "Supreme Court reported to hold Malaysian dividends not taxable in India",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "challenges",
       "court",
-      "courts",
-      "decide",
-      "directs",
-      "iib",
-      "merits",
-      "section",
+      "dividends",
+      "hold",
+      "malaysian",
+      "not",
+      "reported",
       "supreme",
-      "vires"
+      "taxable"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "Supreme Court Directs High Courts to Decide Vires Challenges to Section 40(a)(iib) on Merits",
+        "title": "Supreme Court reported to hold Malaysian dividends not taxable in India",
         "section": "3. Direct Tax & Litigation",
-        "url": "https://news.google.com/rss/articles/CBMi-gFBVV95cUxNSlNiMm84S29ZejJJQlFwRnk4RjJ3VVgwd0h4eGd2YWtrZEhBMUM3M3A2MkZNNjZaLW0yT3RlY2UwUVlwNkxmZlV2Z3JnbG9oMmpiUE9aZnhKNUtOckNuY3BVa3lVTUZ0MlFNc0FMZUVYbWo4d1Rfckg4bm85SS0zUl9ReXZfNGNCR2J0MzRzM2c2OFF1N3EzZDVfU1FvWTNLLWpYX184UlczOXdRNHVFLVpsakVUcGdCeUVDdkY2UUtpMEhvaHcyTkY2bXV0RUtSQU5qYmN2UkhiUE04MVkxU2wwMmJVUkprWFNJT3N5S0dPaTdxMHNtVHVR?oc=5"
+        "url": "https://news.google.com/rss/articles/CBMikwJBVV95cUxNSHRJUUFwNWZlMllvNk5hdWVSX3NWWGQtS2NFOWN5c3JHcnFQOTI0RDBtWG5QZURRaE4zX2RYUDBkd18ybjFyN2t6TjdocFJCSTlHNm1VMVNpbjVVYlpTVUtDMXBUZklIN3JlelFSQVZZTE9tTnYzYmQ5YVpCRXpCOTdHZjk3YVE5ZVd1M2ljc25maHlNLXR3NFc1LW4zaDBzVE1NMF92c1dJeXZ2RTdWdk4yMmlsVzBYN1dXR1k2bHhRaXczVjhkeDNqTC05N0NuUDJpNkJwZmh3Zy1UNGpSU19velpGUjd4ZUFYZTRkNTVKSjAydUdvSTI2TXpkaktpcnNTZWJDZG9SMGwtSGhBSG01Yw?oc=5"
       }
     ]
   },
   {
-    "id": "itat-jodhpur-deletes-32-5-lakh-profit-addi",
-    "label": "ITAT Jodhpur Deletes ₹32.5 Lakh Profit Addition Built Exclusively on…",
+    "id": "itat-bangalore-section-292bc-does-not-cure",
+    "label": "ITAT Bangalore: Section 292BC does not cure approval by the wrong…",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "addition",
-      "built",
-      "chats",
-      "deletes",
-      "exclusively",
+      "292bc",
+      "approval",
+      "authority",
+      "bangalore",
+      "cure",
+      "does",
       "itat",
-      "jodhpur",
-      "profit",
-      "unverified",
-      "whatsapp"
-    ],
-    "events": [
-      {
-        "date_key": "2027-01-01",
-        "title": "ITAT Jodhpur Deletes ₹32.5 Lakh Profit Addition Built Exclusively on Unverified WhatsApp Chats",
-        "section": "3. Direct Tax & Litigation",
-        "url": "https://taxguru.in/income-tax/whatsapp-chats-cannot-establish-undisclosed-business-receipts-itat-jodhpur.html"
-      }
-    ]
-  },
-  {
-    "id": "itat-jodhpur-rules-loan-discharge-via-ceme",
-    "label": "ITAT Jodhpur Rules Loan Discharge via Cement Supplies Non-Taxable…",
-    "first_seen": "2027-01-01",
-    "last_seen": "2027-01-01",
-    "tokens": [
-      "69c",
-      "cement",
-      "discharge",
-      "itat",
-      "jodhpur",
-      "loan",
-      "non",
+      "not",
       "section",
-      "supplies",
-      "taxable",
-      "via"
+      "wrong"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "ITAT Jodhpur Rules Loan Discharge via Cement Supplies Non-Taxable Under Section 68 or 69C",
+        "title": "ITAT Bangalore: Section 292BC does not cure approval by the wrong authority",
         "section": "3. Direct Tax & Litigation",
-        "url": "https://taxguru.in/income-tax/section-68-cannot-tax-settlement-earlier-loans-itat-jodhpur.html"
+        "url": "https://taxguru.in/income-tax/section-292bc-cannot-cure-reassessment-approval-jurisdictional-defects-itat-bangalore.html"
       }
     ]
   },
   {
-    "id": "gujarat-high-court-invalidates-section-148",
-    "label": "Gujarat High Court Invalidates Section 148 Reopening Based Solely on…",
+    "id": "gujarat-high-court-an-insight-portal-flag-",
+    "label": "Gujarat High Court: an Insight Portal flag alone cannot support…",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "alerts",
-      "automated",
-      "based",
+      "alone",
+      "cannot",
       "court",
+      "flag",
       "gujarat",
       "insight",
-      "invalidates",
       "portal",
-      "reopening",
-      "section",
-      "solely"
+      "reassessment",
+      "support"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "Gujarat High Court Invalidates Section 148 Reopening Based Solely on Automated Insight Portal Alerts",
+        "title": "Gujarat High Court: an Insight Portal flag alone cannot support reassessment",
         "section": "3. Direct Tax & Litigation",
         "url": "https://www.livelawbiz.com/income-tax/income-tax-reassessment-cannot-be-based-solely-on-unverified-insight-portal-data-564411"
       }
     ]
   },
   {
-    "id": "india-implements-tariff-concessions-under-",
-    "label": "India Implements Tariff Concessions Under Australia, UK, and EFTA…",
+    "id": "revised-return-deadline-moves-to-31-march-",
+    "label": "Revised-return deadline moves to 31 March 2027",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "agreements",
+      "deadline",
+      "march",
+      "moves",
+      "return",
+      "revised"
+    ],
+    "events": [
+      {
+        "date_key": "2027-01-01",
+        "title": "Revised-return deadline moves to 31 March 2027",
+        "section": "3. Direct Tax & Litigation",
+        "url": "https://news.google.com/rss/articles/CBMi3ANBVV95cUxPY3hid1NBLUlfWDBUd054TV9MTG1acDdPd3BVblVUd01fR1lkSE1lWFdZNXlYVGdLWDVXbFJJYU9BRFQ5NGl6YkVtd19kbm4yclhNRzJVUVBBVXY5NnQwWTMzdTAtYjFCT3ZyTzYwMmhwdDRHakZJakNXSXNQOVNDMVhLZGM2OUJDWWItd3lGQ3lhbUl6djBhdGQxS0Rob2c1THJwQUV0a1lBX2Nxb0o2V0hYWkFRMTRFd1lGQzd6anZVRmMyaWp5c0VlQXZ6aGYtSFdyT085Zk1ZU25QT01NM0FlS3I2MTA0YU9yT2ZvOVQyS1FfVFRtMFN4cmtDYjRvUEZodHlvNC01SzFKekgzcTFDTEZ0cEpnQzhhbEFQRVZkUGZNZTVseGpReDdrdmp6dWFhbmhELVBOUVNHeWlhNDdGd3ZiSFJEYVJPc1FTc1M2U2FxNUUwNFpGQWVPMVE2VTNvYUJEa0Q2UnB3WE85U182UC00aFRVd3JMU290Ym5mUUpTeVd4ckNnckhvRmJfQTZsMGRwc2IzMENxc0x1c1R0UTBJU1NiVHhMMEh1aVZPOWstYW1fVEdQMjJBOWhRRHV6cFFkSmFyNmhMLXBWc21pMGpwQzg3UldVY9IB4gNBVV95cUxQc2laTjllU19TZDBLbXhWSHB4Y1NfR0wtaC1RSjY1QkVTdjhnTnU1TndKTEdGMi0tdTA4M193T2ZPUjAyR1pxQ29Kd0x5UTlCUlljem9QVnhvUmp4Qk02RVhRSjhMaGtncFgySGRSbTIyLTBiZ0ZNZjlHaW1jOGo3OU9lUXVDZlNaTXJ2ckJKYk04aTJveUJvUlBoT2hQd0RHY3VLemdIeGlBNGJhQ1BvVWRpN2ZUZmxjbFpTd1dkRklYQklkRlNXanpjZzhOWnhzUEFqVXBBS21VbVNqRm0xMkpId3ppaXV5M3NXTTgwODkweHo2Qmg1NFJwQ3VGZERHNU56R0swOU1XNVRxMEdxTmRZNFlLWWZWQUFlYlJfM2tWamVzSVBGemF2N0lxS3lLOWY0TEJ3cGY2YnEzVGVZWF9QNTR6ZVZuNTFLMzFreG8xQUFLNUdsaEg1N1FjN3UydklqZG9xZmNDckx0d01hSEFOMmFlWVVHTl9FUXpkUHVrOTQ5elpCcjhiMTkxRDFHd245QTdrQWlPNGFTUjd4aGpGSmhDZll1S0EwVGhwWEN0d0xXRm5XWTB4STdFTW9YejNwMnhhUFBBV29lZ3BrNEt1ZHl4X0ltdDVEZk9ZM011UQ?oc=5"
+      }
+    ]
+  },
+  {
+    "id": "tariff-cuts-from-1-january-extend-beyond-t",
+    "label": "Tariff cuts from 1 January extend beyond the UK to Australia and New…",
+    "first_seen": "2027-01-01",
+    "last_seen": "2027-01-01",
+    "tokens": [
       "australia",
-      "concessions",
-      "efta",
-      "implements",
-      "tariff"
+      "beyond",
+      "cut",
+      "extend",
+      "tariff",
+      "zealand"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "India Implements Tariff Concessions Under Australia, UK, and EFTA Agreements Effective Jan 1",
+        "title": "Tariff cuts from 1 January extend beyond the UK to Australia and New Zealand",
         "section": "4. Indirect Tax, GST & Customs",
-        "url": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxQUmtTOTB4cnJ0TTJpcENYY1RmeEpTcGljUkEyX0luLXU3YWZiVndreFVmOG1LdjdMRmZMM1Nxd1ZrOGtvTS1jNVlFYXpPcFg3UFdMbTNxTXdmSkhvbUt2TVN1MnVtYmpybGNpbFJDcE1fMUllYklfamV1Q1F3UFFoeGV6aHQ3UVRVOEp4QTY0VHlpQjl6TFBXV1psOHZiTkw5WnJ5Tm1JVnNOVTNWOWo1bEpwVDViVzQ4RHZ0ZEt3cFlLaGJPaENyU3lhZl9COC04RHk3T2F0SV9HMkt2NDJaS1ZyUdIB6AFBVV95cUxQTVRneVpTYktWMWJqeEhWLTdodzM1MWlSQ0NYUldEWElEUHgxN2E5QTlBYk5lbDJSNUFPZDlTckF3V2NYeC0zNVFGczc3dlNxZlhnNzdQZEpVRnZoS3RFVW5wNzB1X0RkSU1SNkxXM2cwX1IwUThuWEVKZGdnTmJvU1lQM1JLemMyYkdDX1I4QmJaajFrRFh4eHJDbmN2Y1JRSnN4VnVqMTdrdUY0VHhmQ21tWEN1NEhidmdGc3hScWNDZDZuWnl1VHd5ajhZemtLQ0pZZ0tUZHpaek12a1M1bTdsUlBqb2ZG?oc=5"
+        "url": "https://www.livemint.com/economy/scheduled-tariff-concessions-under-uk-australia-and-nz-trade-pacts-take-effect-from-january-1-alcohol-cars-in-focus-11798728180475.html"
       }
     ]
   },
   {
-    "id": "supreme-court-invalidates-section-74-exten",
-    "label": "Supreme Court Invalidates Section 74 Extended Limitation SCN Lacking…",
+    "id": "supreme-court-allows-appeals-on-adding-roy",
+    "label": "Supreme Court allows appeals on adding royalty to import value",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
+      "adding",
+      "allows",
+      "appeals",
       "court",
-      "extended",
-      "fraud",
-      "grounds",
-      "invalidates",
-      "lacking",
-      "limitation",
-      "scn",
-      "section",
-      "specific",
-      "supreme"
+      "import",
+      "royalty",
+      "supreme",
+      "value"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "Supreme Court Invalidates Section 74 Extended Limitation SCN Lacking Specific Fraud Grounds",
+        "title": "Supreme Court allows appeals on adding royalty to import value",
         "section": "4. Indirect Tax, GST & Customs",
-        "url": "https://lawtext.in/judgement.php?bid=88536"
+        "url": "https://news.google.com/rss/articles/CBMi8gFBVV95cUxPdTlHR1ZsSEEyaUljTTVEN2tHVllPUlJreng5QzRQSHYxZUdIYm4tSDU1WTEtaDJscG1MaF9MWldNb1N1R2w0alVweTN3ajAyYkV5TzB6TW94cDktaXdNSktFZTZDVkFDREZLeVNjak5JRV9FY2tHcUVDVTdoSU5MSmVjT0xvWVZaSUFRV3VvUVg3RUQza0NEYXV1LW44M01yN3Ywb0phZVYxdl9BNTBaMlNMR3ZCWnZ0dWw3Qzh3MnZaWFFkSmFLZEdwQ05wY2luU3ZqV0pYUzdmRUo1RFZHOVR2dW9oSFQtSXM2QWNKVktzZw?oc=5"
       }
     ]
   },
   {
-    "id": "updated-1-concessional-gst-framework-for-a",
-    "label": "Updated 1% Concessional GST Framework for Affordable Housing Enforces…",
+    "id": "bombay-high-court-upholds-gst-circulars-on",
+    "label": "Bombay High Court upholds GST circulars on credit reversal for exempt…",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "affordable",
-      "concessional",
-      "enforces",
-      "framework",
+      "bombay",
+      "circular",
+      "court",
+      "credit",
+      "exempt",
       "gst",
-      "housing",
-      "procurement",
-      "registered",
-      "rule",
-      "updated"
+      "reversal",
+      "supplies",
+      "upholds"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "Updated 1% Concessional GST Framework for Affordable Housing Enforces 80% Registered Procurement Rule",
+        "title": "Bombay High Court upholds GST circulars on credit reversal for exempt supplies",
         "section": "4. Indirect Tax, GST & Customs",
-        "url": "https://taxguru.in/goods-and-service-tax/1-percent-gst-affordable-housing-eligibility-reverse-charge-builders-compliance.html"
+        "url": "https://lawtext.in/judgement.php?bid=45674"
       }
     ]
   },
   {
-    "id": "mca-streamlines-fast-track-corporate-restr",
-    "label": "MCA Streamlines Fast-Track Corporate Restructuring as Section 233…",
+    "id": "fast-track-mergers-average-37-days-mca-rev",
+    "label": "Fast-track mergers average 37 days, MCA review shows",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
       "average",
-      "corporate",
       "days",
-      "disposals",
       "fast",
       "mca",
-      "restructuring",
-      "section",
-      "streamlines",
+      "mergers",
+      "shows",
       "track"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "MCA Streamlines Fast-Track Corporate Restructuring as Section 233 Disposals Average 37 Days",
+        "title": "Fast-track mergers average 37 days, MCA review shows",
         "section": "5. Corporate Law, SEBI, IBC & FEMA",
         "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2357617&lang=1&reg=3"
       }
     ]
   },
   {
-    "id": "mca-grants-administrative-filing-relief-fo",
-    "label": "MCA Grants Administrative Filing Relief for FY26 Financials While…",
+    "id": "ibc-has-rescued-4-356-companies-but-fewer-",
+    "label": "IBC has rescued 4,356 companies, but fewer than half through…",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "administrative",
-      "agm",
-      "filing",
-      "financials",
-      "grants",
-      "mca",
-      "relief",
-      "timelines",
-      "upholding",
-      "while"
+      "companies",
+      "fewer",
+      "half",
+      "ibc",
+      "plans",
+      "rescued",
+      "resolution",
+      "than",
+      "through"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "MCA Grants Administrative Filing Relief for FY26 Financials While Upholding AGM Timelines",
+        "title": "IBC has rescued 4,356 companies, but fewer than half through resolution plans",
         "section": "5. Corporate Law, SEBI, IBC & FEMA",
-        "url": "https://news.google.com/rss/articles/CBMitAJBVV95cUxNZWhaQWVHbDRtX09RTlRuTHRscGhEdm1yUVk5MThrb1h4Szl3RkRtQU5wTkZ2TGJLQTRNcVlOZmgteHJncTJZYnJEQWJuRFppLWdPU0JrR1VZaDBlNDRoWVBSMUVRSVd5dXFZRlhUeE9aQnhndW5EZEU0aWlleVVCY1ZFSDBpQmk1OUxKRm1YT3BoLXZ6T1FYWmdTZHFPZUh3cW1BQnJwRlJUYnNfQWZyRHBFOWxkaU9CRVlxUkFBbEhWbmhmcXNnaU9IaFF3RTFEcDhoeGtra2hTbzA0YzByS3ZaODdnOUNqSG95VmR5LTMtWnFoNGxWUzhNdWxkUFlDMy1ST3pqTDV3MGg5aVR4emJzaDF0Tlg2czB3eDI3OTRxX09DVTZMVk1ZaTd0VkJnVmpEaw?oc=5"
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2357617&lang=1&reg=3"
       }
     ]
   },
   {
-    "id": "rbi-enforces-comprehensive-forex-transpare",
-    "label": "RBI Enforces Comprehensive Forex Transparency Mandate with January 15…",
+    "id": "hedging-costs-make-overseas-borrowing-dear",
+    "label": "Hedging costs make overseas borrowing dearer than domestic funds for…",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "compliance",
-      "comprehensive",
-      "deadline",
-      "enforces",
-      "forex",
-      "mandate",
-      "rbi",
-      "transparency"
+      "borrowing",
+      "costs",
+      "dearer",
+      "domestic",
+      "funds",
+      "hedging",
+      "lender",
+      "make",
+      "one",
+      "overseas",
+      "than"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "RBI Enforces Comprehensive Forex Transparency Mandate with January 15 Compliance Deadline",
+        "title": "Hedging costs make overseas borrowing dearer than domestic funds for one lender",
         "section": "5. Corporate Law, SEBI, IBC & FEMA",
-        "url": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxOMnEtMHliMjNrMm1xMkpDaXZLSDR1d3M0UXpIS25DMzB1d1YwVzBCV2xKazNweWlNSGdjZlc4NHp5ZkxXV05RMFBJeUlxTnBrTHJ1OEFuQ2MzRFNKaDZnbktNSGh2Mk5VSndBU2ZBM0hwWG9YN2hmOVJ4OXFKQkkwdFlGSFlZQWV2akpGcXlVMVo4WkpzcjJTWjNOaDQ0QUhCOGVzZjkyeFc4emVYMlYwakFyS04tSVkzb19yQjh2MFRMdUlqbURUbng0RHVib3BYOFFBWm54Zy1BQXFEaFFHN1dtZ3g?oc=5"
+        "url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxPVWVyWHQ4UllETzV0b2dpNnNlcDlOYk9iQ2JGTkpXdXY5ZXdMenI3NHpQTWZBaWE5Z1dUdUlHOThLYUt4QXVEWW5Eb2ZoUkVxMFlXM2VibDVuNDduMkIxUG95QzY0eUMtZGxRc0Vfc2M2Nlo0a3U5aU5fLXVCQzhEN3NCR1VNeVdOZGJFT2QwZWZvM1ZlZ0pOUU1LRzYxbk9JQVNsc3pNcmZwSnQ0Tll1QnRXWktHdHBONGRNckVvNF9SOVlOZUU1VVhnSXZlZl9rTzlBYTdPTHc2V1d0UUtfd3hfQXhzMk1XUUxR0gHwAUFVX3lxTE9rSkRYWTAwN0FIbXRabFptVHN0Q1VvaUhrLUJlUndBXzB0TmZsdzQzc3pMOXI1NFE3Y0MzUmo3WU5LT0hqbDhtQk9EQ0RvTDdOLTl0RWtUQ3ctd1drT0kwSFIyWUZpZ0tTN24zRHh3NWRoeUl2REd1a05RWEZqQS1mcHYySm1xTk1WMEJ0OFh4ME43RzFWVG93TS1qTlVZalcxSXFGS3RZTUZJTnoxeUlYYWVjTXBCZDhONnhhREc3NW1OQms2UEpTZUtLd0w0NjdHM2NLUllPZ24zUEdhVnQxb1A0MHcyR2VqSVk5TlpmXw?oc=5"
       }
     ]
   },
   {
-    "id": "sebi-concludes-front-running-adjudication-",
-    "label": "SEBI Concludes Front-Running Adjudication and Settlement Actions in…",
+    "id": "over-300-japanese-companies-to-report-oper",
+    "label": "Over 300 Japanese companies to report operating profit under new rules",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "actions",
-      "adjudication",
-      "concludes",
-      "front",
-      "investigation",
-      "jhp",
-      "running",
-      "sebi",
-      "securities",
-      "settlement"
+      "companies",
+      "japanese",
+      "operating",
+      "profit"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "SEBI Concludes Front-Running Adjudication and Settlement Actions in JHP Securities Investigation",
-        "section": "5. Corporate Law, SEBI, IBC & FEMA",
-        "url": "https://www.sebi.gov.in/enforcement/orders/dec-2026/adjudication-order-in-the-matter-of-investigation-into-front-running-by-mr-navnit-gadoya-ms-surbhi-aggarwal-and-mr-sudhanshu-aggarwal-in-respect-of-jhp-securities-private-limited_106590.html"
-      }
-    ]
-  },
-  {
-    "id": "indian-large-caps-expand-audited-brsr-repo",
-    "label": "Indian Large-Caps Expand Audited BRSR Reporting as ESG Disclosure…",
-    "first_seen": "2027-01-01",
-    "last_seen": "2027-01-01",
-    "tokens": [
-      "audited",
-      "brsr",
-      "caps",
-      "deepen",
-      "disclosure",
-      "esg",
-      "expand",
-      "frameworks",
-      "large",
-      "reporting"
-    ],
-    "events": [
-      {
-        "date_key": "2027-01-01",
-        "title": "Indian Large-Caps Expand Audited BRSR Reporting as ESG Disclosure Frameworks Deepen",
+        "title": "Over 300 Japanese companies to report operating profit under new rules",
         "section": "6. Accounting, Audit & ESG Reporting",
-        "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQWTdwRlQ0TVBVYmZGaWQ2cVdGby1jVElVUVR4QlUxT2FxQzF0S3Q0MXlhU2FUZlhYbTdtUkxVZVg4STdhWG8zVXRLRzE2eGlUOENyWlkyTWhCbWU3LVB0SE1tSm1zZjZNam1yNTJjNEw2a2hnNVMtbGNrX3pzWWVCbS1RRHotc0FhVWxSSndMYlhXLW9yR202d3dfQi1COEZ0ZnZNZDZQR09jWUg2NzNLSnk1OA?oc=5"
+        "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOVk1yblYzZnVpMkwyWG9jenVheEZlQkhKSXF6VUw2RHFUV3A3VjhiSzBnWl9uTzdoNTdfV2FSaEZSVGJSUkYzRjM5WmpRRGdTQmZkNE51OGhBOGdLRlM1VFg0aGlDZVM4UTNab0x4S0pJUE5FNElETGtFMzRnV0pZZGIxYWxhTlVmUDkzaXAtVGhhdTNXZm9ERWZtRVdILUlUWFBvOW5JVmpEejRxX1Zz?oc=5"
       }
     ]
   },
   {
-    "id": "rising-interest-rates-and-supply-expansion",
-    "label": "Rising Interest Rates and Supply Expansions Reshape 2027 Office REIT…",
+    "id": "wider-brsr-coverage-is-among-the-reporting",
+    "label": "Wider BRSR coverage is among the reporting changes due in 2027",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "dynamics",
-      "expansions",
-      "growth",
-      "interest",
-      "office",
-      "rate",
-      "reit",
-      "reshape",
-      "rising",
-      "supply"
+      "among",
+      "brsr",
+      "changes",
+      "coverage",
+      "due",
+      "reporting",
+      "wider"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "Rising Interest Rates and Supply Expansions Reshape 2027 Office REIT Growth Dynamics",
+        "title": "Wider BRSR coverage is among the reporting changes due in 2027",
+        "section": "6. Accounting, Audit & ESG Reporting",
+        "url": "https://cfo.economictimes.indiatimes.com/news/governance-risk-compliance/dpdp-gst-ind-as-118-cfos-see-high-compliance-costs-and-ops-hurdles-in-2027/137163354"
+      }
+    ]
+  },
+  {
+    "id": "office-reits-face-a-harder-2027-says-bagma",
+    "label": "Office REITs face a harder 2027, says Bagmane REIT's CFO",
+    "first_seen": "2027-01-01",
+    "last_seen": "2027-01-01",
+    "tokens": [
+      "bagmane",
+      "cfo",
+      "face",
+      "harder",
+      "office",
+      "reit"
+    ],
+    "events": [
+      {
+        "date_key": "2027-01-01",
+        "title": "Office REITs face a harder 2027, says Bagmane REIT's CFO",
         "section": "7. Real Estate, REITs & Infrastructure",
         "url": "https://www.moneycontrol.com/news/business/real-estate/india-s-office-reits-face-tougher-growth-test-in-2027-as-rising-rates-ai-reshape-leasing-dynamics-14114645.html"
-      }
-    ]
-  },
-  {
-    "id": "global-logistics-operators-divest-industri",
-    "label": "Global Logistics Operators Divest Industrial Sheds to Fund…",
-    "first_seen": "2027-01-01",
-    "last_seen": "2027-01-01",
-    "tokens": [
-      "capital",
-      "centres",
-      "divest",
-      "fund",
-      "industrial",
-      "intensive",
-      "logistics",
-      "operators",
-      "sheds"
-    ],
-    "events": [
-      {
-        "date_key": "2027-01-01",
-        "title": "Global Logistics Operators Divest Industrial Sheds to Fund Capital-Intensive Data Centres",
-        "section": "7. Real Estate, REITs & Infrastructure",
-        "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPNkN5OEo5SDZvSzhVQU1xcXQzZ3VtYTRVWlBJZUh0VFNoQjBxR1lIMmRRVkRuRW5RS1FxUXJxTjN6OWNMeGtlcUxEYlBEWUlBSUY3QnZ3X1Z4WUFjTTV5dmNScERxWEwzend1cUFONWcwTzMyVDRiLXZiU0tyV2hOSnZ2T0FKTjQ4aktWZWdRTHcxSXBvc2V5c20zSEVONUM4VmlBMGY0V1BXSjBJM0VxdWF4XzFLNVFjS2JwemlMRQ?oc=5"
       }
     ]
   },
@@ -707,6 +592,30 @@
         "title": "RBI NBFC Credit Data: Retail and Services Lead 15.7% YoY Growth Acceleration",
         "section": "1. Macroeconomics (India & Global)",
         "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64298"
+      }
+    ]
+  },
+  {
+    "id": "fomc-december-minutes-signal-unanimous-sup",
+    "label": "FOMC December Minutes Signal Unanimous Support for Further Monetary…",
+    "first_seen": "2026-12-31",
+    "last_seen": "2026-12-31",
+    "tokens": [
+      "fed",
+      "further",
+      "minutes",
+      "monetary",
+      "signal",
+      "support",
+      "tightening",
+      "unanimous"
+    ],
+    "events": [
+      {
+        "date_key": "2026-12-31",
+        "title": "FOMC December Minutes Signal Unanimous Support for Further Monetary Tightening",
+        "section": "1. Macroeconomics (India & Global)",
+        "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261230a.htm"
       }
     ]
   },
@@ -920,28 +829,6 @@
     ]
   },
   {
-    "id": "india-gross-gst-collections-surge-27-2-yoy",
-    "label": "India Gross GST Collections Surge 27.2% YoY to ₹2.16 Lakh Crore in…",
-    "first_seen": "2026-12-31",
-    "last_seen": "2026-12-31",
-    "tokens": [
-      "collections",
-      "gross",
-      "gst",
-      "november",
-      "surge",
-      "yoy"
-    ],
-    "events": [
-      {
-        "date_key": "2026-12-31",
-        "title": "India Gross GST Collections Surge 27.2% YoY to ₹2.16 Lakh Crore in November 2026",
-        "section": "4. Indirect Tax, GST & Customs",
-        "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNWEJLYkVoOWtVOVJpbm9jQ0NLcHp0S19hTWFvTTZjaGk0Y2oyYkwwRUd0Y1NzZkxPdHJXNXdZNGJfSU5xdU4wUjlnamtFelpmSjBZbHFwTG1lWkxTMS14bVFMTUVkNWdDYkFkeHRsU2xwMEJiYzV4aTIxeC1NNjdPZ3ZXTUI4SUxZOFF4dGtKekFjR2VsZTNvTmdDSG1qWm1JdnlKSGxBdFA4a2xLWkk2LTlhSHM5VXgzbVE?oc=5"
-      }
-    ]
-  },
-  {
     "id": "gstat-mumbai-upholds-unutilised-itc-refund",
     "label": "GSTAT Mumbai Upholds Unutilised ITC Refund on Export of Non-Taxable…",
     "first_seen": "2026-12-31",
@@ -1117,6 +1004,51 @@
     ]
   },
   {
+    "id": "mca-notifies-ind-as-118-effective-april-20",
+    "label": "MCA Notifies Ind AS 118 Effective April 2027 to Replace Ind AS 1",
+    "first_seen": "2026-12-31",
+    "last_seen": "2026-12-31",
+    "tokens": [
+      "april",
+      "indas",
+      "mca",
+      "notifies",
+      "replace"
+    ],
+    "events": [
+      {
+        "date_key": "2026-12-31",
+        "title": "MCA Notifies Ind AS 118 Effective April 2027 to Replace Ind AS 1",
+        "section": "6. Accounting, Audit & ESG Reporting",
+        "url": "https://thetaxcorp.in/article/mca-notifies-companies-indian-accounting-standards-second-amendment-rules-2026"
+      }
+    ]
+  },
+  {
+    "id": "icai-enforces-mandatory-peer-review-certif",
+    "label": "ICAI Enforces Mandatory Peer Review Certificate for Statutory Audit…",
+    "first_seen": "2026-12-31",
+    "last_seen": "2026-12-31",
+    "tokens": [
+      "audit",
+      "certificate",
+      "enforces",
+      "firms",
+      "icai",
+      "mandatory",
+      "peer",
+      "statutory"
+    ],
+    "events": [
+      {
+        "date_key": "2026-12-31",
+        "title": "ICAI Enforces Mandatory Peer Review Certificate for Statutory Audit Firms from January 1",
+        "section": "6. Accounting, Audit & ESG Reporting",
+        "url": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxQdVdGSXd4NGY2SmJON1dJRkxTMU1iSGFvMXU2MUcwRXhYeHpPWjh5VHlNNTNFaGRQR3VLNndtTEM1U0NnVFZsRXZKSXdVWHY4ZWRJWVdRZmZxbC14WFcyRWJxMTAxT24yWW1iSmJkUE8zU1dVMnI5c01la015NXAyV3BXdGlXZzdZd294azIwR2kwTmpyalR3Qy1XM0Nka0lYNDR2QWZSN184cUZJVklVWl80aGplVXBaZUtxQnZPV195ZjdkTWJKTk51VVY1blFiVWtIQU9XY2RKNFRFUVJmWlpCaUFxYUXSAecBQVVfeXFMUHVXRkl3eDRmNkpiTjdXSUZMUzFNYkhhbzF1NjFHMEV4WHh6T1o4eVR5TTUzRWhkUEd1SzZ3bUxDNVNDZ1RWbEV2Skl3VVh2OGVkSVlXUWZmcWwteFhXMkVicTEwMU9uMlltYkpiZFBPM1NXVTJyOXNNZWtNeTVwMldwV3RpV2c3WXdveGsyMEdpME5qcmpUd0MtVzNDZGtJWDQ0dkFmUjdfOHFGSVZJVVpfNGhqZVVwWmVLcUJ2T1dfeWY3ZE1iSk5OdVVWNW5RYlVrSEFPV2NkSjRURVFSZlpaQmlBcWFF?oc=5"
+      }
+    ]
+  },
+  {
     "id": "accounting-framework-divergence-triggers-2",
     "label": "Accounting Framework Divergence Triggers $244.8 Million Net Profit…",
     "first_seen": "2026-12-31",
@@ -1139,6 +1071,31 @@
         "title": "Accounting Framework Divergence Triggers $244.8 Million Net Profit Delta Between IFRS and US GAAP",
         "section": "6. Accounting, Audit & ESG Reporting",
         "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOalJza0g0VVJmQkR5T01SbXdWNVhaX0pFWTNKc1R6bzZHNkNIU1JFV1d0Qms1TUFsaHY5dXoxY3J4SjlodFlheHVGV0hqLS0xM2FPejRvU0lBRk1NVDhOSVIwODNtck40MFoweTdqUEd1MGFiME9iZ3llWnRHV0YxS3BPbWxhRER6TTFVSV9ic0JtUUY0OVItcXRkWDJtQkw0cWM0NE9nS2pZV1U?oc=5"
+      }
+    ]
+  },
+  {
+    "id": "motilal-oswal-initiates-coverage-on-embass",
+    "label": "Motilal Oswal Initiates Coverage on Embassy REIT with ₹500 Target on…",
+    "first_seen": "2026-12-31",
+    "last_seen": "2026-12-31",
+    "tokens": [
+      "coverage",
+      "demand",
+      "embassy",
+      "gcc",
+      "initiates",
+      "motilal",
+      "oswal",
+      "reit",
+      "target"
+    ],
+    "events": [
+      {
+        "date_key": "2026-12-31",
+        "title": "Motilal Oswal Initiates Coverage on Embassy REIT with ₹500 Target on GCC Demand",
+        "section": "7. Real Estate, REITs & Infrastructure",
+        "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQOEtWWmJtdl84b2d0cEt2OUFOeGVGRThkNm1mcE9uZ2JOa0swTU84OVpSbk9QS1lKUk1xNWF0dUwtcGtuU21LbDhOTjVEMGlNRmpCWHF0NGdwN1JGdE8tbU04a0tDUzRSQkxXV2EzRXRtcXFNd185dFZKSm5adVFGV3BCRlhiOWkyWjVJT1Y4eWxSQUhoeVVSNS1UUEt5RlFYU0dDRUVB?oc=5"
       }
     ]
   },
