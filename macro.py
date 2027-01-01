@@ -51,7 +51,7 @@ US_ROWS = [
     ("us_payrolls", 5, "US payrolls, monthly change", "Non Farm Payrolls", "thousand", "BLS", 75, r"US employment", "early each month"),
 ]
 CHINA_ROWS = [
-    ("cn_pmi", 6, "China official manufacturing PMI", "NBS Manufacturing PMI", "index", "NBS", 60, r"China.*PMI", "at month-end"),
+    ("cn_pmi", 6, "China official manufacturing PMI", "Nbs Manufacturing PMI", "index", "NBS", 60, r"China.*PMI", "at month-end"),
     ("cn_cpi", 6, "China CPI inflation", "Inflation Rate", "pct", "NBS", 75, r"China CPI", "mid-month"),
 ]
 EURO_ROWS = [
@@ -115,10 +115,11 @@ def next_release(pattern: str, cadence: str, calendar: list[dict[str, Any]]) -> 
 def te_rows(specs: list[tuple], table: dict[str, dict[str, Any]], calendar: list[dict[str, Any]], today: date) -> list[dict[str, Any]]:
     rows = []
     for rid, group, label, name, kind, producer, max_age, pattern, cadence in specs:
-        t = table.get(name)
+        t = table.get(name) or next((v for k, v in table.items() if k.lower() == name.lower()), None)
         if not t:
             if table:
-                print(f"[INFO] Macro table: {label} is not listed as {name!r}.", file=sys.stderr)
+                word = name.split()[-1]
+                print(f"[INFO] Macro table: {label} is not listed as {name!r}; similar: {[k for k in table if word in k]}", file=sys.stderr)
             continue
         month_end = (t["period"].replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1)
         value, previous = (format_value(t[k], kind, t["unit"]) for k in ("last", "previous"))

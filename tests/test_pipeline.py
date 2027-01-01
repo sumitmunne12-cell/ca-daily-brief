@@ -167,6 +167,13 @@ class Listings(unittest.TestCase):
         self.assertEqual(len(got), 3)
         self.assertIn("Supreme Court", got[0]["title"])
 
+    def test_supreme_court_ruling_is_named_in_the_prompt(self):
+        court = {**item("Dividends from Malaysia Not Taxable in India - Supreme Court"), "source_id": "S7"}
+        secs = [{"pillar": "direct_tax", "group": "A", "items": [court, {**item("ITAT order"), "source_id": "S8"}]}]
+        self.assertIn("[S7]", g.format_must_cover(secs, "A"))
+        self.assertNotIn("[S8]", g.format_must_cover(secs, "A"))
+        self.assertEqual(g.format_must_cover(secs, "B"), "")
+
     def test_refusal_is_retried(self):
         rss = b"<rss><channel><item><title>India growth data released today</title><link>https://e.com/1</link></item></channel></rss>"
         replies = [mock.Mock(status_code=415), mock.Mock(status_code=200, content=rss, url="u")]

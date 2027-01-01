@@ -905,7 +905,7 @@ def find_full_text(items: list[dict[str, Any]], api_key: str, now_ist: datetime)
     count = sum(1 for hit in found if hit)
     print(f"[INFO] Full text found for {count}/{len(targets)} headline-only item(s)")
     for item, hit in zip(targets, found):
-        print(f"[INFO]   {'found' if hit else 'none '} | {item['title'][:110]}")
+        print(f"[INFO]   {'found' if hit else 'none '} | {item['title'][:110]} | {(hit or {}).get('link', '')[:120]}")
     return [it for it in items if id(it) not in dropped], count
 
 
@@ -1659,6 +1659,31 @@ def _format_item(item: dict[str, Any]) -> str:
     return f"- {sid}{item['publisher']} | {item['published']} | {item['title']}{summary}"
 
 
+MUST_COVER_PAT = re.compile(r"supreme court|receives? (?:the )?(?:presidential |president.s )?assent|ordinance promulgated", re.IGNORECASE)
+
+
+def must_cover(feed_sections: list[dict[str, Any]], group_letter: str = "", limit: int = 5) -> list[dict[str, Any]]:
+    """New Supreme Court rulings and Acts in the tax and law feeds. The general instruction alone let one slip."""
+    found = [
+        it for sec in feed_sections if sec.get("pillar") in RANKED_PILLARS for it in sec["items"]
+        if MUST_COVER_PAT.search(it["title"]) and it.get("source_id")
+        and group_letter in str(it.get("groups", sec.get("group", "")))
+    ]
+    return found[:limit]
+
+
+def format_must_cover(feed_sections: list[dict[str, Any]], group_letter: str) -> str:
+    rows = must_cover(feed_sections, group_letter)
+    if not rows:
+        return ""
+    return (
+        "\n## Check Each of These First\n"
+        "Each may report a new Supreme Court ruling or a new Act. Give each one that does a full item, ahead of any "
+        "High Court or tribunal item. Skip one only if it is commentary, an old ruling or already covered.\n"
+        + "\n".join(f"- [{it['source_id']}] {it['title']}" for it in rows) + "\n"
+    )
+
+
 def format_feeds_block(feed_sections: list[dict[str, Any]], group_letter: str) -> str:
     lines: list[str] = []
     merged_extras: list[str] = []
@@ -1805,7 +1830,7 @@ def _context_blocks(ctx: dict[str, Any], group_letter: str) -> str:
 
 ## Macro Table (the reader sees this table too; NEW marks a release since the last issue)
 {format_macro_block(ctx.get("macro") or []) or "- Unavailable today."}
-{format_reference_block(ctx["reference"])}{recent_block}{f"{chr(10)}{threads}{chr(10)}" if threads else ""}
+{format_reference_block(ctx["reference"])}{recent_block}{f"{chr(10)}{threads}{chr(10)}" if threads else ""}{format_must_cover(ctx["feed_sections"], group_letter)}
 ## Feed Snapshot (publisher | date | headline | text)
 {format_feeds_block(ctx["feed_sections"], group_letter)}"""
 
@@ -3016,6 +3041,9 @@ def finalize_and_save(ctx: dict[str, Any], now_ist: datetime, part_a_md: str, pa
 
     markdown = sanitize_markdown(merge_glance(part_a_md, part_b_md))
     markdown, cited_ids, unknown_tags = resolve_citation_tags(markdown, source_registry)
+    for it in must_cover(ctx["feed_sections"]):
+        if it["source_id"] not in cited_ids:
+            print(f"[WARN] Not covered: {it['title'][:110]} ({it['link'][:120]})", file=sys.stderr)
     if unknown_tags:
         print(f"[WARN] Stripped {unknown_tags} unknown [S#] citation tag(s).", file=sys.stderr)
     web_sources = writer_meta["web_sources"] + [
