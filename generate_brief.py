@@ -308,7 +308,7 @@ SELECTION
 - In tax and law, rank by precedent: Supreme Court, then High Courts, then tribunals. A new Supreme Court ruling or Act always gets an item.
 - Spread the sources. Unless the news itself is concentrated, no single publisher should supply more than about a quarter of the items.
 - Skip single-product trade notices (one commodity's tariff value or minimum export price) unless the effect is economy-wide.
-- An item marked "(headline only)" may be a Quick Hit. Give it a full item only if it is a Supreme Court ruling, a new law or a major data release, and say that only the headline was available.
+- An item marked "(headline only)" may be a Quick Hit. Give it a full item only if it is a new law or a major data release, and say that only the headline was available. Tax sites often repost old judgments: a ruling gets a full item only if its text shows a recent decision date or reports it as new.
 - Fewer good items beat a full section. If a section has nothing material, write only the line: Nothing material today.
 
 STYLE
