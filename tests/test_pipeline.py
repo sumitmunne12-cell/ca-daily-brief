@@ -309,6 +309,7 @@ class Industries(unittest.TestCase):
         ranked = sorted(["NTPC appoints new CFO", "Tata Motors December sales rise 18%", "India imposes anti-dumping duty on steel"], key=lambda t: -g.headline_weight(t))
         self.assertEqual(ranked[0], "India imposes anti-dumping duty on steel")
         self.assertEqual(ranked[-1], "NTPC appoints new CFO")
+        self.assertEqual(g.headline_weight("Supreme Court on appointment of arbitrators under Section 11"), 4)
 
 
 class Output(unittest.TestCase):

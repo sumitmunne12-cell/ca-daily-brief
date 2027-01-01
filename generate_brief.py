@@ -873,7 +873,8 @@ def fetch_exa_sections(api_key: str, now_ist: datetime) -> tuple[list[dict[str, 
 
 
 _WEIGHTY_HEADLINE_PATS = (
-    (1, re.compile(r"takes? (?:over|charge)|appoint|\bsucceeds\b|\bwho is\b|(?:becomes|new) .{0,20}(?:chairman|chief)", re.IGNORECASE)),  # people, not rules
+    # People, not rules
+    (0, re.compile(r"takes? charge|takes over as|\bwho is\b|(?:appoint\w*|becomes|named|new) .{0,40}\b(?:chair(?:man|person)|chief|C[EF]O|MD)\b", re.IGNORECASE)),
     (5, re.compile(r"\bGAAR\b|\bamends?\b.{0,40}\brules?\b", re.IGNORECASE)),
     (4, re.compile(r"supreme court|\bGDP\b|ordinance|receives? assent|finance (?:act|bill)|\bbudget\b|repo rate", re.IGNORECASE)),
     (3, re.compile(r"high court|CBDT|CBIC|GST council|\b(?:RBI|SEBI|MCA|NFRA)\b|fiscal deficit|inflation|\b(?:CPI|WPI|IIP|PMI)\b|GST collection", re.IGNORECASE)),
