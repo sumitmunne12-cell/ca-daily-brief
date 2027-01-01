@@ -1,232 +1,156 @@
 [
   {
-    "id": "india-gross-gst-collections-surge-27-2-yoy",
-    "label": "India Gross GST Collections Surge 27.2% YoY to ₹2.16 Lakh Crore in…",
-    "first_seen": "2026-12-31",
+    "id": "india-s-gdp-history-is-rewritten-and-the-p",
+    "label": "India's GDP History Is Rewritten, and the Pandemic Scar Shrinks",
+    "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "collections",
-      "gross",
-      "gst",
-      "november",
-      "rise",
-      "surge",
-      "yoy"
+      "gdp",
+      "history",
+      "pandemic",
+      "rewritten",
+      "scar",
+      "shrinks"
     ],
     "events": [
       {
-        "date_key": "2026-12-31",
-        "title": "India Gross GST Collections Surge 27.2% YoY to ₹2.16 Lakh Crore in November 2026",
-        "section": "4. Indirect Tax, GST & Customs",
-        "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNWEJLYkVoOWtVOVJpbm9jQ0NLcHp0S19hTWFvTTZjaGk0Y2oyYkwwRUd0Y1NzZkxPdHJXNXdZNGJfSU5xdU4wUjlnamtFelpmSjBZbHFwTG1lWkxTMS14bVFMTUVkNWdDYkFkeHRsU2xwMEJiYzV4aTIxeC1NNjdPZ3ZXTUI4SUxZOFF4dGtKekFjR2VsZTNvTmdDSG1qWm1JdnlKSGxBdFA4a2xLWkk2LTlhSHM5VXgzbVE?oc=5"
-      },
-      {
         "date_key": "2027-01-01",
-        "title": "December gross GST collections rise 24%",
-        "section": "4. Indirect Tax, GST & Customs",
-        "url": "https://news.google.com/rss/articles/CBMizwFBVV95cUxQbUI1alZKR2MxTnhpM2xnd2hVTHRVOURQMnFJVEhiVzlPOGhIWjJsUTR3bUVUVHNqaVcxS2h0X2s1OVYxYWNCdk1qM2E3VFlTWmN3Vy1FQzJrSEpBa3RWZ1p1ZHF0Y3ZrY3QyZjNYa2tYeGtOSGtlQ19ILTVzeGV4X1dSTXh5bFMwejlQZ3pLUTZGZm85VTVUQjJFNzdvbnZURVFyRXA4R2VLX1pnMkY2NEdlRXgzeTg3TkxRbWxjekNCMnRIZTlZeFNra0p2V1XSAdQBQVVfeXFMTm81NGFMYy1saWFVN08xZ1JyU1ZqZ2UzclBLTUNGUGwwMDRwQ1NoaHYwTmcxWEhvUnI1dnBLa0V1cHZFZUNvWTA3eUU5OFpfMVZmVHRXTENuakdBcy1VS1E0aWNYb3VUQWhJOFE1U0lZcmk4c3F2TzQwdnhyNWo0QjhxZ2hZV1ZjbENUbnFySkhQeUd1cEVqMGdpeW9PX1A5WmJGWm5kbGVmSkpFR2ZfV19ndDlxNTY5clRrQnNraTFiSGdNX3MxbzR4NkJkRHMxMEI5VkM?oc=5"
+        "title": "India's GDP History Is Rewritten, and the Pandemic Scar Shrinks",
+        "section": "Spotlight",
+        "url": "https://indianexpress.com/article/explained/explained-economics/india-gdp-back-series-historical-growth-data-1950-revision-explained-11028669/"
       }
     ]
   },
   {
-    "id": "iran-risk-lifts-oil-and-us-yields-together",
-    "label": "Iran Risk Lifts Oil and US Yields Together, Squeezing Indian Bonds and…",
+    "id": "december-gst-collections-rise-24-outpacing",
+    "label": "December GST collections rise 24%, outpacing the year-to-date trend",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "bonds",
-      "iran",
-      "lifts",
-      "oil",
-      "risk",
-      "rupee",
-      "squeezing",
-      "together",
+      "collections",
+      "date",
+      "gst",
+      "outpacing",
+      "rise",
+      "trend"
+    ],
+    "events": [
+      {
+        "date_key": "2027-01-01",
+        "title": "December GST collections rise 24%, outpacing the year-to-date trend",
+        "section": "1. Macroeconomics (India & Global)",
+        "url": "https://a2ztaxcorp.net/gross-gst-collections-surge-by-24-to-%e2%82%b92-16-lakh-crore-in-december-2026-cumulative-collections-rise-by-15-8-to-%e2%82%b919-10-lakh-crore-in-fy-2026-27/"
+      }
+    ]
+  },
+  {
+    "id": "forex-reserves-edge-up-to-702-4-billion-as",
+    "label": "Forex reserves edge up to $702.4 billion as bank credit growth cools",
+    "first_seen": "2027-01-01",
+    "last_seen": "2027-01-01",
+    "tokens": [
+      "bank",
+      "cools",
+      "credit",
+      "edge",
+      "forex",
+      "growth",
+      "reserves"
+    ],
+    "events": [
+      {
+        "date_key": "2027-01-01",
+        "title": "Forex reserves edge up to $702.4 billion as bank credit growth cools",
+        "section": "1. Macroeconomics (India & Global)",
+        "url": "https://www.rbi.org.in/press-releases/reserve-bank-india-bulletin-weekly-statistical-supplement-extract-645771"
+      }
+    ]
+  },
+  {
+    "id": "us-10-year-yield-jumps-to-5-20-led-by-real",
+    "label": "US 10-year yield jumps to 5.20%, led by real yields",
+    "first_seen": "2027-01-01",
+    "last_seen": "2027-01-01",
+    "tokens": [
+      "jumps",
+      "led",
+      "real",
       "yield"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "Iran Risk Lifts Oil and US Yields Together, Squeezing Indian Bonds and the Rupee",
-        "section": "Spotlight",
-        "url": "https://www.rttnews.com/content/marketanalysis.aspx"
-      }
-    ]
-  },
-  {
-    "id": "forecasters-disagree-on-where-the-repo-rat",
-    "label": "Forecasters disagree on where the repo rate peaks",
-    "first_seen": "2027-01-01",
-    "last_seen": "2027-01-01",
-    "tokens": [
-      "disagree",
-      "forecasters",
-      "peaks",
-      "rate",
-      "repo"
-    ],
-    "events": [
-      {
-        "date_key": "2027-01-01",
-        "title": "Forecasters disagree on where the repo rate peaks",
+        "title": "US 10-year yield jumps to 5.20%, led by real yields",
         "section": "1. Macroeconomics (India & Global)",
-        "url": "https://economictimes.indiatimes.com/news/economy/finance/india-gdp-growth-may-moderate-to-7-in-2027-as-inflation-eases-to-455-by-december-hsbc-mutual-fund/articleshow/137215655.cms"
+        "url": "https://www.goodman-macro.com/en/articles/20270101-main/"
       }
     ]
   },
   {
-    "id": "new-gdp-back-series-shows-double-digit-gro",
-    "label": "New GDP back series shows double-digit growth in FY22 and FY23",
+    "id": "indian-equities-slip-as-oil-and-global-yie",
+    "label": "Indian equities slip as oil and global yields rise",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "back",
-      "digit",
-      "double",
-      "fy22",
-      "fy23",
-      "gdp",
-      "growth",
-      "series",
-      "shows"
-    ],
-    "events": [
-      {
-        "date_key": "2027-01-01",
-        "title": "New GDP back series shows double-digit growth in FY22 and FY23",
-        "section": "1. Macroeconomics (India & Global)",
-        "url": "https://www.livemint.com/economy/india-gdp-growth-new-back-series-indian-economy-11798720875405.html"
-      }
-    ]
-  },
-  {
-    "id": "us-bars-chinese-made-cars-for-15-years",
-    "label": "US bars Chinese-made cars for 15 years",
-    "first_seen": "2027-01-01",
-    "last_seen": "2027-01-01",
-    "tokens": [
-      "bars",
-      "cars",
-      "chinese",
-      "made",
-      "years"
-    ],
-    "events": [
-      {
-        "date_key": "2027-01-01",
-        "title": "US bars Chinese-made cars for 15 years",
-        "section": "1. Macroeconomics (India & Global)",
-        "url": "https://www.livemint.com/economy/trump-signs-15-year-chinese-car-ban-how-will-it-affect-billions-in-auto-trade-between-us-and-china-11798737766257.html"
-      }
-    ]
-  },
-  {
-    "id": "drought-contingency-plans-cover-263-distri",
-    "label": "Drought contingency plans cover 263 districts",
-    "first_seen": "2027-01-01",
-    "last_seen": "2027-01-01",
-    "tokens": [
-      "contingency",
-      "cover",
-      "districts",
-      "drought",
-      "plans"
-    ],
-    "events": [
-      {
-        "date_key": "2027-01-01",
-        "title": "Drought contingency plans cover 263 districts",
-        "section": "1. Macroeconomics (India & Global)",
-        "url": "https://economictimes.indiatimes.com/news/economy/agriculture/contingency-plans-prepared-for-263-districts-across-15-states-for-el-nino-related-drought-risk-says-agriculture-minister/articleshow/137164667.cms"
-      }
-    ]
-  },
-  {
-    "id": "indian-shares-slip-while-us-equities-end-t",
-    "label": "Indian shares slip while US equities end the year weaker",
-    "first_seen": "2027-01-01",
-    "last_seen": "2027-01-01",
-    "tokens": [
-      "end",
       "equities",
-      "shares",
+      "oil",
+      "rise",
       "slip",
-      "weaker",
-      "while"
+      "yield"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "Indian shares slip while US equities end the year weaker",
+        "title": "Indian equities slip as oil and global yields rise",
         "section": "2. Markets, FII/DII & Corporate Deals",
         "url": ""
       }
     ]
   },
   {
-    "id": "zepto-raises-444-36-crore-before-its-ipo-a",
-    "label": "Zepto raises ₹444.36 crore before its IPO at a lower valuation",
+    "id": "sebi-removes-the-additional-disclosure-fra",
+    "label": "SEBI removes the additional disclosure framework for foreign investors",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
+      "additional",
+      "disclosure",
+      "foreign",
+      "framework",
+      "investors",
+      "removes",
+      "sebi"
+    ],
+    "events": [
+      {
+        "date_key": "2027-01-01",
+        "title": "SEBI removes the additional disclosure framework for foreign investors",
+        "section": "2. Markets, FII/DII & Corporate Deals",
+        "url": "https://www.sebi.gov.in/legal/circulars/jan-2027/removal-of-additional-disclosure-framework_106609.html"
+      }
+    ]
+  },
+  {
+    "id": "fitch-upgrades-oyo-s-parent-as-ipo-money-g",
+    "label": "Fitch upgrades OYO's parent as IPO money goes to debt",
+    "first_seen": "2027-01-01",
+    "last_seen": "2027-01-01",
+    "tokens": [
+      "debt",
+      "fitch",
+      "goes",
       "ipo",
-      "lower",
-      "valuation",
-      "zepto"
+      "money",
+      "oyo",
+      "parent",
+      "upgrades"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "Zepto raises ₹444.36 crore before its IPO at a lower valuation",
+        "title": "Fitch upgrades OYO's parent as IPO money goes to debt",
         "section": "2. Markets, FII/DII & Corporate Deals",
-        "url": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxONUpBNG1sVkU2YnlJeTByR2RGSVRCcng3X0dXNHBWQVhlZUZiVUNfUVYzcTQwbGJlSjVCMVVxcHktcm1xZFZ4V29JbS1Ga1R2dzBEb1N6QTRudlQtOE9iNmsxX2xaWDdrTlNwRzMxTVlybWVxNHN5X0ZYXzR4VlpTbngyUXdibkhWX3pJOVZpTDY3VjB3TzV1OTBXbUNNUElGVkRIMFJmLXVTellWYng2dTdwZ0lKTEUya3NGVUg3MVNya21rY2czbi1weGNBaXNmeDJZRzJnTnJNSXBZSkx5N9IB5gFBVV95cUxQWk8tNENMMHc5eXFaWmU5UTB1ak9HNzdxeGhnSWkzVzU0TWpvbEZ3SGpMSVduNEd0VmUtN0pVTUhwdmhkeGhtN1JkNElDVDlSWlZ5VGU0UVp1VWhEZ01JUF81NVNSZG9CQXVSczJGemdVVVRTTUdURVk3Q3JYMUJRT0doMUNwLWhabFFnZWRUb2pwYllRVUg4YmV1MGpBeHdkdHJUazVQTUltSEhnREpBSWtPMkpkdEdEeFp5dGJTLWw0bTVRNkpKR2pGTHIzNW9pdG1MWEpnZFFsc2VxUG4xa2ZvcGFVUQ?oc=5"
-      }
-    ]
-  },
-  {
-    "id": "falling-gold-prices-trigger-margin-calls-o",
-    "label": "Falling gold prices trigger margin calls on gold loans",
-    "first_seen": "2027-01-01",
-    "last_seen": "2027-01-01",
-    "tokens": [
-      "calls",
-      "falling",
-      "gold",
-      "loans",
-      "margin",
-      "prices",
-      "trigger"
-    ],
-    "events": [
-      {
-        "date_key": "2027-01-01",
-        "title": "Falling gold prices trigger margin calls on gold loans",
-        "section": "2. Markets, FII/DII & Corporate Deals",
-        "url": "https://www.livemint.com/economy/gold-prices-set-for-biggest-slump-since-2013-gold-loan-borrowers-face-margin-calls-could-you-lose-pledged-jewellery-11798688633593.html"
-      }
-    ]
-  },
-  {
-    "id": "itat-jaipur-a-higher-authority-s-approval-",
-    "label": "ITAT Jaipur: a higher authority's approval cannot save a reassessment",
-    "first_seen": "2027-01-01",
-    "last_seen": "2027-01-01",
-    "tokens": [
-      "approval",
-      "authority",
-      "cannot",
-      "higher",
-      "itat",
-      "jaipur",
-      "reassessment",
-      "save"
-    ],
-    "events": [
-      {
-        "date_key": "2027-01-01",
-        "title": "ITAT Jaipur: a higher authority's approval cannot save a reassessment",
-        "section": "3. Direct Tax & Litigation",
-        "url": "https://taxguru.in/income-tax/higher-authoritys-approval-cannot-cure-invalid-reassessment-section-148-itat-jaipur.html"
+        "url": "https://www.cnbctv18.com/business/companies/fitch-upgrades-oyo-parent-oravel-stays-to-b-on-post-ipo-debt-reduction-plans-20063548.htm"
       }
     ]
   },
@@ -255,54 +179,60 @@
     ]
   },
   {
-    "id": "supreme-court-reported-to-hold-malaysian-d",
-    "label": "Supreme Court reported to hold Malaysian dividends not taxable in India",
+    "id": "itat-mumbai-contested-loss-set-off-cannot-",
+    "label": "ITAT Mumbai: contested loss set-off cannot be denied during return…",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "court",
-      "dividends",
-      "hold",
-      "malaysian",
-      "not",
-      "reported",
-      "supreme",
-      "taxable"
-    ],
-    "events": [
-      {
-        "date_key": "2027-01-01",
-        "title": "Supreme Court reported to hold Malaysian dividends not taxable in India",
-        "section": "3. Direct Tax & Litigation",
-        "url": "https://news.google.com/rss/articles/CBMikwJBVV95cUxNSHRJUUFwNWZlMllvNk5hdWVSX3NWWGQtS2NFOWN5c3JHcnFQOTI0RDBtWG5QZURRaE4zX2RYUDBkd18ybjFyN2t6TjdocFJCSTlHNm1VMVNpbjVVYlpTVUtDMXBUZklIN3JlelFSQVZZTE9tTnYzYmQ5YVpCRXpCOTdHZjk3YVE5ZVd1M2ljc25maHlNLXR3NFc1LW4zaDBzVE1NMF92c1dJeXZ2RTdWdk4yMmlsVzBYN1dXR1k2bHhRaXczVjhkeDNqTC05N0NuUDJpNkJwZmh3Zy1UNGpSU19velpGUjd4ZUFYZTRkNTVKSjAydUdvSTI2TXpkaktpcnNTZWJDZG9SMGwtSGhBSG01Yw?oc=5"
-      }
-    ]
-  },
-  {
-    "id": "revised-return-window-now-runs-to-31-march",
-    "label": "Revised-return window now runs to 31 March 2027",
-    "first_seen": "2027-01-01",
-    "last_seen": "2027-01-01",
-    "tokens": [
-      "march",
-      "now",
+      "cannot",
+      "contested",
+      "denied",
+      "during",
+      "itat",
+      "loss",
+      "mumbai",
+      "off",
+      "processing",
       "return",
-      "revised",
-      "runs",
-      "window"
+      "set"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "Revised-return window now runs to 31 March 2027",
+        "title": "ITAT Mumbai: contested loss set-off cannot be denied during return processing",
         "section": "3. Direct Tax & Litigation",
-        "url": "https://news.google.com/rss/articles/CBMi3ANBVV95cUxPY3hid1NBLUlfWDBUd054TV9MTG1acDdPd3BVblVUd01fR1lkSE1lWFdZNXlYVGdLWDVXbFJJYU9BRFQ5NGl6YkVtd19kbm4yclhNRzJVUVBBVXY5NnQwWTMzdTAtYjFCT3ZyTzYwMmhwdDRHakZJakNXSXNQOVNDMVhLZGM2OUJDWWItd3lGQ3lhbUl6djBhdGQxS0Rob2c1THJwQUV0a1lBX2Nxb0o2V0hYWkFRMTRFd1lGQzd6anZVRmMyaWp5c0VlQXZ6aGYtSFdyT085Zk1ZU25QT01NM0FlS3I2MTA0YU9yT2ZvOVQyS1FfVFRtMFN4cmtDYjRvUEZodHlvNC01SzFKekgzcTFDTEZ0cEpnQzhhbEFQRVZkUGZNZTVseGpReDdrdmp6dWFhbmhELVBOUVNHeWlhNDdGd3ZiSFJEYVJPc1FTc1M2U2FxNUUwNFpGQWVPMVE2VTNvYUJEa0Q2UnB3WE85U182UC00aFRVd3JMU290Ym5mUUpTeVd4ckNnckhvRmJfQTZsMGRwc2IzMENxc0x1c1R0UTBJU1NiVHhMMEh1aVZPOWstYW1fVEdQMjJBOWhRRHV6cFFkSmFyNmhMLXBWc21pMGpwQzg3UldVY9IB4gNBVV95cUxQc2laTjllU19TZDBLbXhWSHB4Y1NfR0wtaC1RSjY1QkVTdjhnTnU1TndKTEdGMi0tdTA4M193T2ZPUjAyR1pxQ29Kd0x5UTlCUlljem9QVnhvUmp4Qk02RVhRSjhMaGtncFgySGRSbTIyLTBiZ0ZNZjlHaW1jOGo3OU9lUXVDZlNaTXJ2ckJKYk04aTJveUJvUlBoT2hQd0RHY3VLemdIeGlBNGJhQ1BvVWRpN2ZUZmxjbFpTd1dkRklYQklkRlNXanpjZzhOWnhzUEFqVXBBS21VbVNqRm0xMkpId3ppaXV5M3NXTTgwODkweHo2Qmg1NFJwQ3VGZERHNU56R0swOU1XNVRxMEdxTmRZNFlLWWZWQUFlYlJfM2tWamVzSVBGemF2N0lxS3lLOWY0TEJ3cGY2YnEzVGVZWF9QNTR6ZVZuNTFLMzFreG8xQUFLNUdsaEg1N1FjN3UydklqZG9xZmNDckx0d01hSEFOMmFlWVVHTl9FUXpkUHVrOTQ5elpCcjhiMTkxRDFHd245QTdrQWlPNGFTUjd4aGpGSmhDZll1S0EwVGhwWEN0d0xXRm5XWTB4STdFTW9YejNwMnhhUFBBV29lZ3BrNEt1ZHl4X0ltdDVEZk9ZM011UQ?oc=5"
+        "url": "https://taxguru.in/income-tax/section-143-1-cannot-resolve-contested-dividend-loss-set-off-claims-itat-mumbai.html"
       }
     ]
   },
   {
-    "id": "gst-amendment-acts-become-law-redrawing-pl",
-    "label": "GST amendment Acts become law, redrawing platform liability",
+    "id": "itat-jaipur-a-senior-officer-s-approval-ca",
+    "label": "ITAT Jaipur: a senior officer's approval cannot replace the prescribed…",
+    "first_seen": "2027-01-01",
+    "last_seen": "2027-01-01",
+    "tokens": [
+      "approval",
+      "cannot",
+      "itat",
+      "jaipur",
+      "officer",
+      "one",
+      "prescribed",
+      "replace",
+      "senior"
+    ],
+    "events": [
+      {
+        "date_key": "2027-01-01",
+        "title": "ITAT Jaipur: a senior officer's approval cannot replace the prescribed one",
+        "section": "3. Direct Tax & Litigation",
+        "url": "https://taxguru.in/income-tax/higher-authoritys-approval-cannot-cure-invalid-reassessment-section-148-itat-jaipur.html"
+      }
+    ]
+  },
+  {
+    "id": "three-gst-amendment-acts-become-law",
+    "label": "Three GST Amendment Acts become law",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
@@ -311,195 +241,212 @@
       "become",
       "gst",
       "law",
-      "liability",
-      "platform",
-      "redrawing"
+      "three"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "GST amendment Acts become law, redrawing platform liability",
+        "title": "Three GST Amendment Acts become law",
         "section": "4. Indirect Tax, GST & Customs",
-        "url": "https://taxguru.in/goods-and-service-tax/central-goods-services-tax-amendment-act-2026-key-gst-amendments.html"
+        "url": "https://a2ztaxcorp.net/three-landmark-gst-amendment-acts-2026-receive-presidential-assent-major-relief-on-itc-refunds-registration-penalties-and-prosecution/"
       }
     ]
   },
   {
-    "id": "new-year-duty-cuts-extend-beyond-the-uk-ag",
-    "label": "New-year duty cuts extend beyond the UK agreement",
+    "id": "supreme-court-extended-gst-limitation-need",
+    "label": "Supreme Court: extended GST limitation needs fraud facts in the notice",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "agreement",
-      "beyond",
-      "cut",
-      "duty",
-      "extend"
-    ],
-    "events": [
-      {
-        "date_key": "2027-01-01",
-        "title": "New-year duty cuts extend beyond the UK agreement",
-        "section": "4. Indirect Tax, GST & Customs",
-        "url": "https://www.livemint.com/economy/scheduled-tariff-concessions-under-uk-australia-and-nz-trade-pacts-take-effect-from-january-1-alcohol-cars-in-focus-11798728180475.html"
-      }
-    ]
-  },
-  {
-    "id": "cotton-import-duty-exemption-extended-to-3",
-    "label": "Cotton import duty exemption extended to 30 June 2027",
-    "first_seen": "2027-01-01",
-    "last_seen": "2027-01-01",
-    "tokens": [
-      "cotton",
-      "duty",
-      "exemption",
+      "court",
       "extended",
-      "import",
-      "june"
+      "facts",
+      "fraud",
+      "gst",
+      "limitation",
+      "needs",
+      "notice",
+      "supreme"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "Cotton import duty exemption extended to 30 June 2027",
+        "title": "Supreme Court: extended GST limitation needs fraud facts in the notice",
         "section": "4. Indirect Tax, GST & Customs",
-        "url": "https://taxguru.in/custom-duty/customs-duty-exemption-cotton-imports-extended-30-june-2027.html"
+        "url": "https://lawtext.in/judgement.php?bid=88536"
       }
     ]
   },
   {
-    "id": "fast-track-mergers-are-being-cleared-in-37",
-    "label": "Fast-track mergers are being cleared in 37 days on average",
+    "id": "supreme-court-whey-classification-stands-v",
+    "label": "Supreme Court: whey classification stands, valuation goes back",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "average",
-      "cleared",
-      "days",
-      "fast",
-      "mergers",
-      "track"
+      "back",
+      "classification",
+      "court",
+      "goes",
+      "stands",
+      "supreme",
+      "valuation",
+      "whey"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "Fast-track mergers are being cleared in 37 days on average",
+        "title": "Supreme Court: whey classification stands, valuation goes back",
+        "section": "4. Indirect Tax, GST & Customs",
+        "url": "https://taxguru.in/custom-duty/whey-protein-classification-upheld-customs-valuation-remanded-supreme-court.html"
+      }
+    ]
+  },
+  {
+    "id": "gstat-mumbai-housing-society-gst-applies-o",
+    "label": "GSTAT Mumbai: housing society GST applies only above ₹7,500",
+    "first_seen": "2027-01-01",
+    "last_seen": "2027-01-01",
+    "tokens": [
+      "applies",
+      "gst",
+      "gstat",
+      "housing",
+      "mumbai",
+      "only",
+      "society"
+    ],
+    "events": [
+      {
+        "date_key": "2027-01-01",
+        "title": "GSTAT Mumbai: housing society GST applies only above ₹7,500",
+        "section": "4. Indirect Tax, GST & Customs",
+        "url": "https://a2ztaxcorp.net/gst-on-society-maintenance-payable-only-above-%e2%82%b97500-rules-tribunal/"
+      }
+    ]
+  },
+  {
+    "id": "rbi-s-special-dollar-swap-window-closes-to",
+    "label": "RBI's special dollar swap window closes to new foreign borrowings",
+    "first_seen": "2027-01-01",
+    "last_seen": "2027-01-01",
+    "tokens": [
+      "borrowing",
+      "dollar",
+      "foreign",
+      "rbi",
+      "special",
+      "swap",
+      "window"
+    ],
+    "events": [
+      {
+        "date_key": "2027-01-01",
+        "title": "RBI's special dollar swap window closes to new foreign borrowings",
         "section": "5. Corporate Law, SEBI, IBC & FEMA",
-        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2357617&lang=1&reg=3"
+        "url": "https://www.rbi.org.in/press-releases/data-forex-inflows-fcnrb-deposits-external-commercial-borrowings-ecbs-and-overseas-foreign-currency-borrowings-ofcbs-under-reserve-banks-swap-facility-645770"
       }
     ]
   },
   {
-    "id": "corporate-laws-amendment-bill-is-still-pen",
-    "label": "Corporate Laws (Amendment) Bill is still pending after the committee…",
+    "id": "sebi-lets-clearing-corporations-invest-in-",
+    "label": "SEBI lets clearing corporations invest in gilt funds, state debt and…",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "amendment",
-      "bill",
-      "committee",
-      "corporate",
-      "laws",
-      "pending",
-      "still"
+      "bond",
+      "bonds",
+      "clearing",
+      "corporations",
+      "debt",
+      "funds",
+      "invest",
+      "lets",
+      "psu",
+      "sebi",
+      "state"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "Corporate Laws (Amendment) Bill is still pending after the committee report",
+        "title": "SEBI lets clearing corporations invest in gilt funds, state debt and PSU bonds",
         "section": "5. Corporate Law, SEBI, IBC & FEMA",
-        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2357617&lang=1&reg=3"
+        "url": "https://www.sebi.gov.in/legal/circulars/dec-2026/framework-for-deployment-of-funds-by-clearing-corporations_106454.html"
       }
     ]
   },
   {
-    "id": "insurance-regulator-to-consult-on-policy-w",
-    "label": "Insurance regulator to consult on policy wording, claims and grievances",
+    "id": "sebi-proposes-automatic-trading-freezes-fo",
+    "label": "SEBI proposes automatic trading freezes for all price-sensitive events",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "claims",
-      "consult",
-      "grievances",
-      "insurance",
-      "regulator",
-      "wording"
+      "all",
+      "automatic",
+      "events",
+      "freezes",
+      "price",
+      "proposes",
+      "sebi",
+      "sensitive",
+      "trading"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "Insurance regulator to consult on policy wording, claims and grievances",
+        "title": "SEBI proposes automatic trading freezes for all price-sensitive events",
         "section": "5. Corporate Law, SEBI, IBC & FEMA",
-        "url": "https://taxguru.in/corporate-law/irdai-proposes-major-reforms-insurance-products-claims-settlement-grievance-redressal.html"
+        "url": "https://www.sebi.gov.in/reports-and-statistics/reports/dec-2026/consultation-paper-on-draft-circular-on-extension-of-automated-trading-window-closure-to-all-upsi-specified-under-sebi-pit-regulations-2015-_106488.html"
       }
     ]
   },
   {
-    "id": "ind-as-118-may-affect-covenants-and-pay-ta",
-    "label": "Ind AS 118 may affect covenants and pay targets as well as presentation",
+    "id": "nfra-staff-automated-confirmations-do-not-",
+    "label": "NFRA staff: automated confirmations do not prove more than paper ones",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "affect",
-      "covenants",
-      "indas",
-      "pay",
-      "presentation",
-      "targets",
-      "well"
+      "automated",
+      "confirmations",
+      "nfra",
+      "not",
+      "ones",
+      "paper",
+      "prove",
+      "staff",
+      "than"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "Ind AS 118 may affect covenants and pay targets as well as presentation",
+        "title": "NFRA staff: automated confirmations do not prove more than paper ones",
         "section": "6. Accounting, Audit & ESG Reporting",
-        "url": "https://cfo.economictimes.indiatimes.com/news/governance-risk-compliance/dpdp-gst-ind-as-118-cfos-see-high-compliance-costs-and-ops-hurdles-in-2027/137163354"
+        "url": "https://cdnbbsr.s3waas.gov.in/s3e2ad76f2326fbc6b56a45a56c59fafdb/uploads/2026/12/202612311799847603.pdf"
       }
     ]
   },
   {
-    "id": "office-reits-face-a-tougher-2027-as-rates-",
-    "label": "Office REITs face a tougher 2027 as rates rise and supply grows",
+    "id": "office-reits-face-a-harder-growth-test-as-",
+    "label": "Office REITs face a harder growth test as rates rise, says Bagmane…",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
+      "bagmane",
+      "cfo",
       "face",
-      "grows",
+      "growth",
+      "harder",
       "office",
       "rate",
       "reit",
       "rise",
-      "supply",
-      "tougher"
+      "test"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "Office REITs face a tougher 2027 as rates rise and supply grows",
+        "title": "Office REITs face a harder growth test as rates rise, says Bagmane REIT's CFO",
         "section": "7. Real Estate, REITs & Infrastructure",
         "url": "https://www.moneycontrol.com/news/business/real-estate/india-s-office-reits-face-tougher-growth-test-in-2027-as-rising-rates-ai-reshape-leasing-dynamics-14114645.html"
-      }
-    ]
-  },
-  {
-    "id": "gstat-delhi-drops-a-31-19-lakh-profiteerin",
-    "label": "GSTAT Delhi drops a ₹31.19 lakh profiteering demand against a developer",
-    "first_seen": "2027-01-01",
-    "last_seen": "2027-01-01",
-    "tokens": [
-      "against",
-      "delhi",
-      "demand",
-      "developer",
-      "gstat",
-      "profiteering"
-    ],
-    "events": [
-      {
-        "date_key": "2027-01-01",
-        "title": "GSTAT Delhi drops a ₹31.19 lakh profiteering demand against a developer",
-        "section": "7. Real Estate, REITs & Infrastructure",
-        "url": "https://taxguru.in/goods-and-service-tax/gstat-delhi-drops-rs-31-19-lakh-profiteering-demand-verified-itc-reversal.html"
       }
     ]
   },
@@ -782,6 +729,28 @@
         "title": "SC Invalidates Denial of Video Hearing in Faceless Assessments Over Portal Technicalities",
         "section": "3. Direct Tax & Litigation",
         "url": "https://news.google.com/rss/articles/CBMi_AFBVV95cUxQU2Q0U01DTWFRSGFXdDlmT1oyaVNLZUZ1SFpJZlhHTGlCNHJDd0ctSnd0RnA0ckxwbG1zcm1JVklMSFRCTG1JUFBxb0VkbTFxbE9MeUc3X2VZTUpDcUk1NURQTlgxYzhDTmZfVW0yWDJKTUVpVlJKaERzVk9BTTFNdks5TThvUnJONlhGMHZUWFllQmZCNkppMXAxZzB3NzkzVTNiMlY5V1JOa2piYmhWYjJFaGpUX0k2bEVPOFFwSi10eUVfVnFLNy1BZ1IwNGpQMnVqUUJSdXpJTWJqRXFpaG9HckhuamZsT2tsUjBKa09UWjdsZFI0em1LWkc?oc=5"
+      }
+    ]
+  },
+  {
+    "id": "india-gross-gst-collections-surge-27-2-yoy",
+    "label": "India Gross GST Collections Surge 27.2% YoY to ₹2.16 Lakh Crore in…",
+    "first_seen": "2026-12-31",
+    "last_seen": "2026-12-31",
+    "tokens": [
+      "collections",
+      "gross",
+      "gst",
+      "november",
+      "surge",
+      "yoy"
+    ],
+    "events": [
+      {
+        "date_key": "2026-12-31",
+        "title": "India Gross GST Collections Surge 27.2% YoY to ₹2.16 Lakh Crore in November 2026",
+        "section": "4. Indirect Tax, GST & Customs",
+        "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNWEJLYkVoOWtVOVJpbm9jQ0NLcHp0S19hTWFvTTZjaGk0Y2oyYkwwRUd0Y1NzZkxPdHJXNXdZNGJfSU5xdU4wUjlnamtFelpmSjBZbHFwTG1lWkxTMS14bVFMTUVkNWdDYkFkeHRsU2xwMEJiYzV4aTIxeC1NNjdPZ3ZXTUI4SUxZOFF4dGtKekFjR2VsZTNvTmdDSG1qWm1JdnlKSGxBdFA4a2xLWkk2LTlhSHM5VXgzbVE?oc=5"
       }
     ]
   },
