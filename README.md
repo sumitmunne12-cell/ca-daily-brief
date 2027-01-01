@@ -1,23 +1,34 @@
 # Daily Brief
 
-An automated, **$0/month**, zero-build static web app and daily publishing pipeline delivering a calm, analytical **~18–22 minute (~3,800–4,500 word) daily financial & regulatory briefing** to a permanent GitHub Pages URL — with offline `file://` support.
+A calm daily briefing on Indian and global macro, markets, tax, corporate law, accounting and real estate, published to GitHub Pages at no extra cost. One reader, no build step, and it also opens offline from `index.html`.
 
-Covers Indian & global macroeconomics, markets & deals, direct tax & litigation, GST & customs, corporate law/SEBI/IBC/FEMA, accounting/audit/ESG, and real estate.
+## How it works
 
-Uses **your existing Claude Pro subscription (`CLAUDE_CODE_OAUTH_TOKEN`)** via `anthropics/claude-code-action` as primary writer, with **free-tier Gemini (`GEMINI_API_KEY`)** and optional **OpenRouter (`OPENROUTER_API_KEY`)** as automatic fallback. Optionally upgrades discovery and table/PDF extraction using **Exa AI** (\$10/mo free credits) and **Firecrawl** (1,000 free credits/mo).
+`generate_brief.py` runs in three stages (or all at once with no flag):
 
-## Project Structure
+1. `--prepare` fetches market quotes, NSE flows, 20 RSS feeds, and optionally Exa and Firecrawl. It then **withholds anything stale or already cited in the last three issues**, so the writer cannot repeat it.
+2. `--write` writes the brief in two parts using the first writer that works: **Claude** (your Pro subscription token), then **Gemini** (free tier), then **OpenRouter**. Claude runs as a single completion with no tools, because feed text is untrusted. A draft with missing sections is rejected and the next writer is tried.
+3. `--finalize` turns `[S#]` tags into links, checks figures, adds official dates to the calendar, and saves `data/`.
 
-- `generate_brief.py` — 3-stage pipeline (also runnable standalone):
-  - `--prepare`: Fetches 8 Yahoo Finance benchmarks, 20 RSS feeds in parallel (+ optional Exa semantic search for direct publisher URLs), enriches top official releases & PDFs via optional Firecrawl Markdown extraction (fallback to stdlib `HTMLParser`), deduplicates, assigns `[S#]` IDs, writes `build/context.json` + `build/prompt_a.md`.
-  - `--prepare-b` / `--write-fallback`: Builds `build/prompt_b.md` with Part A→B coherence summary + unused Part A Radar items; fills any missing part via Gemini/OpenRouter if Claude Pro is absent or hits quota.
-  - `--finalize`: Sanitizes Markdown, resolves `[S#]` deterministically to exact URLs, runs `verify_brief_integrity()` (flags stray tags, unlinked items, and possible `10×` `lakh crore` shifts), and updates `data/`.
-- `requirements.txt` — Minimal dependencies (`requests`, `feedparser`).
-- `data/index.json` — Lightweight 60-day manifest for fast archive navigation (fetched first on `http:`/`https:`).
-- `data/issues/YYYY-MM-DD.json` — Standalone per-day JSON edition containing `meta` (feed health, search mode, citation count, model, market timestamp), `market_pulse`, `markdown`, and grouped `sources` (`cited`, `official`, `other`).
-- `data/latest.js` — Single latest issue + manifest exposing `window.CA_BRIEF_LATEST` and `window.CA_BRIEF_INDEX` for offline `file://` fallback.
-- `index.html`, `styles.css`, `app.js` — Calm editorial reader (`Source Serif 4` prose + `Inter` UI chrome, light/dark mode with `theme-color` sync, reading progress bar, sticky section nav with scroll fade masks, Prev/Next + archive dropdown, live search across entries/ledger/radar/calendar, grouped sources drawer, print/PDF styles).
-- `.github/workflows/daily-brief.yml` — Runs daily at `17 7 * * *` UTC (**12:47 PM IST**) with a backup run at `17 8 * * *` UTC (**1:47 PM IST**), skips duplicate scheduled runs if today's IST issue already exists, uses `fetch-depth: 1`, and rebases before pushing to `main`.
+The footer names the writer. If Claude did not write the issue, it also says why, and the Actions run shows a warning.
+
+### `reference.json`: the one file to maintain
+
+It holds the current RBI and Fed policy rates and the official release calendar, because feeds often quote forecasts or old rates as if they were current. Each rate **expires on its next decision date**, after which it is ignored and the run logs a warning. After an RBI or Fed meeting, update `value`, `note`, `as_of`, `next_decision` and `url`. Add calendar rows when new schedules are published (the current ones run to June 2027).
+
+### What the figure check means
+
+Every ₹, $, % and bps figure is compared with the text of the source cited beside it. Units must agree and the number must match to the precision printed. Anything else is listed under **Figures to Double-Check**; some will be legitimate calculations. It checks numbers, not reasoning. A repo rate that differs from `reference.json` is shown at the top of the issue.
+
+## Files
+
+- `data/issues/YYYY-MM-DD.json`: one file per issue, kept for 180 days. Everything else in `data/` is derived.
+- `data/index.json`, `data/threads.json`, `data/library.json`: archive list, story threads, and the searchable tax, law and accounting library.
+- `data/latest.js`: latest issue, index and library for offline use.
+- `index.html`, `styles.css`, `app.js`: the reader.
+- `.github/workflows/daily-brief.yml`: runs at 12:47 PM IST, with a backup at 1:47 PM that is skipped if the issue exists. Only runs on `main` publish.
+
+`python generate_brief.py --rebuild` regenerates the derived files without network access. Run the tests with `python -m unittest discover tests`.
 
 ---
 
@@ -38,9 +49,9 @@ Uses **your existing Claude Pro subscription (`CLAUDE_CODE_OAUTH_TOKEN`)** via `
      - `GEMINI_API_KEY` *(backup/fallback)*: your free Google AI Studio API key.
      - `OPENROUTER_API_KEY` *(optional secondary fallback)*.
    - *(Optional)* Under the **Variables** tab:
-     - `CLAUDE_MODEL` (optional override for Claude Pro label/args)
+     - `CLAUDE_MODEL` (default: `claude-opus-5-6`) and `CLAUDE_EFFORT` (default: `medium`); a lighter model uses less of your weekly limit
      - `GEMINI_MODEL` (default: `gemini-3.8-flash`)
-     - `AI_PROVIDER` (`gemini` or `openrouter` for fallback mode)
+     - `AI_PROVIDER` (`claude`, `gemini` or `openrouter`: tries that writer first)
      - `OPENROUTER_MODEL` (default: `google/gemini-3.8-flash`)
      - `ENABLE_SEARCH_GROUNDING` (default: `false`; set `true` only if billing/quota supports search grounding)
 
@@ -66,7 +77,9 @@ python generate_brief.py
 
 Open `index.html` directly in your browser (works offline via `data/latest.js`).
 
-To test market quotes, parallel fetching across all 20 RSS feeds, Google News publisher extraction, deduplication, and body enrichment without calling the AI API:
+To write with a locally installed and signed-in Claude Code instead, set `$env:AI_PROVIDER = "claude"`.
+
+To test fetching and filtering without calling any AI writer:
 ```powershell
 python generate_brief.py --dry-run
 ```

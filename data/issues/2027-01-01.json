@@ -71,7 +71,10 @@
         "₹36,000 crore",
         "₹2,775 crore"
       ],
-      "warnings": []
+      "warnings": [],
+      "conflicts": [
+        "The text gives a repo rate of 6.25%; the current rate is 6.00% (raised 50 bps on 04 Dec 2026; stance: calibrated tightening)."
+      ]
     },
     "library_entries": 61,
     "threaded_items": 4

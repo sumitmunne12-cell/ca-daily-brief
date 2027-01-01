@@ -26,6 +26,10 @@
     sampleBadge: document.getElementById("sample-badge"),
     heroSubtitle: document.getElementById("hero-subtitle"),
     article: document.getElementById("issue-article"),
+    editionNote: document.getElementById("edition-note"),
+    checksDrawer: document.getElementById("checks-drawer"),
+    checksCount: document.getElementById("checks-count"),
+    checksList: document.getElementById("checks-list"),
     sourcesDrawer: document.getElementById("sources-drawer"),
     sourcesCount: document.getElementById("sources-count"),
     sourcesList: document.getElementById("sources-list"),
@@ -201,6 +205,33 @@
     return t.replace(/\u0000L(\d+)\u0000/g, (_, idx) => links[Number(idx)] || "");
   }
 
+  /* Keep one link per run of sentences that share a source, and none when the whole
+     entry rests on its headline source. Also drops "Market Snapshot" attributions. */
+  function bodyUrls(text) {
+    const urls = [];
+    replaceMarkdownLinks(text, (_, url) => (urls.push(url), ""));
+    return urls;
+  }
+  function tidyCitations(text, hideAll) {
+    const links = [];
+    const tokenised = replaceMarkdownLinks(text, (label, url) => {
+      links.push({ label, url });
+      return `\u0001${links.length - 1}\u0001`;
+    });
+    const date = "(?:\\d{1,2} [A-Z][a-z]{2} \\d{4}\\s*·\\s*)?";
+    const cite = new RegExp(`\\s*(?:\\(${date}\\u0001(\\d+)\\u0001\\)|${date}\\u0001(\\d+)\\u0001)`, "g");
+    return tokenised
+      .replace(cite, (match, a, b, offset) => {
+        const i = Number(a ?? b);
+        const next = links[i + 1];
+        const inSentence = /\b(?:to|by|from|per|in|via|at|of|and)$/i.test(tokenised.slice(0, offset));
+        if (!inSentence && (hideAll || (next && next.url === links[i].url))) return "";
+        return ` [${links[i].label}](${links[i].url})`;
+      })
+      .replace(/(?<!\b(?:the|from|per|in))\s+\(?Market Snapshot\)?(?=[.,;)]|$)/gi, "")
+      .replace(/(?:\s*,)+(?=\s*[.,;])/g, "");
+  }
+
   function slugify(s) {
     return String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 48);
   }
@@ -363,9 +394,11 @@
     const items = pulse.map((m) => {
       const pct = Number(m.change_pct || 0);
       const sign = pct > 0 ? "+" : "";
+      const bps = Math.round(Number(m.change || 0) * 100);
+      const move = m.suffix === "%" ? `${bps > 0 ? "+" : ""}${bps} bps` : `${sign}${pct.toFixed(2)}%`;
       const cls = Math.abs(pct) < 0.01 ? "is-flat" : pct > 0 ? "is-up" : "is-down";
       const val = `${m.prefix || ""}${Number(m.price).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}${m.suffix || ""}`;
-      return `<span class="ticker-item"><span class="ticker-name">${escapeHtml(m.label)}</span><span class="ticker-val">${escapeHtml(val)}</span><span class="ticker-chg ${cls}">${sign}${pct.toFixed(2)}%</span></span>`;
+      return `<span class="ticker-item" title="${escapeHtml(m.as_of || "")}"><span class="ticker-name">${escapeHtml(m.label)}</span><span class="ticker-val">${escapeHtml(val)}</span><span class="ticker-chg ${cls}">${move}</span></span>`;
     });
     flows.forEach((f) => {
       const net = Number(f.net_cr || 0);
@@ -379,6 +412,8 @@
 
     if (el.regimeStrip) {
       const regParts = [];
+      const nifty = pulse.find((m) => m.id === "nifty");
+      if (nifty?.as_of) regParts.push(`Nifty ${nifty.session === "live" ? "live" : "as of"} ${nifty.as_of.replace(/^(\d{2} \w{3}) \d{4}/, "$1")}`);
       pulse.forEach((m) => {
         const short = m.label.replace(" (oz)", "").replace(" Yield", "").replace(" Index", "");
         if (m.chg_30d_bps != null) {
@@ -387,8 +422,6 @@
         } else if (m.chg_30d_pct != null && ["nifty", "sp500", "usdinr", "brent", "gold"].includes(m.id)) {
           const s = m.chg_30d_pct > 0 ? "+" : "";
           regParts.push(`${short} 30d ${s}${Number(m.chg_30d_pct).toFixed(1)}%`);
-        } else if (m.id === "indiavix" && m.pct_rank_30d != null) {
-          regParts.push(`VIX ${m.pct_rank_30d}th pctile`);
         }
       });
       const flowReg = issue?.meta?.regime || {};
@@ -499,7 +532,7 @@
     const blocks = analyticalSubs
       .map((s) => {
         const isLead = /what happened|key numbers/i.test(s.heading);
-        return `<div class="spot-sub ${isLead ? "spot-lead" : ""}"><h3>${escapeHtml(s.heading)}</h3>${renderBlocks(s.lines)}</div>`;
+        return `<div class="spot-sub ${isLead ? "spot-lead" : ""}"><h3>${escapeHtml(s.heading)}</h3>${renderBlocks(s.lines.map((l) => tidyCitations(l, false)))}</div>`;
       })
       .join("");
 
@@ -545,6 +578,8 @@
     const cards = items
       .map((item) => {
         const { title: hTitle, ref } = parseItemHeading(item.header);
+        const headUrls = bodyUrls(ref);
+        const onlyHeadSource = headUrls.length > 0 && bodyUrls(item.bullets.join(" ")).every((u) => headUrls.includes(u));
         // Hide "CA Actionable" boilerplate on older archived issues cleanly
         const facets = item.bullets
           .map((b) => {
@@ -552,9 +587,9 @@
             if (m) {
               const label = m[1].replace(/:$/, "").trim();
               if (/actionable|playbook/i.test(label)) return "";
-              return `<p class="entry-facet"><span class="facet-label">${escapeHtml(label)}:</span> ${renderInline(m[2].trim())}</p>`;
+              return `<p class="entry-facet"><span class="facet-label">${escapeHtml(label)}:</span> ${renderInline(tidyCitations(m[2].trim(), onlyHeadSource))}</p>`;
             }
-            return `<p class="entry-facet">${renderInline(b)}</p>`;
+            return `<p class="entry-facet">${renderInline(tidyCitations(b, onlyHeadSource))}</p>`;
           })
           .filter(Boolean)
           .join("");
@@ -564,7 +599,7 @@
         const priorHtml = priors.length
           ? `<span class="entry-prior">Prior: ${priors
               .map((p) => {
-                const label = String(p.date_key || "").slice(5);
+                const label = formatShortDate(p).replace(/^\w+, | \d{4}$/g, "");
                 return `<a href="?date=${escapeHtml(p.date_key)}" data-jump-date="${escapeHtml(p.date_key)}">${escapeHtml(label)}</a>`;
               })
               .join(" · ")}</span>`
@@ -574,7 +609,7 @@
       })
       .join("");
 
-    return `<section id="${id}" class="brief-section" tabindex="-1"><h2 class="section-heading">${escapeHtml(title)}</h2>${cards}</section>`;
+    return `<section id="${id}" class="brief-section" tabindex="-1"><h2 class="section-heading">${escapeHtml(title)}</h2>${cards || `<div class="brief-prose section-quiet">${renderBlocks(lines)}</div>`}</section>`;
   }
 
   function renderRadar(title, lines, id) {
@@ -876,6 +911,22 @@
     el.sourcesDrawer.hidden = false;
   }
 
+  function renderChecks(issue) {
+    const v = issue?.meta?.verification || {};
+    const conflicts = Array.isArray(v.conflicts) ? v.conflicts : [];
+    el.editionNote.hidden = !conflicts.length;
+    el.editionNote.textContent = conflicts.length ? `Check: ${conflicts.join(" ")}` : "";
+
+    const flags = Array.isArray(v.flags)
+      ? v.flags
+      : (v.unverified_body_claims || []).map((figure) => ({ figure, issue: "not found as written in the source text; it may be a calculation" }));
+    el.checksDrawer.hidden = !flags.length;
+    el.checksCount.textContent = String(flags.length);
+    el.checksList.innerHTML = flags
+      .map((f) => `<li><strong>${escapeHtml(f.figure)}</strong>${f.section ? ` in ${escapeHtml(f.section)}` : ""}: ${escapeHtml(f.issue)}</li>`)
+      .join("");
+  }
+
   function formatFooterMeta(issue) {
     const meta = issue?.meta;
     if (meta && typeof meta === "object") {
@@ -883,22 +934,17 @@
       if (Number.isFinite(Number(meta.feeds_ok)) && Number.isFinite(Number(meta.feeds_total))) {
         parts.push(`${meta.feeds_ok}/${meta.feeds_total} feeds`);
       }
-      if (meta.search_mode) {
-        const mode = String(meta.search_mode);
-        parts.push(mode === "rss-only" ? "RSS-only" : "Web-grounded");
-      }
       const cited = Number(meta.inline_citations ?? issue.inline_citations);
       if (Number.isFinite(cited) && cited > 0) {
         parts.push(`${cited} cited link${cited === 1 ? "" : "s"}`);
       }
-      if (meta.verification && Number.isFinite(Number(meta.verification.grounding_score))) {
-        const flags =
-          (meta.verification.unverified_large_figures?.length || 0) +
-          (meta.verification.cross_source_mismatches?.length || 0);
-        parts.push(`${meta.verification.grounding_score}% grounded${flags ? ` (${flags} flag${flags === 1 ? "" : "s"})` : ""}`);
+      if (meta.verification?.checked) {
+        parts.push(`${meta.verification.traced} of ${meta.verification.checked} figures matched to their source`);
       }
       const modelShort = String(meta.model || issue.model || "").replace(/\s*\([^)]*\)/g, "").trim();
-      if (modelShort) parts.push(modelShort);
+      if (modelShort) parts.push(`Written by ${modelShort}`);
+      const missed = (meta.writer_failures || []).find((f) => f.writer === "claude");
+      if (missed) parts.push(`Claude unavailable: ${missed.reason}`);
       if (parts.length) return parts.join(" · ");
     }
     return `${issue.model || "Automated"} · ${issue.date_key || ""}`;
@@ -922,6 +968,7 @@
 
     renderTicker(issue);
     renderBrief(issue.markdown);
+    renderChecks(issue);
     renderSources(issue.sources);
     applySearch();
     syncOffsets();
@@ -936,7 +983,7 @@
 
   function populateArchive(selected) {
     el.archiveSelect.innerHTML = "";
-    const list = indexEntries.slice(0, 60);
+    const list = indexEntries;
     if (!list.length) {
       const opt = document.createElement("option");
       opt.textContent = "No editions";
