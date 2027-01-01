@@ -1915,7 +1915,7 @@ def _industry_context(ctx: dict[str, Any]) -> str:
 def build_part_a_prompt(ctx: dict[str, Any], now_ist: datetime) -> str:
     taught = "; ".join(ctx.get("recent_lenses") or [])
     return f"""Write **PART 1 of 2** of the Daily Brief for **{now_ist.strftime("%A, %d %B %Y")}** (data as of {now_ist.strftime("%H:%M IST")}).
-Length: **at most 2,500 words**. A quiet day should be shorter.
+Length: **at most 2,250 words**. A quiet day should be shorter.
 
 {_context_blocks(ctx, "A")}
 
@@ -1941,7 +1941,7 @@ The best case a serious economist would make against the Spotlight's reading, ar
 Two or three observable results, each naming an indicator, the direction against its latest published value, and when it is next released. Do not invent thresholds.
 {f"Concepts already taught, so choose another: {taught}." if taught else ""}
 
-Then **0–4 items per section**. Do not repeat the Spotlight as an item. Open section 1 with any release marked NEW in the Macro Table, or reported in the feeds as just published: give the level, the prior reading and what it changes in the outlook. If a release in today's feeds or a NEW row settles something listed under "What Earlier Issues Said Would Prove Them Wrong", say so in that item in one sentence, including when the earlier view turned out wrong.
+Then the numbered sections, each item under about 115 words. Section 1 has **0–3 items**. Do not repeat the Spotlight as an item. Open section 1 with any release marked NEW in the Macro Table, or reported in the feeds as just published: give the level, the prior reading and what it changes in the outlook. If a release in today's feeds or a NEW row settles something listed under "What Earlier Issues Said Would Prove Them Wrong", say so in that item in one sentence, including when the earlier view turned out wrong.
 
 Section 2 has 3–4 items. Open it with one item on the day's moves from the Market Snapshot, including which sectors led and lagged (its reference may be "DD Mon YYYY · Market Snapshot"). At least two others should be about corporate finance (results, credit, valuation, capital raising or deal economics) when the feeds support them; show the arithmetic that matters, such as the multiple paid, the interest saved or the dilution.
 
@@ -2036,7 +2036,7 @@ def build_part_b_prompt(ctx: dict[str, Any], now_ist: datetime, part_a_md: str) 
     extras_block = f"\n## Headlines Part 1 Did Not Use (candidates for the Radar)\n{extras}\n" if extras else ""
     scheduled = "\n".join(f"- {c['date']}: {c['event']}" for c in ctx["reference"]["calendar"])
     return f"""Write **PART 2 of 2** of the Daily Brief for **{now_ist.strftime("%A, %d %B %Y")}**.
-Length: **at most 1,700 words**. A quiet day should be shorter.
+Length: **at most 1,450 words**, so choose few items and keep each under about 105 words. A quiet day should be shorter.
 
 ## Already Covered in Part 1 (do not repeat, do not contradict)
 {extract_part_a_summary(part_a_md)}
@@ -2049,7 +2049,7 @@ Length: **at most 1,700 words**. A quiet day should be shorter.
 A Markdown table: | Pillar | Development | Key Metric / Date | Takeaway |
 One row each for Direct Tax & Litigation, Indirect Tax & GST, Corporate Law & SEBI, Accounting & ESG, Real Estate & Infra, each matching an item below. Omit a row if that pillar has nothing material.
 
-**0–3 items per section**, most important first. Accounting & ESG is for financial reporting, audit and sustainability disclosure only.
+**0–3 items per section and at most 9 in all**, most important first. A single-bench order belongs in the Radar unless its principle matters widely. Accounting & ESG is for financial reporting, audit and sustainability disclosure only.
 
 ## 4. Direct Tax & Litigation
 ## 5. Indirect Tax, GST & Customs
@@ -2065,7 +2065,7 @@ One row each for Direct Tax & Litigation, Indirect Tax & GST, Corporate Law & SE
 
 ## Upcoming Dates & Macro Calendar
 A Markdown table: | Date | Jurisdiction / Body | Event or Due Date | Why It Matters |
-List up to 6 dates **after** {now_ist.strftime("%d %B %Y")} that the feeds mention, as DD Mon YYYY with an [S#]. These are added automatically, so do not list them:
+List up to 4 dates **after** {now_ist.strftime("%d %B %Y")} that the feeds mention, as DD Mon YYYY with an [S#]. These are added automatically, so do not list them:
 {scheduled or "- (none)"}"""
 
 
@@ -2956,6 +2956,8 @@ def find_rate_conflicts(markdown: str, rates: list[dict[str, Any]]) -> list[str]
     current = float(repo["value"].rstrip("%"))
     found: list[str] = []
     for line in replace_markdown_links(markdown, lambda label, url: "").splitlines():
+        # Somebody's forecast of the rate is not a claim about today's.
+        line = " ".join(x for x in re.split(r"(?<=[.;])\s+", line) if not re.search(r"\b(?:forecasts?|expects?|projects?|predicts?|sees)\b", x, re.IGNORECASE))
         # Auction cut-offs such as a 6.02% variable-rate repo are not the policy rate.
         stated = [
             v
@@ -3034,7 +3036,7 @@ def verify_brief_integrity(
             printed = extract_quantities(re.sub(r"[^\d.,]", "", claim[3]).strip(".,"))
             if _supported(claim, cited if scope else corpus) or (bare and printed and _supported(printed[0], bare)):
                 traced += 1
-            elif scope and (_supported(claim, cited, 10) or _supported(claim, cited, 0.1)):
+            elif scope and claim[0] in ("inr", "usd") and (_supported(claim, cited, 10) or _supported(claim, cited, 0.1)):
                 _flag(claim[3], "may be out by a factor of ten against its source")
             elif _supported(claim, corpus):
                 _flag(claim[3], "appears in a different source from the one cited")

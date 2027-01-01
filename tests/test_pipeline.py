@@ -67,6 +67,7 @@ class Verifier(unittest.TestCase):
         self.assertEqual(g.find_rate_conflicts("The repo rate is 6.00% after a 50 bps rise.", RATES), [])
         self.assertEqual(g.find_rate_conflicts("It puts the repo rate at 6.25%, but the current rate is 6.00%.", RATES), [])
         self.assertEqual(g.find_rate_conflicts("A variable rate repo cleared at 6.05%; an overnight repo at 6.02%.", RATES), [])
+        self.assertEqual(g.find_rate_conflicts("CPI is 6.17%. HSBC forecasts growth of 7% and a repo rate pausing at 6.25%.", RATES), [])
         self.assertEqual(len(g.find_rate_conflicts("CPI near 6.0%, with the repo rate at 6.25%.", RATES)), 1)
 
 
