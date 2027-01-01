@@ -66,7 +66,11 @@ BUILD_WRITER_META_PATH = BUILD_DIR / "writer_meta.json"
 MAX_ARCHIVE_DAYS = 180
 MAX_THREADS_STORED = 120
 MAX_LIBRARY_ENTRIES = 400
-REPEAT_LOOKBACK_ISSUES = 3
+# A cited page stays withheld for longer than any feed's age limit. Titles are compared for less than a week,
+# because weekly releases such as RBI's statistical supplement reuse theirs.
+REPEAT_SOURCE_DAYS = 31
+REPEAT_TITLE_DAYS = 5
+RECENT_HEADLINE_DAYS = 7  # shown to the writer, who may return to a story only if something changed
 MAX_ITEM_AGE_DAYS = 4
 MAX_OFFICIAL_ITEM_AGE_DAYS = 10
 LENS_LOOKBACK_ISSUES = 60
@@ -1378,7 +1382,7 @@ def fetch_india_flows() -> list[dict[str, Any]]:
         return []
 
 
-def load_recent_issues(current_date_key: str, limit: int = REPEAT_LOOKBACK_ISSUES) -> list[dict[str, Any]]:
+def load_recent_issues(current_date_key: str, limit: int = REPEAT_SOURCE_DAYS) -> list[dict[str, Any]]:
     """Most recent archived issues before today, newest first (a same-day rerun never sees itself)."""
     issues: list[dict[str, Any]] = []
     for path in sorted(ISSUES_DIR.glob("*.json"), reverse=True):
@@ -1391,6 +1395,11 @@ def load_recent_issues(current_date_key: str, limit: int = REPEAT_LOOKBACK_ISSUE
         if len(issues) >= limit:
             break
     return issues
+
+
+def issues_within(issues: list[dict[str, Any]], today: date, days: int) -> list[dict[str, Any]]:
+    oldest = (today - timedelta(days=days)).isoformat()
+    return [i for i in issues if str(i.get("date_key") or "") >= oldest]
 
 
 def recent_headlines_from(issues: list[dict[str, Any]]) -> list[str]:
@@ -1412,13 +1421,16 @@ def drop_stale_and_covered(
     def _numbers(title: str) -> set[str]:
         return set(re.findall(r"\d[\d,.]*", title))
 
-    prior = [
-        {"title": s["title"], "canonical_url": canonicalize_url(s["url"]), "tokens": title_tokens(s["title"])}
-        for issue in recent_issues
-        for s in issue.get("sources") or []
-        if s.get("group") == "cited" and s.get("url") and s.get("title")
-    ]
-    prior_urls = {p["canonical_url"] for p in prior}
+    def _cited(days: int) -> list[dict[str, Any]]:
+        return [
+            {"title": s["title"], "canonical_url": canonicalize_url(s["url"]), "tokens": title_tokens(s["title"])}
+            for issue in issues_within(recent_issues, now_ist.date(), days)
+            for s in issue.get("sources") or []
+            if s.get("group") == "cited" and s.get("url") and s.get("title")
+        ]
+
+    prior = _cited(REPEAT_TITLE_DAYS)
+    prior_urls = {p["canonical_url"] for p in _cited(REPEAT_SOURCE_DAYS)}
     kept: list[dict[str, Any]] = []
     stale = covered = 0
     for item in items:
@@ -1639,6 +1651,10 @@ def fetch_rss_feeds(
     print(f"[INFO] Withheld {stale_items} stale and {covered_items} already-covered item(s); {len(deduped_items)} remain")
 
     deduped_items, full_text_found = find_full_text(deduped_items, exa_key, now_ist)
+    # The lookup can lead a new headline back to a page that was already cited.
+    deduped_items, _, found_again = drop_stale_and_covered(deduped_items, recent_issues, now_ist)
+    if found_again:
+        print(f"[INFO] Withheld {found_again} more whose full text was already cited")
 
     # Read the official releases themselves.
     per_feed_body_count: dict[int, int] = {}
@@ -1910,7 +1926,7 @@ def _context_blocks(ctx: dict[str, Any], group_letter: str) -> str:
     """Shared factual context for both parts."""
     recent = ctx.get("recent_headlines") or []
     recent_block = (
-        "\n## Covered in the Last Few Issues (include only if something has changed, and say what changed)\n"
+        "\n## Covered in the Last Week (include only if something has changed, and say what changed)\n"
         + "\n".join(f"- {h}" for h in recent)
         + "\n"
         if recent
@@ -3268,7 +3284,7 @@ def prepare(dry_run: bool = False) -> None:
         "market_as_of": market_as_of,
         "india_flows": india_flows,
         "flow_regime": compute_flow_regime(date_key, india_flows),
-        "recent_headlines": recent_headlines_from(recent_issues),
+        "recent_headlines": recent_headlines_from(issues_within(recent_issues, now_ist.date(), RECENT_HEADLINE_DAYS)),
         "recent_lenses": [i["economics_title"] for i in past_issues if i.get("economics_title")],
         "macro": macro,
         "industry": fetch_industry_tables(now_ist.date()),

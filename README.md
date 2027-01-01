@@ -6,7 +6,7 @@ A calm daily briefing on Indian and global macro, markets, tax, corporate law, a
 
 `generate_brief.py` runs in three stages (or all at once with no flag):
 
-1. `--prepare` fetches market quotes, NSE flows, the macro table, regulators' own listings, the press, research feeds, and optionally Exa and Firecrawl. It then **withholds anything stale or already cited in the last three issues**, so the writer cannot repeat it. Stock tips, auction results and routine penalties are filtered out.
+1. `--prepare` fetches market quotes, NSE flows, the macro table, regulators' own listings, the press, research feeds, and optionally Exa and Firecrawl. It then **withholds anything stale or already cited**, so the writer cannot repeat it: a cited page for 31 days, and the same headline from any source for 5. The writer also sees the past week's headlines and may return to a story only to say what changed. Stock tips, auction results and routine penalties are filtered out.
    - **Regulators:** RBI, SEBI, NFRA and IBBI releases are read in full, including PDFs. If a regulator redesigns its site, that feed fails loudly in the log and the rest of the run continues.
    - **Headline-only stories:** the weightiest (a Supreme Court ruling before a tribunal order) are looked up through Exa, up to 14 a day, so the brief can cite the article itself.
    - **Refusals:** feeds that refuse a request are retried, and Google News searches fall back to Bing News.
