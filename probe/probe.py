@@ -1,119 +1,95 @@
-"""Temporary: which public sources answer from a GitHub runner. Removed before merge."""
-import re, sys, requests, feedparser
+import re, requests, sys, json
 from concurrent.futures import ThreadPoolExecutor
-UA={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36","Accept":"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8","Accept-Language":"en-IN,en;q=0.9"}
-FEEDS="""https://rbi.org.in/pressreleases_rss.xml
-https://www.rbi.org.in/pressreleases_rss.xml
-https://www.rbi.org.in/notifications_rss.xml
-https://www.rbi.org.in/speeches_rss.xml
-https://www.rbi.org.in/Publication_rss.xml
-https://website.rbi.org.in/web/rbi/press-releases
-https://www.sebi.gov.in/sebirss.xml
-https://www.pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3
-https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=1
-https://www.federalreserve.gov/feeds/speeches.xml
-https://www.federalreserve.gov/feeds/press_monetary.xml
-https://www.bis.org/doclist/cbspeeches.rss
-https://www.bis.org/doclist/wppubls.rss
-https://www.bis.org/doclist/all_pressrels.rss
-https://www.ecb.europa.eu/rss/press.html
-https://www.bankofengland.co.uk/rss/news
-https://www.imf.org/en/Blogs/rss
-https://www.imf.org/en/News/RSS?language=eng
-https://www.nber.org/rss/new.xml
-https://cepr.org/rss/vox-content
-https://www.ideasforindia.in/rss
-https://blogs.worldbank.org/en/rss.xml
-https://libertystreeteconomics.newyorkfed.org/feed/
-https://fredblog.stlouisfed.org/feed/
-https://www.scconline.com/blog/feed/
-https://www.livelaw.in/rss/top-stories
-https://www.livelaw.in/google_feeds.xml
-https://www.barandbench.com/feed
-https://www.verdictum.in/feed
-https://www.taxscan.in/feed
-https://a2ztaxcorp.net/feed/
-https://ibclaw.in/feed/
-https://corporate.cyrilamarchandblogs.com/feed/
-https://www.iasplus.com/en/rss
-https://www.ifrs.org/rss
-https://www.business-standard.com/rss/economy-102.rss
-https://www.business-standard.com/rss/finance-103.rss
-https://www.business-standard.com/rss/companies-101.rss
-https://www.thehindubusinessline.com/economy/feeder/default.rss
-https://www.thehindubusinessline.com/money-and-banking/feeder/default.rss
-https://www.thehindubusinessline.com/companies/feeder/default.rss
-https://www.thehindu.com/business/Economy/feeder/default.rss
-https://www.financialexpress.com/economy/feed/
-https://indianexpress.com/section/explained/explained-economics/feed/
-https://www.livemint.com/rss/companies
-https://www.livemint.com/rss/money
-https://www.livemint.com/rss/opinion
-https://economictimes.indiatimes.com/industry/banking/finance/rssfeeds/13358259.cms
-https://economictimes.indiatimes.com/markets/bonds/rssfeeds/2146846.cms
-https://economictimes.indiatimes.com/markets/stocks/earnings/rssfeeds/81765182.cms
-https://economictimes.indiatimes.com/news/company/rssfeeds/2143429.cms
-https://cfo.economictimes.indiatimes.com/rss/topstories""".split()
-PAGES={
-"te_in":"https://tradingeconomics.com/india/indicators",
-"te_us":"https://tradingeconomics.com/united-states/indicators",
-"rbi_pr":"https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx",
-"rbi_nt":"https://www.rbi.org.in/Scripts/NotificationUser.aspx",
-"rbi_home":"https://www.rbi.org.in/",
-"rbi_wss":"https://www.rbi.org.in/Scripts/WSSViewDetail.aspx?TYPE=Section&PARAM1=2",
-"sebi_circ":"https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=1&ssid=7&smid=0",
-"sebi_consult":"https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=4&ssid=38&smid=35",
-"sebi_press":"https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=6&ssid=23&smid=0",
-"pib_all":"https://www.pib.gov.in/allRel.aspx",
-"mospi_api":"https://api.mospi.gov.in/",
-"mospi":"https://www.mospi.gov.in/",
-"cga":"https://cga.nic.in/",
-"ccil":"https://www.ccilindia.com/",
-"wgb_in":"https://www.worldgovernmentbonds.com/country/india/",
-"wgb_curve":"https://www.worldgovernmentbonds.com/bond-historical-data/india/2-years/",
-"fred":"https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS2,DGS10,BAMLC0A0CM,BAMLH0A0HYM2&cosd=2026-12-15",
-"fred_cpi":"https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCSL&cosd=2025-06-01",
-"ust":"https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv",
-"nse_pe":"https://nsearchives.nseindia.com/content/indices/ind_close_all_31122026.csv",
-"nse_pe2":"https://archives.nseindia.com/content/indices/ind_close_all_31122026.csv",
-"nifty_pe3":"https://www.niftyindices.com/Daily_Snapshot/ind_close_all_31122026.csv",
-"te_2y":"https://tradingeconomics.com/india/2-year-note-yield",
-"nfra":"https://nfra.gov.in/",
-"ibbi":"https://ibbi.gov.in/en/whats-new",
-"cbic":"https://www.cbic.gov.in/",
-"itax":"https://incometaxindia.gov.in/Pages/communications/index.aspx",
-"ifrs_news":"https://www.ifrs.org/news-and-events/news/",
-"kanoon":"https://indiankanoon.org/search/?formInput=dividend+malaysia+doctypes:supremecourt&sortby=mostrecent",
-}
-def get(u):
-    try:
-        r=requests.get(u,headers=UA,timeout=25); return r,None
-    except Exception as e: return None,f"{type(e).__name__}: {str(e)[:120]}"
-def feed(u):
-    r,e=get(u)
-    if e: return f"FEED {u}\n   ERR {e}"
-    p=feedparser.parse(r.content); o=[f"FEED {u}\n   {r.status_code} {len(r.content)}b entries={len(p.entries)}"]
-    for x in p.entries[:5]:
-        o.append(f"   - {x.get('published',x.get('updated','?'))[:31]} | {x.get('title','')[:120]} | {x.get('link','')[:110]} | sum={len(x.get('summary',''))}")
+UA={"User-Agent":"Mozilla/5.0 (compatible; CA-Daily-Brief/2.1; +https://github.com/sumitmunne12-cell/ca-daily-brief)","Accept":"text/html,application/xhtml+xml;q=0.9,*/*;q=0.8"}
+def get(u,**k):
+    try: return requests.get(u,headers=UA,timeout=20,**k)
+    except Exception as e: return f"{type(e).__name__} {str(e)[:100]}"
+sq=lambda s:re.sub(r"\s+"," ",s)
+txt=lambda s:sq(re.sub(r"<[^>]+>"," ",re.sub(r"<(script|style).*?</\1>","",s,flags=re.S))).strip()
+def links(t,pat=None,n=25,mn=3):
+    out=[]
+    for a,b in re.findall(r"<a[^>]+href=[\"']([^\"']+)[\"'][^>]*>(.*?)</a>",t,re.S|re.I):
+        b=txt(b)
+        if len(b)>=mn and (not pat or re.search(pat,a+" "+b,re.I)): out.append(f"   - {b[:110]} -> {a[:150]}")
+    return list(dict.fromkeys(out))[:n]
+def snip(t,key,before=300,after=900,nth=0):
+    ps=[m.start() for m in re.finditer(key,t)]
+    return sq(t[max(0,ps[nth]-before):ps[nth]+after]) if len(ps)>nth else f"no match {key}"
+def job(f):
+    try: return f()
+    except Exception as e: return f"{f.__name__} EXC {type(e).__name__} {e}"
+J=[]
+def j(f): J.append(f); return f
+def head(n,u,r): return f"=== {n} {u}\n   "+(r if isinstance(r,str) else f"{r.status_code} {len(r.content)}b {r.url[:120]}")
+@j
+def rbi_home():
+    r=get("https://www.rbi.org.in/"); o=[head("rbi_home","",r)]
+    if not isinstance(r,str): o+=links(r.text,r"press|notif|circular|speech|master|weekly|bulletin|statist|rss|feed",70); o.append("RAW "+snip(r.text,r"press-release",200,1500,3))
     return "\n".join(o)
-WANT=re.compile(r"GDP|Inflation|PMI|Industrial Prod|Balance of Trade|Current Account|Budget|Foreign Exchange|Loan Growth|Interest Rate|Cash Reserve|Unemployment|Payroll|Fiscal|Money Supply|Infrastructure|Deposit|Producer",re.I)
-def page(k):
-    u=PAGES[k]; r,e=get(u)
-    if e: return f"PAGE {k} {u}\n   ERR {e}"
-    t=r.text; o=[f"PAGE {k} {u}\n   {r.status_code} {len(r.content)}b ct={r.headers.get('content-type')} final={r.url[:120]}"]
-    if k.startswith("te_") and "indicators" in u:
-        seen=set()
-        for row in re.findall(r"<tr[^>]*>(.*?)</tr>",t,re.S):
-            c=[re.sub(r"\s+"," ",re.sub(r"<[^>]+>","",x)).strip() for x in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>",row,re.S)]
-            if c and WANT.search(c[0]) and tuple(c) not in seen: seen.add(tuple(c)); o.append("   "+" | ".join(c))
-        m=re.search(r"<tr[^>]*>(?:(?!</tr>).)*GDP Annual Growth(?:(?!</tr>).)*</tr>",t,re.S); o.append("   RAW "+(re.sub(r"\s+"," ",m.group(0))[:900] if m else "none"))
-    elif "csv" in (r.headers.get("content-type") or "") or "csv" in u:
-        L=t.splitlines(); o+=["   "+x[:220] for x in L[:6]+["..."]+L[-4:]]
-    else:
-        links=[(re.sub(r"\s+"," ",re.sub(r"<[^>]+>","",b)).strip(),a) for a,b in re.findall(r"<a[^>]+href=[\"']([^\"']+)[\"'][^>]*>(.*?)</a>",t,re.S|re.I)]
-        links=[l for l in links if len(l[0])>35][:12]
-        o+=[f"   - {a[:130]} -> {b[:130]}" for a,b in links] or ["   "+re.sub(r"\s+"," ",re.sub(r"<[^>]+>"," ",re.sub(r"<(script|style).*?</\1>","",t,flags=re.S)))[:500]]
-    return "\n".join(o)
-with ThreadPoolExecutor(12) as ex:
-    for s in ex.map(feed,FEEDS): print(s,flush=True)
-    for s in ex.map(page,PAGES): print(s,flush=True)
+for p in ["press-releases","notifications","web/rbi/press-releases","web/rbi/notifications","speeches","rss","web/rbi/rss","publications/weekly-statistical-supplement","publications/weekly"]:
+    def f(p=p):
+        u="https://www.rbi.org.in/"+p; r=get(u); o=[head("rbi",u,r)]
+        if not isinstance(r,str) and r.status_code==200:
+            o+=links(r.text,r"prid|press-release|notification|speech|/20\d\d|weekly|rss",25,20)[:14]
+            o.append("RAW "+snip(r.text,r"(Dec|Jan|December|January) ?\d{0,2},? 202[67]",500,1100))
+        return "\n".join(o)
+    j(f)
+for u in ["https://www.pib.gov.in/allRel.aspx?reg=3&lang=1","https://www.pib.gov.in/RssMain.aspx?ModId=6&Lang=1&reg=3","https://pib.gov.in/RssMain.aspx?ModId=6&reg=3&lang=1","https://www.pib.gov.in/PMContents/PMContents.aspx?menuid=3&Lang=1&RegionId=3&reg=3","https://www.pib.gov.in/AllReleasem.aspx?MenuId=3&reg=3&lang=1"]:
+    def f(u=u):
+        r=get(u); o=[head("pib",u,r)]
+        if not isinstance(r,str): o+=links(r.text,r"PRID",12,20) or ["   "+sq(r.text[:900])]; o.append("RAW "+snip(r.text,"PRID=",500,500))
+        return "\n".join(o)
+    j(f)
+for n,u in {"circ":"https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=1&ssid=7&smid=0","press":"https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=6&ssid=23&smid=0","consult":"https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=4&ssid=38&smid=35"}.items():
+    def f(n=n,u=u):
+        r=get(u); o=[head("sebi "+n,u,r)]
+        if not isinstance(r,str):
+            i=r.text.find("dec-2026/"); o.append("RAW "+sq(r.text[max(0,i-700):i+900]))
+        return "\n".join(o)
+    j(f)
+@j
+def sebi_body():
+    u="https://www.sebi.gov.in/legal/circulars/dec-2026/advertisement-code-for-online-bond-platform-providers-obpps-_106527.html"; r=get(u)
+    return head("sebi_body",u,r)+("" if isinstance(r,str) else "\n   "+txt(r.text)[:500]+"\n   "+str(re.findall(r"<iframe[^>]+>",r.text)[:2]))
+@j
+def nfra():
+    r=get("https://nfra.gov.in/"); return head("nfra","",r)+("" if isinstance(r,str) else "\nRAW "+snip(r.text,"External Confirmations",900,500))
+@j
+def iasplus():
+    r=get("https://www.iasplus.com/en/rss"); return head("iasplus","",r)+("" if isinstance(r,str) else "\n"+"\n".join(links(r.text,r"rss",12)))
+@j
+def ifrs():
+    r=get("https://www.ifrs.org/news-and-events/news/"); return head("ifrs","",r)+("" if isinstance(r,str) else "\n"+"\n".join(links(r.text,r"/news/20|updates/|/20\d\d/",15)))
+for u in ["https://tradingeconomics.com/india/calendar","https://tradingeconomics.com/calendar"]:
+    def f(u=u):
+        r=get(u); o=[head("tecal",u,r)]
+        if not isinstance(r,str):
+            i=r.text.find("data-event"); o.append("RAW "+sq(r.text[max(0,i-900):i+2500])[:2600])
+            for row in re.findall(r"<tr[^>]*data-country=.india.[^>]*>.*?(?=<tr[^>]*data-country|</tbody>)",r.text,re.S|re.I)[:30]: o.append("   ROW "+txt(row)[:170])
+        return "\n".join(o)
+    j(f)
+@j
+def te_ind():
+    r=get("https://tradingeconomics.com/india/indicators"); return head("te_ind","",r)+("" if isinstance(r,str) else f"\n   rows={len(re.findall('<tr',r.text))} "+snip(r.text,"Industrial Production",200,700))
+for s in ["india/2-year-note-yield","india/inflation-cpi","india/construction-output"]:
+    def f(s=s):
+        r=get("https://tradingeconomics.com/"+s); return head("te",s,r)+("" if isinstance(r,str) else "\n   "+" ## ".join(sq(x)[:600] for x in re.findall(r'<meta (?:id="metaDesc" )?name="description" content="([^"]+)',r.text)[:1])+"\n   H2 "+" | ".join(txt(x)[:400] for x in re.findall(r'id="description"[^>]*>(.*?)</',r.text,re.S)[:2]))
+    j(f)
+for h in ["nsearchives.nseindia.com/content/indices","archives.nseindia.com/content/indices","www.niftyindices.com/Daily_Snapshot"]:
+    for d in ["31122026","31122025","29122023"]:
+        def f(h=h,d=d):
+            u=f"https://{h}/ind_close_all_{d}.csv"; r=get(u); return head("nse",u,r)+("" if isinstance(r,str) else "\n   "+"\n   ".join(x[:170] for x in r.text.splitlines() if re.match(r"(Nifty 50|Nifty Bank|Nifty IT|NIFTY Midcap 100|Nifty Midcap 150),",x,re.I)))
+        j(f)
+@j
+def nselist():
+    r=get("https://nsearchives.nseindia.com/content/indices/ind_close_all_31122026.csv"); return "names "+", ".join(x.split(",")[0] for x in r.text.splitlines()[1:60])
+@j
+def fred():
+    u="https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A0HYM2&cosd=2026-12-15"
+    try: r=requests.get(u,timeout=20); return f"=== fred {r.status_code} {r.text[:300]}"
+    except Exception as e: return f"=== fred {type(e).__name__}"
+@j
+def ust27():
+    r=get("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2027/all?type=daily_treasury_yield_curve&field_tdr_date_value=2027&page&_format=csv"); return head("ust27","",r)+("" if isinstance(r,str) else "\n   "+r.text[:200])
+with ThreadPoolExecutor(10) as ex:
+    for s in ex.map(job,J): print(s,flush=True)
