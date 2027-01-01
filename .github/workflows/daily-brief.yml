@@ -77,6 +77,11 @@ jobs:
         if: steps.guard.outputs.skip != 'true'
         run: python generate_brief.py --finalize
 
+      # A run from another branch is a preview: the issue goes to this log instead of being published.
+      - name: Print the preview
+        if: steps.guard.outputs.skip != 'true' && github.ref != 'refs/heads/main'
+        run: cat "data/issues/$(TZ="Asia/Kolkata" date +%Y-%m-%d).json"
+
       # Only main publishes: a run from another branch would otherwise push that branch's code.
       - name: Commit updated archive to main
         if: steps.guard.outputs.skip != 'true' && github.ref == 'refs/heads/main'

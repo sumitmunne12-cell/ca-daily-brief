@@ -14,7 +14,9 @@ Run with no flag to do prepare, write and finalize in one go.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import html
+import io
 import json
 import os
 import re
@@ -29,10 +31,12 @@ from datetime import datetime, timedelta, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
-from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
+from urllib.parse import parse_qsl, urlencode, urljoin, urlparse, urlunparse
 
 import feedparser
 import requests
+
+from macro import fetch_macro_table, format_macro_block
 
 try:
     from zoneinfo import ZoneInfo
@@ -64,16 +68,20 @@ MAX_THREADS_STORED = 120
 MAX_LIBRARY_ENTRIES = 400
 REPEAT_LOOKBACK_ISSUES = 3
 MAX_ITEM_AGE_DAYS = 4
-MAX_OFFICIAL_ITEM_AGE_DAYS = 7
+MAX_OFFICIAL_ITEM_AGE_DAYS = 10
+LENS_LOOKBACK_ISSUES = 60
 CALENDAR_HORIZON_DAYS = 45
 RSS_TIMEOUT_SECONDS = 15
 RSS_MAX_WORKERS = 8
 RSS_SUMMARY_MAX_CHARS = 1200
 BODY_FETCH_TIMEOUT_SECONDS = 10
 BODY_FETCH_MAX_WORKERS = 6
-BODY_FETCH_PER_FEED = 5
+BODY_FETCH_PER_FEED = 8
 BODY_MAX_CHARS = 2500
-BODY_MAX_BYTES = 350_000
+OFFICIAL_BODY_MAX_CHARS = 4000
+BODY_MAX_BYTES = 900_000
+PDF_MAX_BYTES = 6_000_000
+PDF_MAX_PAGES = 6
 FIRECRAWL_API_URL = "https://api.firecrawl.dev/v2/scrape"
 FIRECRAWL_MAX_PAGES = 10
 FIRECRAWL_MAX_CHARS = 3200
@@ -81,6 +89,7 @@ FIRECRAWL_TIMEOUT_SECONDS = 45
 EXA_API_URL = "https://api.exa.ai/search"
 EXA_TIMEOUT_SECONDS = 20
 EXA_NUM_RESULTS = 6
+FULL_TEXT_LOOKUPS = 12
 API_TIMEOUT_SECONDS = 240
 CLAUDE_TIMEOUT_SECONDS = 600
 MAX_API_RETRIES = 2
@@ -97,12 +106,24 @@ DEFAULT_OPENROUTER_MODEL = "google/gemini-3.8-flash"
 OPENROUTER_RESPONSES_URL = "https://openrouter.ai/api/v1/responses"
 GEMINI_API_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models"
 
-OFFICIAL_REGULATOR_DOMAINS = (
+# Sites whose own pages and PDFs are read in full.
+READABLE_OFFICIAL_DOMAINS = (
     "rbi.org.in",
     "sebi.gov.in",
     "federalreserve.gov",
+    "cdnbbsr.s3waas.gov.in",  # where NFRA keeps its documents
 )
-BODY_FETCH_DOMAINS = OFFICIAL_REGULATOR_DOMAINS + ("taxguru.in",)
+OFFICIAL_REGULATOR_DOMAINS = READABLE_OFFICIAL_DOMAINS + (
+    "nfra.gov.in",
+    "pib.gov.in",
+    "mospi.gov.in",
+    "mca.gov.in",
+    "cbic.gov.in",
+    "incometaxindia.gov.in",
+    "incometax.gov.in",
+    "ibbi.gov.in",
+)
+BODY_FETCH_DOMAINS = READABLE_OFFICIAL_DOMAINS + ("taxguru.in",)
 DIRECT_PRESS_DOMAINS = (
     "taxguru.in",
     "economictimes.indiatimes.com",
@@ -162,17 +183,38 @@ MARKET_SYMBOLS: list[dict[str, str]] = [
 
 # group="A" feeds Part A (Pillars 1-4 + Spotlight + Glance); group="B" feeds Part B (Pillars 5-7 + Radar + Calendar)
 RSS_FEEDS: list[dict[str, Any]] = [
-    # Primary Official Regulatory Feeds
-    {"name": "RBI Press Releases", "publisher": "RBI", "pillar": "official", "url": "https://rbi.org.in/pressreleases_rss.xml", "alt_url": "https://www.rbi.org.in/pressreleases_rss.xml", "fallback_url": "https://news.google.com/rss/search?q=site:rbi.org.in/scripts/BS_PressReleaseDisplay+when:3d&hl=en-IN&gl=IN&ceid=IN:en", "region": "India", "group": "AB", "limit": 10},
-    {"name": "RBI Notifications", "publisher": "RBI", "pillar": "official", "url": "https://rbi.org.in/notifications_rss.xml", "alt_url": "https://www.rbi.org.in/notifications_rss.xml", "fallback_url": "https://news.google.com/rss/search?q=site:rbi.org.in/scripts/NotificationUser+when:5d&hl=en-IN&gl=IN&ceid=IN:en", "region": "India", "group": "AB", "limit": 10},
-    {"name": "SEBI Circulars & Orders", "publisher": "SEBI", "pillar": "official", "url": "https://www.sebi.gov.in/sebirss.xml", "region": "India", "group": "AB", "limit": 12},
+    # Regulators' own listings. `listing` is the link pattern on a page that has no RSS feed.
+    {"name": "RBI Press Releases", "publisher": "RBI", "pillar": "official", "url": "https://www.rbi.org.in/press-releases", "listing": r"/press-releases/[\w-]+-\d{5,}$", "region": "India", "group": "AB", "limit": 10},
+    {"name": "RBI Notifications", "publisher": "RBI", "pillar": "official", "url": "https://www.rbi.org.in/", "listing": r"/notifications/[\w-]+-\d{5,}$", "region": "India", "group": "AB", "limit": 8},
+    # One direction is issued once per type of bank, so read far enough to get past the copies.
+    {"name": "RBI Amendment Directions", "publisher": "RBI", "pillar": "official", "url": "https://www.rbi.org.in/notifications/amendment-directions", "listing": r"/notifications/[\w-]+-\d{5,}$", "region": "India", "group": "AB", "limit": 30},
+    {"name": "RBI Draft Directions", "publisher": "RBI", "pillar": "official", "url": "https://www.rbi.org.in/notifications/draft-notifications", "listing": r"/(?:notifications|press-releases)/[\w-]+-\d{4,}$", "region": "India", "group": "AB", "limit": 6, "max_age_days": 21},
+    {"name": "RBI Speeches", "publisher": "RBI", "pillar": "official", "url": "https://www.rbi.org.in/speech-and-media/speeches", "listing": r"/speech-and-media/speeches/[\w-]{25,}$", "region": "India", "group": "A", "limit": 4, "max_age_days": 30},
+    {"name": "SEBI Circulars", "publisher": "SEBI", "pillar": "official", "url": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=1&ssid=7&smid=0", "listing": r"/legal/circulars/.+\.html$", "region": "India", "group": "AB", "limit": 8},
+    {"name": "SEBI Consultation Papers", "publisher": "SEBI", "pillar": "official", "url": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=4&ssid=38&smid=35", "listing": r"/reports-and-statistics/reports/.+\.html$", "region": "India", "group": "AB", "limit": 5},
+    {"name": "SEBI Press Releases", "publisher": "SEBI", "pillar": "official", "url": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=6&ssid=23&smid=0", "listing": r"/press-releases/.+\.html$", "region": "India", "group": "AB", "limit": 5},
+    {"name": "NFRA Publications", "publisher": "NFRA", "pillar": "accounting", "url": "https://nfra.gov.in/", "listing": r"cdnbbsr\.s3waas\.gov\.in/.+/uploads/20\d\d/\d\d/\d{8}.*\.pdf$", "region": "India", "group": "B", "limit": 5, "max_age_days": 21},
     {"name": "US Federal Reserve Press Releases", "publisher": "Federal Reserve", "pillar": "official", "url": "https://www.federalreserve.gov/feeds/press_all.xml", "fallback_url": "https://news.google.com/rss/search?q=site:federalreserve.gov+press+release+when:7d&hl=en-US&gl=US&ceid=US:en", "region": "US", "group": "A", "limit": 10},
-    # Premier Indian Tax & Financial Press Direct RSS
-    {"name": "TaxGuru (Tax, GST, MCA, ITAT)", "publisher": "TaxGuru", "pillar": "direct_tax", "url": "https://taxguru.in/feed/", "region": "India", "group": "AB", "limit": 20},
+    {"name": "European Central Bank", "publisher": "ECB", "pillar": "macro", "url": "https://www.ecb.europa.eu/rss/press.html", "region": "Euro area", "group": "A", "limit": 6},
+    # Indian tax, legal and financial press
+    {"name": "TaxGuru (Tax, GST, MCA, ITAT)", "publisher": "TaxGuru", "pillar": "direct_tax", "url": "https://taxguru.in/feed/", "region": "India", "group": "AB", "limit": 16},
+    {"name": "A2Z Taxcorp (GST & Customs)", "publisher": "A2Z Taxcorp", "pillar": "indirect_tax", "url": "https://a2ztaxcorp.net/feed/", "region": "India", "group": "A", "limit": 8},
+    {"name": "LiveLaw (Tax & Commercial)", "publisher": "LiveLaw", "pillar": "direct_tax", "url": "https://www.livelaw.in/google_feeds.xml", "require": r"\b(tax|GST|customs|CESTAT|ITAT|excise|IBC|insolvency|NCLA?T|SEBI|arbitra|company|companies|FEMA|PMLA|SARFAESI|RERA)", "region": "India", "group": "AB", "limit": 10},
+    {"name": "IBC Laws (Insolvency & Company Law)", "publisher": "IBC Laws", "pillar": "corporate_law", "url": "https://ibclaw.in/feed/", "region": "India", "group": "B", "limit": 8},
     {"name": "Economic Times Economy", "publisher": "Economic Times", "pillar": "macro", "url": "https://economictimes.indiatimes.com/news/economy/rssfeeds/1373380680.cms", "region": "India", "group": "A", "limit": 12},
-    {"name": "Economic Times Markets", "publisher": "Economic Times", "pillar": "markets", "url": "https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms", "region": "India", "group": "A", "limit": 12},
+    {"name": "The Hindu Economy", "publisher": "The Hindu", "pillar": "macro", "url": "https://www.thehindu.com/business/Economy/feeder/default.rss", "region": "India", "group": "A", "limit": 10},
     {"name": "Mint Economy", "publisher": "Mint", "pillar": "macro", "url": "https://www.livemint.com/rss/economy", "region": "India", "group": "A", "limit": 10},
-    {"name": "Mint Markets", "publisher": "Mint", "pillar": "markets", "url": "https://www.livemint.com/rss/markets", "region": "India", "group": "A", "limit": 10},
+    {"name": "Economic Times Bonds", "publisher": "Economic Times", "pillar": "markets", "url": "https://economictimes.indiatimes.com/markets/bonds/rssfeeds/2146846.cms", "region": "India", "group": "A", "limit": 8},
+    {"name": "Economic Times Markets", "publisher": "Economic Times", "pillar": "markets", "url": "https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms", "region": "India", "group": "A", "limit": 10},
+    {"name": "Mint Companies", "publisher": "Mint", "pillar": "markets", "url": "https://www.livemint.com/rss/companies", "region": "India", "group": "A", "limit": 10},
+    {"name": "BusinessLine Banking", "publisher": "BusinessLine", "pillar": "markets", "url": "https://www.thehindubusinessline.com/money-and-banking/feeder/default.rss", "region": "India", "group": "A", "limit": 10},
+    # Research and argument, for the economics section
+    {"name": "Research: Central bank speeches (BIS)", "publisher": "BIS", "pillar": "ideas", "url": "https://www.bis.org/doclist/cbspeeches.rss", "region": "Global", "group": "A", "limit": 8, "max_age_days": 21},
+    {"name": "Research: BIS working papers", "publisher": "BIS", "pillar": "ideas", "url": "https://www.bis.org/doclist/wppubls.rss", "region": "Global", "group": "A", "limit": 5, "max_age_days": 30},
+    {"name": "Research: NBER working papers", "publisher": "NBER", "pillar": "ideas", "url": "https://www.nber.org/rss/new.xml", "require": r"(inflation|monetary|fiscal|interest rate|exchange rate|trade|tariff|bank|credit|debt|growth|tax|oil|currency|macroeconom)", "region": "Global", "group": "A", "limit": 8},
+    {"name": "Research: VoxEU columns (CEPR)", "publisher": "CEPR VoxEU", "pillar": "ideas", "url": "https://cepr.org/rss/vox-content", "region": "Global", "group": "A", "limit": 6, "max_age_days": 21},
+    {"name": "Research: Liberty Street Economics (New York Fed)", "publisher": "New York Fed", "pillar": "ideas", "url": "https://libertystreeteconomics.newyorkfed.org/feed/", "region": "US", "group": "A", "limit": 4, "max_age_days": 21},
+    {"name": "Research: Mint Opinion", "publisher": "Mint", "pillar": "ideas", "url": "https://www.livemint.com/rss/opinion", "region": "India", "group": "A", "limit": 8},
     # Focused Topic Feeds (Google News RSS — zero API key)
     {
         "name": "News: Global Macro (Fed, ECB, China, Gold, Oil)",
@@ -184,6 +226,18 @@ RSS_FEEDS: list[dict[str, Any]] = [
         "name": "News: FII/DII, Bonds, IPOs & Deals (M&A/PE)",
         "pillar": "markets",
         "url": "https://news.google.com/rss/search?q=(%22FII%22+OR+%22DII%22+OR+IPO+OR+QIP+OR+%22M%26A%22+OR+%22private+equity%22)+India+when:2d&hl=en-IN&gl=IN&ceid=IN:en",
+        "region": "India", "group": "A", "limit": 12,
+    },
+    {
+        "name": "News: India Economic Data",
+        "pillar": "macro",
+        "url": "https://news.google.com/rss/search?q=India+(%22fiscal+deficit%22+OR+%22industrial+production%22+OR+IIP+OR+PMI+OR+%22core+sector%22+OR+%22trade+deficit%22+OR+%22bank+credit%22+OR+%22forex+reserves%22+OR+CPI+OR+WPI+OR+GDP)+when:3d&hl=en-IN&gl=IN&ceid=IN:en",
+        "region": "India", "group": "A", "limit": 12,
+    },
+    {
+        "name": "News: Results, Credit Ratings & Valuation",
+        "pillar": "markets",
+        "url": "https://news.google.com/rss/search?q=India+(%22net+profit%22+OR+EBITDA+OR+CRISIL+OR+ICRA+OR+%22rating+downgrade%22+OR+%22corporate+bond%22+OR+valuation)+when:2d&hl=en-IN&gl=IN&ceid=IN:en",
         "region": "India", "group": "A", "limit": 12,
     },
     {
@@ -245,20 +299,26 @@ RSS_FEEDS: list[dict[str, Any]] = [
 SYSTEM_INSTRUCTION = """You write "Daily Brief", a calm, analytical daily briefing on Indian and global macroeconomics, markets, tax and litigation, corporate and securities law, accounting standards, and real estate.
 
 READER
-- One finance-literate, CA-qualified reader who is NOT in practice. They read to understand what changed and why, not to act for clients.
+- One finance-literate, CA-qualified reader who is NOT in practice, and who is training to think as an economist and a finance expert. They read to understand what changed and why, not to act for clients.
 - Never write "advise your clients", "CA Actionable", compliance checklists, or instructions to importers, auditors or taxpayers. Explain mechanics and consequences instead.
 
 SELECTION
 - Include an item only if it changes a rate, rule, price, legal position or expectation that an informed reader would want to know. Routine enforcement orders against unknown individuals, product announcements, broker target prices, and restated older news do not qualify.
+- Data releases outrank commentary about them. Regulators, courts and statistics offices outrank press reports of them: when both are in the feed, cite the primary source.
+- In tax and law, rank by precedent: Supreme Court, then High Courts, then tribunals. A new Supreme Court ruling or Act always gets an item.
+- Spread the sources. Unless the news itself is concentrated, no single publisher should supply more than about a quarter of the items.
+- Skip single-product trade notices (one commodity's tariff value or minimum export price) unless the effect is economy-wide.
+- An item marked "(headline only)" may be a Quick Hit. Give it a full item only if it is a new law or a major data release, and say that only the headline was available. Tax sites often repost old judgments: a ruling gets a full item only if its text shows a recent decision date or reports it as new.
 - Fewer good items beat a full section. If a section has nothing material, write only the line: Nothing material today.
 
 STYLE
 - Plain, specific sentences. State the mechanism ("higher repo resets external-benchmark loans within a quarter"), not a slogan ("underscores the importance of").
 - Separate fact from inference: facts come from the sources; mark your own inference with words such as "suggests" or "likely".
+- In finance items, name the metric that carries the point (spread, multiple, margin, leverage, cost of capital) and what it implies.
 - Never generalise one tribunal order into settled law; say which forum decided, and that it binds only as far as that forum's orders do.
 
 ACCURACY
-1. Every figure, date, case name, section and circular number must appear in the cited source, the Market Snapshot or the Reference Facts. If a detail is missing, leave it out. Never fill gaps from memory.
+1. Every figure, date, case name, section and circular number must appear in the cited source, the Market Snapshot, the Macro Table or the Reference Facts. If a detail is missing, leave it out. Never fill gaps from memory.
 2. Reference Facts are hand-checked and override any feed that disagrees. A forecast or proposal must be described as one, never as the current position.
 3. Keep the source's own unit (crore, lakh crore, $ billion). Do not convert or add figures up.
 4. Yields and policy rates move in basis points. Write "up 14 bps to 5.20%", never "rose 2.85%".
@@ -268,7 +328,7 @@ ACCURACY
 CITATIONS
 - Sources carry IDs such as [S12]. Put the ID in the item's headline reference. In the body, cite only when a sentence relies on a DIFFERENT source from the headline, once, at the end of that sentence.
 - In the Spotlight, cite each source once per paragraph, at the end of the last sentence that uses it.
-- Write IDs plainly: no backticks, no raw URLs, no invented tags. Market Snapshot figures need no citation.
+- Write IDs plainly: no backticks, no raw URLs, no invented tags. Market Snapshot and Macro Table figures need no citation.
 
 FORMAT
 - Clean Markdown with the exact headings requested. No preamble, closing remarks, code fences or diagrams. Each headline stays on one line without square brackets around it."""
@@ -410,6 +470,77 @@ def entry_sort_ts(entry: Any) -> float:
     return 0.0
 
 
+LISTING_MONTHS = {m: i for i, m in enumerate("jan feb mar apr may jun jul aug sep oct nov dec".split(), 1)}
+_LISTING_LINK_PAT = re.compile(r"<a\s((?:[^>\"']|\"[^\"]*\"|'[^']*')*)>(.*?)</a>", re.IGNORECASE | re.DOTALL)
+_LISTING_DATE_PAT = re.compile(r"\b([A-Z][a-z]{2})[a-z]*\.?\s+(\d{1,2}),\s+(20\d{2})")
+# Auction results, daily liquidity tables and penalties on small lenders: published daily, rarely news.
+ROUTINE_RELEASE_PAT = re.compile(
+    r"auction|money market operations|monetary penalty|redemption price|sovereign gold bond|cancel\w* (?:the )?(?:licen|certificate)|"
+    r"surrender\w* .{0,20}certificate|banknote|directions under section 35|co-?operative bank|recruitment|tender\b|quotation",
+    re.IGNORECASE,
+)
+# Stock tips and price-action filler.
+NOISE_TITLE_PAT = re.compile(
+    r"stocks? to (?:buy|sell|watch)|top picks|technical picks|share price target|target price|price target|check (?:target|record|rate)|"
+    r"multibagger|do you own|should you (?:buy|sell|invest)|best .{0,20}stock|buy,? sell or hold|RSI |marubozu|\bGMP\b|"
+    r"(?:shares?|stock) (?:price )?(?:jumps?|surges?|zooms?|rall(?:y|ies)|soars?|tanks?|slumps?|crash(?:es)?|rebounds?|hits? .{0,12}circuit)|"
+    r"dividend, bonus|gold (?:and silver )?(?:price|rate)s? today|petrol.{0,12}price.{0,12}today|horoscope|vacancy|moot court|internship",
+    re.IGNORECASE,
+)
+
+
+def parse_listing(page: str, base_url: str, link_pattern: str) -> list[dict[str, Any]]:
+    """Dated links on a regulator's listing page, shaped like feedparser entries (newest first, as listed)."""
+    entries: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for m in _LISTING_LINK_PAT.finditer(page):
+        attrs = {k.lower(): html.unescape(a or b) for k, a, b in re.findall(r"([\w-]+)=(?:\"([^\"]*)\"|'([^']*)')", m[1])}
+        url = urljoin(base_url, attrs.get("href", ""))
+        if url in seen or not re.search(link_pattern, url.split("?")[0]):
+            continue
+        # RBI repeats dates and ranges in hidden spans for screen readers.
+        visible = re.sub(r"<span[^>]*class=[\"'][^\"']*sr-only[^>]*>[^<]*</span>", " ", re.sub(r"<span[^>]*>\s*</span>", "", m[2]))
+        text = strip_html(visible)
+        before = strip_html(page[max(0, m.start() - 500) : m.start()].partition(">")[2])
+        in_url = re.search(r"/uploads/20\d\d/\d\d/(20\d\d)(\d\d)(\d\d)", url)
+        dated = next(reversed(list(_LISTING_DATE_PAT.finditer(before))), None) or _LISTING_DATE_PAT.search(text)
+        if in_url:
+            day = tuple(int(x) for x in in_url.groups())
+        elif dated and dated[1].lower() in LISTING_MONTHS:
+            day = (int(dated[3]), LISTING_MONTHS[dated[1].lower()], int(dated[2]))
+        else:
+            continue
+        title = re.sub(r"Click here to .*$|\s+New$", "", text)
+        title = re.sub(r"\(\s+", "(", re.sub(r"\s+([,.)])", r"\1", title)).strip(" ,.|-")
+        if len(title) < 12:
+            continue
+        seen.add(url)
+        entries.append({"title": title, "link": url, "published_parsed": (*day, 0, 0, 0)})
+    return entries
+
+
+def fetch_pdf_text(url: str) -> str:
+    """Text of the first pages of an official PDF, read locally. Scanned PDFs give ''."""
+    try:
+        from pypdf import PdfReader
+
+        with requests.get(url, headers=ARTICLE_HEADERS, timeout=BODY_FETCH_TIMEOUT_SECONDS * 2, stream=True) as resp:
+            resp.raise_for_status()
+            raw = b""
+            for chunk in resp.iter_content(chunk_size=65_536):
+                raw += chunk
+                if len(raw) > PDF_MAX_BYTES:
+                    return ""
+        pages = PdfReader(io.BytesIO(raw)).pages[:PDF_MAX_PAGES]
+        text = re.sub(r"\s+", " ", " ".join(page.extract_text() or "" for page in pages)).strip()
+        # Bilingual documents open with a Hindi half that the writer does not need.
+        text = re.sub(r"[\u0900-\u097F][\u0900-\u097F\s।,()/.-]*", " ", text)
+        return truncate_words(re.sub(r"\s+", " ", text).strip(), OFFICIAL_BODY_MAX_CHARS)
+    except Exception as exc:
+        print(f"[INFO] PDF not readable ({type(exc).__name__}): {url}", file=sys.stderr)
+        return ""
+
+
 class _ArticleParagraphExtractor(HTMLParser):
     """Lightweight stdlib HTML paragraph extractor preferring <article>/<main>."""
 
@@ -456,7 +587,7 @@ class _ArticleParagraphExtractor(HTMLParser):
         if self._in_p and self._skip_depth == 0:
             self._buf.append(data)
 
-    def extract(self) -> str:
+    def extract(self, max_chars: int = BODY_MAX_CHARS) -> str:
         chosen = self.focus_paragraphs if len(" ".join(self.focus_paragraphs)) >= 180 else self.all_paragraphs
         seen: set[str] = set()
         out: list[str] = []
@@ -468,7 +599,7 @@ class _ArticleParagraphExtractor(HTMLParser):
                 continue
             seen.add(low)
             out.append(para)
-        return truncate_words(" ".join(out), BODY_MAX_CHARS)
+        return truncate_words(" ".join(out), max_chars)
 
 
 def fetch_article_body(url: str) -> str:
@@ -476,6 +607,9 @@ def fetch_article_body(url: str) -> str:
     if not url.startswith(("http://", "https://")) or not host_matches(url, BODY_FETCH_DOMAINS):
         return ""
     path_lower = urlparse(url).path.lower()
+    official = host_matches(url, READABLE_OFFICIAL_DOMAINS)
+    if official and path_lower.endswith(".pdf"):
+        return fetch_pdf_text(url)
     if path_lower.endswith(BINARY_URL_SUFFIXES):
         return ""
     try:
@@ -497,13 +631,17 @@ def fetch_article_body(url: str) -> str:
             raw_bytes = b"".join(raw_chunks)
             encoding = resp.encoding or "utf-8"
             page_html = raw_bytes.decode(encoding, errors="replace")
+        # SEBI pages only frame the PDF that holds the text.
+        framed = re.search(r"<iframe[^>]+src=['\"][^'\"]*?file=(https://www\.sebi\.gov\.in/[^'\"#&]+\.pdf)", page_html, re.IGNORECASE)
+        if framed:
+            return fetch_pdf_text(framed[1])
         low = page_html[:20000].lower()
         if any(marker in low for marker in CHALLENGE_MARKERS):
             return ""
         parser = _ArticleParagraphExtractor()
         parser.feed(page_html)
         parser.close()
-        extracted = parser.extract()
+        extracted = parser.extract(OFFICIAL_BODY_MAX_CHARS if official else BODY_MAX_CHARS)
         if not extracted:
             return ""
         # Skip flattened multi-column numeric tables (e.g., RBI statistical position sheets)
@@ -555,7 +693,22 @@ def fetch_via_firecrawl(url: str, api_key: str) -> str:
         return ""
 
 
-EXA_QUERIES: list[dict[str, str]] = [
+EXA_QUERIES: list[dict[str, Any]] = [
+    {
+        "name": "Exa: Government releases (PIB)",
+        "query": "Ministry of Finance, Corporate Affairs, Commerce or Statistics press release: data, tax, GST, trade, economy",
+        "region": "India",
+        "pillar": "official",
+        "group": "AB",
+        "domains": ["pib.gov.in"],
+    },
+    {
+        "name": "Exa: India valuation, credit & corporate finance",
+        "query": "India company quarterly results margins debt refinancing credit rating bond issue valuation analysis",
+        "region": "India",
+        "pillar": "markets",
+        "group": "A",
+    },
     {
         "name": "Exa: Global Central Banks, Yields & Macro",
         "query": "Federal Reserve press release OR ECB OR BoJ OR US Treasury yield OR Brent crude macro update",
@@ -618,6 +771,7 @@ def fetch_exa_sections(api_key: str, now_ist: datetime) -> tuple[list[dict[str, 
                     "numResults": EXA_NUM_RESULTS,
                     "startPublishedDate": f"{start_date}T00:00:00.000Z",
                     "contents": {"highlights": True},
+                    **({"includeDomains": spec["domains"]} if spec.get("domains") else {}),
                 },
                 timeout=EXA_TIMEOUT_SECONDS,
             )
@@ -671,6 +825,88 @@ def fetch_exa_sections(api_key: str, now_ist: datetime) -> tuple[list[dict[str, 
         sections.append({**spec, "url": EXA_API_URL, "items": items, "error": error_msg})
 
     return sections, ok_queries, total_items
+
+
+_WEIGHTY_HEADLINE_PATS = (
+    (4, re.compile(r"supreme court|\bGDP\b|ordinance|receives? assent|finance (?:act|bill)|\bbudget\b|repo rate", re.IGNORECASE)),
+    (3, re.compile(r"high court|CBDT|CBIC|GST council|\b(?:RBI|SEBI|MCA|NFRA)\b|fiscal deficit|inflation|\b(?:CPI|WPI|IIP|PMI)\b|GST collection", re.IGNORECASE)),
+    (2, re.compile(r"ITAT|CESTAT|NCLA?T|GSTAT|\bact\b|\bbill\b|circular|notif|Ind AS|trade deficit|downgrade", re.IGNORECASE)),
+)
+
+
+RANKED_PILLARS = ("direct_tax", "indirect_tax", "corporate_law", "accounting")
+
+
+def headline_weight(title: str) -> int:
+    return next((w for w, pat in _WEIGHTY_HEADLINE_PATS if pat.search(title)), 0)
+
+
+def matches_headline(title: str, found_title: str, found_text: str) -> bool:
+    """Whether a search result reports the same story: most of its words, and every number, must appear."""
+    wanted = title_tokens(title)
+    text = f"{found_title} {found_text}".lower().replace(",", "")
+    words = set(re.findall(r"[a-z0-9.]+", text)) | title_tokens(text)
+    if len(wanted) < 4 or len(wanted & title_tokens(found_title)) < 2:
+        return False
+    numbers = {n.replace(",", "").rstrip(".") for n in re.findall(r"\d[\d,.]*", title)}
+    return len(wanted & words) / len(wanted) >= 0.7 and all(re.search(rf"(?<![\d.]){re.escape(n)}(?![\d])", text) for n in numbers)
+
+
+def find_full_text(items: list[dict[str, Any]], api_key: str, now_ist: datetime) -> tuple[list[dict[str, Any]], int]:
+    """Look up the article behind the weightiest headline-only items, and cite that page instead."""
+    bare = [
+        it for it in items
+        if not it.get("summary") and headline_weight(it["title"]) and not host_matches(it["link"], BODY_FETCH_DOMAINS)
+    ]
+    bare.sort(key=lambda it: (-headline_weight(it["title"]), -float(it.get("sort_ts") or 0)))
+    targets = bare[:FULL_TEXT_LOOKUPS]
+    if not api_key or not targets:
+        return items, 0
+    start = (now_ist.date() - timedelta(days=10)).isoformat()
+
+    def lookup(item: dict[str, Any]) -> dict[str, Any] | None:
+        try:
+            resp = requests.post(
+                EXA_API_URL,
+                headers={"x-api-key": api_key, "Content-Type": "application/json"},
+                json={
+                    "query": item["title"], "type": "auto", "numResults": 5,
+                    "startPublishedDate": f"{start}T00:00:00.000Z",
+                    "contents": {"text": {"maxCharacters": OFFICIAL_BODY_MAX_CHARS}},
+                },
+                timeout=EXA_TIMEOUT_SECONDS,
+            )
+            resp.raise_for_status()
+            results = resp.json().get("results") or []
+        except Exception as exc:
+            print(f"[INFO] Full-text lookup failed ({type(exc).__name__}): {item['title'][:80]}", file=sys.stderr)
+            return None
+        good = []
+        for r in results:
+            url, text = str(r.get("url") or ""), re.sub(r"\s+", " ", strip_html(str(r.get("text") or "")))
+            if url.startswith("https://") and not is_google_news_url(url) and len(text) >= 400 and matches_headline(item["title"], str(r.get("title") or ""), text):
+                good.append({"link": url, "summary": truncate_words(text, BODY_MAX_CHARS), "publisher": clean_publisher_label("", url)})
+        return max(good, key=source_priority, default=None)
+
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        found = list(pool.map(lookup, targets))
+    links = {canonicalize_url(it["link"]): it for it in items}
+    dropped: list[int] = []
+    for item, hit in zip(targets, found):
+        if not hit:
+            continue
+        twin = links.get(canonicalize_url(hit["link"]))
+        if twin is not None and twin is not item:
+            twin["summary"] = max(twin.get("summary") or "", hit["summary"], key=len)
+            dropped.append(id(item))
+        else:
+            item.update(hit, is_official=host_matches(hit["link"], OFFICIAL_REGULATOR_DOMAINS))
+            links[canonicalize_url(hit["link"])] = item
+    count = sum(1 for hit in found if hit)
+    print(f"[INFO] Full text found for {count}/{len(targets)} headline-only item(s)")
+    for item, hit in zip(targets, found):
+        print(f"[INFO]   {'found' if hit else 'none '} | {item['title'][:110]} | {(hit or {}).get('link', '')[:120]}")
+    return [it for it in items if id(it) not in dropped], count
 
 
 def canonicalize_url(url: str) -> str:
@@ -870,7 +1106,7 @@ def parse_yahoo_chart_payload(
         else None
     )
 
-    # Last 30 sessions ending at the current price; the reader draws these as trend lines.
+    # Up to 30 sessions ending at the current price (one month of history gives about 22); the reader draws these as trend lines.
     series = [round(b[2], 2) for b in dedup_bars if b[0] < quote_date][-29:] + [round(price_raw, 2)]
 
     is_yield = item.get("suffix") == "%"
@@ -1025,13 +1261,7 @@ def fetch_india_10y_gsec() -> dict[str, Any] | None:
     try:
         resp = requests.get(
             "https://tradingeconomics.com/india/government-bond-yield",
-            headers={
-                "User-Agent": (
-                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-                    "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
-                ),
-                "Accept": "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8",
-            },
+            headers=ARTICLE_HEADERS,
             timeout=10,
         )
         if resp.status_code != 200:
@@ -1132,7 +1362,7 @@ def drop_stale_and_covered(
     stale = covered = 0
     for item in items:
         ts = float(item.get("sort_ts") or 0.0)
-        max_age = MAX_OFFICIAL_ITEM_AGE_DAYS if item.get("is_official") else MAX_ITEM_AGE_DAYS
+        max_age = item.get("max_age_days") or (MAX_OFFICIAL_ITEM_AGE_DAYS if item.get("is_official") else MAX_ITEM_AGE_DAYS)
         if ts and now_ist.timestamp() - ts > max_age * 86_400:
             stale += 1
             continue
@@ -1176,7 +1406,21 @@ def format_reference_block(reference: dict[str, list[dict[str, Any]]]) -> str:
     return "\n## Reference Facts (hand-checked; these override the feeds)\n" + "\n".join(lines) + "\n" if lines else ""
 
 
-_GNEWS_SEM = threading.Semaphore(2)
+_GNEWS_SEM = threading.Semaphore(1)
+RETRY_STATUSES = (408, 415, 429, 500, 502, 503)  # TaxGuru and Google News refuse some runs, then recover
+RETRY_WAITS_SECONDS = (2.0, 6.0)
+
+
+def bing_news_url(gnews_url: str) -> str:
+    """The same search on Bing News, for the runs when Google News refuses the runner."""
+    query = re.sub(r"\s*\bwhen:\d+d\b", "", dict(parse_qsl(urlparse(gnews_url).query)).get("q", "")).strip()
+    return f"https://www.bing.com/news/search?{urlencode({'q': query, 'format': 'rss', 'setmkt': 'en-IN', 'qft': 'interval=\"7\"'})}"
+
+
+def unwrap_bing_link(link: str) -> str:
+    if host_matches(link, ("bing.com",)):
+        return dict(parse_qsl(urlparse(link).query)).get("url", link)
+    return link
 
 
 def _fetch_single_feed(feed_idx: int, feed: dict[str, Any]) -> dict[str, Any]:
@@ -1185,32 +1429,49 @@ def _fetch_single_feed(feed_idx: int, feed: dict[str, Any]) -> dict[str, Any]:
     limit = int(feed.get("limit", 12))
     urls_to_try = [feed["url"]]
     urls_to_try += [str(feed[k]) for k in ("alt_url", "fallback_url") if feed.get(k)]
+    if is_google_news_url(feed["url"]):
+        urls_to_try.append(bing_news_url(feed["url"]))
 
     last_exc: Exception | None = None
     for candidate_url in urls_to_try:
         is_gnews = is_google_news_url(candidate_url)
         try:
             resp = None
-            for attempt in range(2):
-                if is_gnews:
-                    with _GNEWS_SEM:
-                        time.sleep(0.25 if attempt == 0 else 2.0)
-                        resp = requests.get(candidate_url, headers=HTTP_HEADERS, timeout=RSS_TIMEOUT_SECONDS)
-                else:
-                    resp = requests.get(candidate_url, headers=HTTP_HEADERS, timeout=RSS_TIMEOUT_SECONDS)
-                if resp.status_code == 429 and attempt == 0:
-                    continue
-                break
+            for wait in (*RETRY_WAITS_SECONDS, None):
+                headers = ARTICLE_HEADERS if feed.get("listing") else HTTP_HEADERS
+                with _GNEWS_SEM if is_gnews else contextlib.nullcontext():
+                    time.sleep(0.25 if is_gnews else 0)
+                    resp = requests.get(candidate_url, headers=headers, timeout=RSS_TIMEOUT_SECONDS)
+                if resp.status_code not in RETRY_STATUSES or wait is None:
+                    break
+                time.sleep(wait)
             assert resp is not None
             resp.raise_for_status()
-            parsed = feedparser.parse(resp.content)
+            if feed.get("listing") and not is_gnews:
+                entries = parse_listing(resp.text, resp.url, feed["listing"])
+                if not entries:
+                    raise ValueError("no dated links on the listing page; its layout may have changed")
+            else:
+                entries = feedparser.parse(resp.content).entries
+            if feed.get("pillar") in RANKED_PILLARS:
+                # These feeds list far more than the limit, so a Supreme Court ruling must not lose its place to the clock.
+                entries = sorted(entries, key=lambda e: -headline_weight(strip_html(str(e.get("title", "")))))
             effective_feed = {**feed, "url": candidate_url}
-            for entry_idx, entry in enumerate(parsed.entries[:limit]):
+            required = re.compile(feed["require"], re.IGNORECASE) if feed.get("require") else None
+            for entry_idx, entry in enumerate(entries):
+                if len(items) >= limit:
+                    break
                 raw_title = strip_html(str(entry.get("title", "")))
-                if not raw_title:
+                if not raw_title or NOISE_TITLE_PAT.search(raw_title):
+                    continue
+                if required and not required.search(raw_title):
+                    continue
+                if feed.get("pillar") == "official" and ROUTINE_RELEASE_PAT.search(raw_title):
                     continue
                 title, publisher = extract_entry_publisher(entry, effective_feed, raw_title)
-                link = str(entry.get("link", "")).strip()
+                link = unwrap_bing_link(str(entry.get("link", "")).strip())
+                if host_matches(candidate_url, ("bing.com",)):
+                    publisher = clean_publisher_label(str(entry.get("news_source") or ""), link)
                 summary = extract_entry_summary(entry)
                 if title_tokens(summary) <= title_tokens(f"{raw_title} {publisher}"):
                     summary = ""
@@ -1230,6 +1491,7 @@ def _fetch_single_feed(feed_idx: int, feed: dict[str, Any]) -> dict[str, Any]:
                         "link": link,
                         "summary": summary,
                         "is_official": host_matches(link, OFFICIAL_REGULATOR_DOMAINS) or feed.get("pillar") == "official",
+                        "max_age_days": feed.get("max_age_days"),
                     }
                 )
             if items or candidate_url == urls_to_try[-1]:
@@ -1308,10 +1570,12 @@ def fetch_rss_feeds(
     deduped_items, stale_items, covered_items = drop_stale_and_covered(deduped_items, recent_issues, now_ist)
     print(f"[INFO] Withheld {stale_items} stale and {covered_items} already-covered item(s); {len(deduped_items)} remain")
 
-    # Optional Firecrawl scrape (prioritizing official RBI/SEBI/Fed releases & PDFs) with HTMLParser fallback.
+    deduped_items, full_text_found = find_full_text(deduped_items, exa_key, now_ist)
+
+    # Read the official releases themselves.
     per_feed_body_count: dict[int, int] = {}
     body_targets: list[dict[str, Any]] = []
-    for item in deduped_items:
+    for item in sorted(deduped_items, key=lambda it: -headline_weight(it["title"])):
         url = item.get("link", "")
         fidx = int(item.get("feed_idx", -1))
         if not host_matches(url, BODY_FETCH_DOMAINS):
@@ -1324,42 +1588,25 @@ def fetch_rss_feeds(
     bodies_enriched = 0
     firecrawl_enriched = 0
     if body_targets:
-        firecrawl_targets: list[dict[str, Any]] = []
-        html_targets: list[dict[str, Any]] = []
-        if firecrawl_key:
-            # Prioritize official regulatory releases (and PDFs) inside the free-tier daily cap.
-            prioritized = sorted(
-                body_targets,
-                key=lambda x: (0 if host_matches(x["link"], OFFICIAL_REGULATOR_DOMAINS) else 1, x.get("feed_idx", 99)),
-            )
-            firecrawl_targets = prioritized[:FIRECRAWL_MAX_PAGES]
-            fc_urls = {x["link"] for x in firecrawl_targets}
-            html_targets = [x for x in body_targets if x["link"] not in fc_urls]
-        else:
-            html_targets = body_targets
+        thin: list[dict[str, Any]] = []
+        with ThreadPoolExecutor(max_workers=BODY_FETCH_MAX_WORKERS) as pool:
+            for it, body_text in zip(body_targets, pool.map(lambda x: fetch_article_body(x["link"]), body_targets)):
+                if len(body_text) >= 160 and len(body_text) > len(it.get("summary", "")):
+                    it["summary"] = body_text
+                    bodies_enriched += 1
+                elif len(it.get("summary", "")) < 400:
+                    thin.append(it)
 
-        if firecrawl_targets:
+        # Firecrawl reads the pages that plain fetching could not, official releases first, inside the free daily cap.
+        if firecrawl_key and thin:
+            thin.sort(key=lambda x: (0 if x.get("is_official") else 1, x.get("feed_idx", 99)))
+            thin = [x for x in thin if not x["link"].lower().endswith(".pdf")][:FIRECRAWL_MAX_PAGES]
             with ThreadPoolExecutor(max_workers=4) as pool:
-                fc_futs = {pool.submit(fetch_via_firecrawl, it["link"], firecrawl_key): it for it in firecrawl_targets}
-                for fut in as_completed(fc_futs):
-                    it = fc_futs[fut]
-                    md_text = fut.result()
-                    if md_text and len(md_text) >= 160:
+                for it, md_text in zip(thin, pool.map(lambda x: fetch_via_firecrawl(x["link"], firecrawl_key), thin)):
+                    if len(md_text) >= 160:
                         it["summary"] = md_text
                         bodies_enriched += 1
                         firecrawl_enriched += 1
-                    else:
-                        html_targets.append(it)
-
-        if html_targets:
-            with ThreadPoolExecutor(max_workers=BODY_FETCH_MAX_WORKERS) as pool:
-                body_futs = {pool.submit(fetch_article_body, it["link"]): it for it in html_targets}
-                for fut in as_completed(body_futs):
-                    it = body_futs[fut]
-                    body_text = fut.result()
-                    if body_text and len(body_text) > len(it.get("summary", "")) and len(body_text) >= 160:
-                        it["summary"] = body_text
-                        bodies_enriched += 1
 
         print(
             f"[INFO] Enriched {bodies_enriched}/{len(body_targets)} public direct articles "
@@ -1398,6 +1645,7 @@ def fetch_rss_feeds(
         "covered_removed": covered_items,
         "bodies_enriched": bodies_enriched,
         "firecrawl_enriched": firecrawl_enriched,
+        "full_text_found": full_text_found,
         "exa_enabled": bool(exa_key),
         "exa_queries_ok": exa_queries_ok,
         "exa_items": exa_items_count,
@@ -1409,6 +1657,31 @@ def _format_item(item: dict[str, Any]) -> str:
     sid = f"[{item['source_id']}] " if item.get("source_id") else ""
     summary = f" | {item['summary']}" if item.get("summary") else " | (headline only)"
     return f"- {sid}{item['publisher']} | {item['published']} | {item['title']}{summary}"
+
+
+MUST_COVER_PAT = re.compile(r"supreme court|receives? (?:the )?(?:presidential |president.s )?assent|ordinance promulgated", re.IGNORECASE)
+
+
+def must_cover(feed_sections: list[dict[str, Any]], group_letter: str = "", limit: int = 5) -> list[dict[str, Any]]:
+    """New Supreme Court rulings and Acts in the tax and law feeds. The general instruction alone let one slip."""
+    found = [
+        it for sec in feed_sections if sec.get("pillar") in RANKED_PILLARS for it in sec["items"]
+        if MUST_COVER_PAT.search(it["title"]) and it.get("source_id")
+        and group_letter in str(it.get("groups", sec.get("group", "")))
+    ]
+    return found[:limit]
+
+
+def format_must_cover(feed_sections: list[dict[str, Any]], group_letter: str) -> str:
+    rows = must_cover(feed_sections, group_letter)
+    if not rows:
+        return ""
+    return (
+        "\n## Check Each of These First\n"
+        "Each may report a new Supreme Court ruling or a new Act. Give each one that does a full item, ahead of any "
+        "High Court or tribunal item. Skip one only if it is commentary, an old ruling or already covered.\n"
+        + "\n".join(f"- [{it['source_id']}] {it['title']}" for it in rows) + "\n"
+    )
 
 
 def format_feeds_block(feed_sections: list[dict[str, Any]], group_letter: str) -> str:
@@ -1554,14 +1827,18 @@ def _context_blocks(ctx: dict[str, Any], group_letter: str) -> str:
     threads = format_active_threads_block(ctx["now_ist"][:10])
     return f"""## Market Snapshot
 {format_market_block(ctx["market_pulse"], ctx.get("india_flows"), ctx.get("flow_regime"))}
-{format_reference_block(ctx["reference"])}{recent_block}{f"{chr(10)}{threads}{chr(10)}" if threads else ""}
+
+## Macro Table (the reader sees this table too; NEW marks a release since the last issue)
+{format_macro_block(ctx.get("macro") or []) or "- Unavailable today."}
+{format_reference_block(ctx["reference"])}{recent_block}{f"{chr(10)}{threads}{chr(10)}" if threads else ""}{format_must_cover(ctx["feed_sections"], group_letter)}
 ## Feed Snapshot (publisher | date | headline | text)
 {format_feeds_block(ctx["feed_sections"], group_letter)}"""
 
 
 def build_part_a_prompt(ctx: dict[str, Any], now_ist: datetime) -> str:
+    taught = "; ".join(ctx.get("recent_lenses") or [])
     return f"""Write **PART 1 of 2** of the Daily Brief for **{now_ist.strftime("%A, %d %B %Y")}** (data as of {now_ist.strftime("%H:%M IST")}).
-Length: **at most 2,300 words**. A quiet day should be shorter.
+Length: **at most 2,500 words**. A quiet day should be shorter.
 
 {_context_blocks(ctx, "A")}
 
@@ -1577,7 +1854,17 @@ One row each for Macroeconomics, Markets & Deals, Direct Tax & Litigation, Indir
 ### How It Transmits
 ### Second-Order Effects & What to Watch
 
-Then **0–4 items per section**. Do not repeat the Spotlight as an item. Open section 2 with one item on the day's moves from the Market Snapshot (its reference may be "DD Mon YYYY · Market Snapshot").
+## The Economics: [the concept, in 2–6 plain words]
+**240–320 words** that teach the one economic or financial concept that best explains the Spotlight, in exactly these three subsections:
+### The Idea
+The mechanism from first principles, worked through with today's own figures. If you need invented round numbers, call them hypothetical. Define each technical term when it first appears.
+### The Strongest Opposing View
+The best case a serious economist would make against the Spotlight's reading, argued fairly and on evidence. Use a "Research:" source if one bears on it; never attribute a view to a named person or paper that is not in the feeds.
+### What Would Prove It Wrong
+Two or three observable results, each naming an indicator, the direction against its latest published value, and when it is next released. Do not invent thresholds.
+{f"Concepts already taught, so choose another: {taught}." if taught else ""}
+
+Then **0–4 items per section**. Do not repeat the Spotlight as an item. Open section 1 with any release marked NEW in the Macro Table, or reported in the feeds as just published: give the level, the prior reading and what it changes in the outlook. At least one item in section 2 should be about corporate finance (results, credit, valuation or deal economics) when the feeds support one. Open section 2 with one item on the day's moves from the Market Snapshot (its reference may be "DD Mon YYYY · Market Snapshot").
 
 ## 1. Macroeconomics (India & Global)
 ## 2. Markets, FII/DII & Corporate Deals
@@ -1667,7 +1954,7 @@ def build_part_b_prompt(ctx: dict[str, Any], now_ist: datetime, part_a_md: str) 
     extras_block = f"\n## Headlines Part 1 Did Not Use (candidates for the Radar)\n{extras}\n" if extras else ""
     scheduled = "\n".join(f"- {c['date']}: {c['event']}" for c in ctx["reference"]["calendar"])
     return f"""Write **PART 2 of 2** of the Daily Brief for **{now_ist.strftime("%A, %d %B %Y")}**.
-Length: **at most 1,900 words**. A quiet day should be shorter.
+Length: **at most 1,700 words**. A quiet day should be shorter.
 
 ## Already Covered in Part 1 (do not repeat, do not contradict)
 {extract_part_a_summary(part_a_md)}
@@ -1689,7 +1976,7 @@ One row each for Corporate Law & SEBI, Accounting & ESG, Real Estate & Infra, ea
 {ITEM_FORMAT}
 
 ## Quick Hits Radar
-**6–12 one-line items** not covered above, mixing macro, markets and tax with the Part 2 topics:
+**5–8 one-line items** not covered above, mixing macro, markets and tax with the Part 2 topics:
 - **Category:** What happened, in one factual sentence (DD Mon YYYY · [S#]).
 
 ## Upcoming Dates & Macro Calendar
@@ -1798,7 +2085,7 @@ def _extract_gemini_response(data: dict[str, Any]) -> tuple[str, list[dict[str, 
 
 
 REQUIRED_HEADINGS: dict[str, tuple[str, ...]] = {
-    "A": ("At a Glance", "Deep-Dive Spotlight:", "1.", "2.", "3.", "4."),
+    "A": ("At a Glance", "Deep-Dive Spotlight:", "The Economics:", "1.", "2.", "3.", "4."),
     "B": ("5.", "6.", "7.", "Quick Hits", "Upcoming"),
 }
 
@@ -2154,6 +2441,11 @@ def sanitize_markdown(markdown: str) -> str:
 
 def extract_spotlight_title(markdown: str) -> str:
     match = re.search(r"^##\s+Deep-Dive Spotlight:\s*(.+)$", markdown, flags=re.MULTILINE)
+    return match.group(1).strip() if match else ""
+
+
+def extract_lens_title(markdown: str) -> str:
+    match = re.search(r"^##\s+The Economics:\s*(.+)$", markdown, flags=re.MULTILINE)
     return match.group(1).strip() if match else ""
 
 
@@ -2601,6 +2893,7 @@ def verify_brief_integrity(
     feed_sections: list[dict[str, Any]],
     market_block: str,
     rates: list[dict[str, Any]],
+    earlier: str = "",
 ) -> dict[str, Any]:
     """Check each ₹/$/%/bps figure and notification number against the source cited beside it.
 
@@ -2614,9 +2907,13 @@ def verify_brief_integrity(
     by_url = {url: extract_quantities(text) for url, text in texts.items()}
     # Tables print units in the header, so their bare cells may support a claim.
     table_bare = {url: [q for q in by_url[url] if q[0] == "bare"] for url, text in texts.items() if "|" in text}
-    shared = extract_quantities(market_block + "\n" + "\n".join(f"{r['value']} {r['note']}" for r in rates))
+    shared = extract_quantities(market_block + "\n" + "\n".join(f"{r['value']} {r['note']}" for r in rates) + "\n" + earlier)
     corpus = shared + [q for qs in by_url.values() for q in qs]
     all_text = "\n".join(texts.values())
+
+    # A worked example that says it is hypothetical invents its amounts; its percentages are still checked.
+    lens = re.search(r"^## The Economics:.*?(?=^## |\Z)", markdown, re.MULTILINE | re.DOTALL)
+    hypothetical = bool(lens and re.search(r"hypothetical", lens[0], re.IGNORECASE))
 
     checked = traced = unlinked_items = 0
     flags: list[dict[str, str]] = []
@@ -2643,6 +2940,8 @@ def verify_brief_integrity(
 
         for claim in extract_quantities(text):
             if claim[0] in ("bare", "amount") or claim[1] == 0:
+                continue
+            if hypothetical and section.startswith("The Economics") and claim[0] in ("inr", "usd") and not _supported(claim, corpus):
                 continue
             checked += 1
             printed = extract_quantities(re.sub(r"[^\d.,]", "", claim[3]).strip(".,"))
@@ -2676,6 +2975,8 @@ def verify_brief_integrity(
 
 
 def shorten_section(section: str) -> str:
+    if section.startswith("The Economics"):
+        return "The economics"
     return "Spotlight" if section.startswith("Deep-Dive") else re.sub(r"^\d\.\s*", "", section)
 
 
@@ -2740,6 +3041,9 @@ def finalize_and_save(ctx: dict[str, Any], now_ist: datetime, part_a_md: str, pa
 
     markdown = sanitize_markdown(merge_glance(part_a_md, part_b_md))
     markdown, cited_ids, unknown_tags = resolve_citation_tags(markdown, source_registry)
+    for it in must_cover(ctx["feed_sections"]):
+        if it["source_id"] not in cited_ids:
+            print(f"[INFO] Skipped by the writer (old ruling or commentary?): {it['title'][:110]} ({it['link'][:120]})", file=sys.stderr)
     if unknown_tags:
         print(f"[WARN] Stripped {unknown_tags} unknown [S#] citation tag(s).", file=sys.stderr)
     web_sources = writer_meta["web_sources"] + [
@@ -2749,7 +3053,11 @@ def finalize_and_save(ctx: dict[str, Any], now_ist: datetime, part_a_md: str, pa
         markdown, {e["url"] for e in source_registry.values()} | {w["url"] for w in writer_meta["web_sources"]}
     )
     market_block = format_market_block(ctx["market_pulse"], ctx["india_flows"], ctx["flow_regime"])
-    verification = verify_brief_integrity(markdown, ctx["feed_sections"], market_block, reference["rates"])
+    macro_rows = ctx.get("macro") or []
+    verification = verify_brief_integrity(
+        markdown, ctx["feed_sections"], f"{market_block}\n{format_macro_block(macro_rows)}", reference["rates"],
+        earlier="\n".join(ctx.get("recent_headlines") or []),
+    )
     markdown = merge_calendar(markdown, reference["calendar"], date_key)
 
     links: list[str] = []
@@ -2766,8 +3074,9 @@ def finalize_and_save(ctx: dict[str, Any], now_ist: datetime, part_a_md: str, pa
         "provider": "+".join(dict.fromkeys(writer_meta["providers"])),
         "is_sample": False,
         "spotlight_title": extract_spotlight_title(markdown),
+        "economics_title": extract_lens_title(markdown),
         "meta": {
-            **{k: health[k] for k in ("feeds_ok", "feeds_total", "failed_feeds", "raw_items", "unique_items", "stale_removed", "covered_removed", "exa_items", "firecrawl_enriched")},
+            **{k: health[k] for k in ("feeds_ok", "feeds_total", "failed_feeds", "raw_items", "unique_items", "stale_removed", "covered_removed", "exa_items", "firecrawl_enriched", "full_text_found")},
             "writer_failures": writer_meta["failures"],
             "inline_citations": len(links),
             "model": model,
@@ -2777,6 +3086,7 @@ def finalize_and_save(ctx: dict[str, Any], now_ist: datetime, part_a_md: str, pa
             "verification": verification,
         },
         "market_pulse": ctx["market_pulse"],
+        "macro": macro_rows,
         "markdown": markdown,
         "sources": build_stored_sources(source_registry, cited_ids, set(links), web_sources),
     }
@@ -2829,6 +3139,12 @@ def prepare(dry_run: bool = False) -> None:
     market_pulse, market_as_of = fetch_market_pulse()
     india_flows = fetch_india_flows()
     recent_issues = load_recent_issues(date_key)
+    reference = load_reference(date_key)
+    past_issues = load_recent_issues(date_key, LENS_LOOKBACK_ISSUES)
+    repo_rate = next((r["value"] for r in reference["rates"] if r["id"] == "rbi_repo"), "")
+    macro = fetch_macro_table(
+        now_ist.date(), market_pulse, reference["calendar"], repo_rate, (recent_issues[0].get("macro") or []) if recent_issues else []
+    )
     feed_sections, source_registry, feed_health = fetch_rss_feeds(now_ist, recent_issues)
     if not source_registry:
         raise RuntimeError("Every feed failed; refusing to write a brief without sources.")
@@ -2839,7 +3155,9 @@ def prepare(dry_run: bool = False) -> None:
         "india_flows": india_flows,
         "flow_regime": compute_flow_regime(date_key, india_flows),
         "recent_headlines": recent_headlines_from(recent_issues),
-        "reference": load_reference(date_key),
+        "recent_lenses": [i["economics_title"] for i in past_issues if i.get("economics_title")],
+        "macro": macro,
+        "reference": reference,
         "feed_sections": _json_safe_sections(feed_sections),
         "source_registry": source_registry,
         "feed_health": feed_health,

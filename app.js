@@ -339,6 +339,8 @@
   function shortNavLabel(heading) {
     if (/^at a glance/i.test(heading)) return "At a glance";
     if (/^deep-dive spotlight/i.test(heading)) return "Lead story";
+    if (/^the economics/i.test(heading)) return "Economics";
+    if (/^the numbers/i.test(heading)) return "Numbers";
     if (/^1\.\s*macro/i.test(heading)) return "Macro";
     if (/^2\.\s*(micro|markets)/i.test(heading)) return "Markets";
     if (/^3\.\s*direct tax/i.test(heading)) return "Direct tax";
@@ -402,8 +404,9 @@
     const flowRow = (f) => {
       const key = /fii|fpi/i.test(f.category) ? "FII" : "DII";
       const r = flowReg[key];
+      const day = String(f.date || "").replace(/^(\d{1,2})-(\w{3})-\d{4}$/, "$1 $2");
       const run = r && r.days >= 2 ? `${Math.min(5, r.days)} days ${crore(Number(r.net_5d_cr || 0))}` : "";
-      return `<tr title="${escapeHtml(f.date || "")}"><th scope="row">${key} net</th><td class="last">${escapeHtml(crore(Number(f.net_cr || 0)))}</td><td colspan="${hasMonth ? 3 : 2}">${escapeHtml(run)}</td></tr>`;
+      return `<tr title="${escapeHtml(f.date || "")}"><th scope="row">${key} net${day ? `<span class="on-day">${escapeHtml(day)}</span>` : ""}</th><td class="last">${escapeHtml(crore(Number(f.net_cr || 0)))}</td><td colspan="${hasMonth ? 3 : 2}">${escapeHtml(run)}</td></tr>`;
     };
 
     const india = INDIA_IDS.map((id) => pulse.find((m) => m.id === id)).filter(Boolean);
@@ -413,9 +416,9 @@
 
     const nifty = pulse.find((m) => m.id === "nifty");
     const when = nifty?.as_of ? `Nifty ${nifty.session === "live" ? "live at" : "as of"} ${nifty.as_of.replace(/^(\d{2} \w{3}) \d{4}, (.+)$/, "$2, $1")}. ` : "";
-    const key = hasSeries ? "Lines cover the last 30 sessions; a red dot marks a new high or low." : "The dot shows today's level within the last seven sessions; red means it is at the edge.";
+    const key = hasSeries ? "Lines cover the past month; a red dot marks a one-month high or low." : "The dot shows today's level within the last seven sessions; red means it is at the edge.";
 
-    return `<div class="board"><table><caption class="visually-hidden">Market snapshot</caption><thead><tr><th scope="col"><span class="visually-hidden">Market</span></th><th scope="col">Last</th><th scope="col">Day</th>${hasMonth ? '<th scope="col" class="month">30 days</th>' : ""}<th scope="col" class="shape">${hasSeries ? "Trend" : "Range"}</th></tr></thead><tbody>${group("India", india.map(quoteRow).join("") + flows.map(flowRow).join(""))}${group("Global", global.map(quoteRow).join(""))}</tbody></table><p class="board-note">${escapeHtml(when + key)}</p></div>`;
+    return `<div class="board"><table><caption class="visually-hidden">Market snapshot</caption><thead><tr><th scope="col"><span class="visually-hidden">Market</span></th><th scope="col">Last</th><th scope="col">Day</th>${hasMonth ? '<th scope="col" class="month">30 days</th>' : ""}<th scope="col" class="shape">${hasSeries ? "Trend" : "Range"}</th></tr></thead><tbody>${group("India", india.map(quoteRow).join("") + [...flows].sort((a, b) => String(b.category).localeCompare(String(a.category))).map(flowRow).join(""))}${group("Global", global.map(quoteRow).join(""))}</tbody></table><p class="board-note">${escapeHtml(when + key)}</p></div>`;
   }
 
   /* ---------------- Markdown Renderers ---------------- */
@@ -424,6 +427,12 @@
     for (let i = 0; i < lines.length; ) {
       const l = lines[i].trim();
       if (!l || isHr(l)) {
+        i += 1;
+        continue;
+      }
+      const h3 = l.match(/^###\s+(.+)$/);
+      if (h3) {
+        out.push(`<h3>${renderInline(h3[1])}</h3>`);
         i += 1;
         continue;
       }
@@ -525,6 +534,44 @@
     return `<section id="${id}" class="brief-section band lead" tabindex="-1"><div class="wrap"><div class="lead-grid"><div class="lead-head"><p class="issue-meta">${meta.join(" · ")}</p><h1>${escapeHtml(keepAcronyms(headline))}</h1>${note}</div>${renderBoard(issue)}<div class="lead-facts prose">${facts ? body(facts) : ""}</div></div>${
       rest.length ? `<div class="lead-more">${rest.map((s) => `<div><h2>${escapeHtml(s.heading)}</h2><div class="prose">${body(s)}</div></div>`).join("")}</div>` : ""
     }</div></section>`;
+  }
+
+  /* The concept behind the lead story: the idea, the case against it, and what would settle it. */
+  function renderEconomics(title, lines, id) {
+    const concept = title.replace(/^The Economics:\s*/i, "");
+    const parts = [];
+    for (const raw of lines) {
+      const m = raw.trim().match(/^###\s+(.+)$/);
+      if (m) parts.push({ heading: m[1].trim(), lines: [] });
+      else if (parts.length) parts[parts.length - 1].lines.push(raw);
+      else if (raw.trim()) parts.push({ heading: "", lines: [raw] });
+    }
+    const body = parts
+      .map((p) => `<div class="lens-part">${p.heading ? `<h4>${escapeHtml(p.heading)}</h4>` : ""}<div class="prose">${renderBlocks(p.lines.map((l) => tidyCitations(l, false)))}</div></div>`)
+      .join("");
+    return renderSection("The economics", id, "lens", `<h3 class="lens-concept">${escapeHtml(keepAcronyms(concept))}</h3><div class="lens-parts">${body}</div>`);
+  }
+
+  /* Latest and previous value of each indicator, grouped. Every name links to its source. */
+  function renderMacro(rows, id) {
+    const groups = [];
+    rows.forEach((r) => {
+      let g = groups.find((x) => x.name === r.group);
+      if (!g) groups.push((g = { name: r.group, rows: [] }));
+      g.rows.push(r);
+    });
+    const row = (r) => {
+      const url = sanitizeUrl(r.url);
+      const name = url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.label)}</a>` : escapeHtml(r.label);
+      const next = !r.next || r.next === "daily" ? "" : /^\d/.test(r.next) ? `next ${r.next}` : `out ${r.next}`;
+      const about = [r.period, next].filter(Boolean).map(escapeHtml).join(" · ");
+      const was = r.previous ? (/ago$/.test(r.previous) ? r.previous : `was ${r.previous}`) : "";
+      return `<tr class="macro-row" title="${escapeHtml(r.source || "")}"><th scope="row">${name}<span class="macro-about">${r.new ? '<strong class="macro-new">New</strong> · ' : ""}${about}</span></th><td><span class="macro-value">${escapeHtml(r.value)}</span>${was ? `<span class="macro-was">${escapeHtml(was)}</span>` : ""}</td></tr>`;
+    };
+    const tables = groups
+      .map((g) => `<table class="macro-group"><caption>${escapeHtml(g.name)}</caption><tbody>${g.rows.map(row).join("")}</tbody></table>`)
+      .join("");
+    return renderSection("The numbers", id, "macro", `<div class="macro-groups">${tables}</div><p class="board-note macro-note">Official figures, mostly as compiled by Trading Economics; each name opens its source. Gaps and spreads are calculated.</p>`);
   }
 
   function renderPillar(title, lines, id) {
@@ -678,6 +725,11 @@
     const lead = leadAt === -1 ? { title: "", lines: [] } : sections.splice(leadAt, 1)[0];
     lead.isLead = true;
     sections.unshift(lead);
+    const macroRows = Array.isArray(issue.macro) ? issue.macro.filter((r) => r && r.label && r.value) : [];
+    if (macroRows.length) {
+      const firstPillar = sections.findIndex((sec) => /^[1-7]\.\s+/.test(sec.title));
+      sections.splice(firstPillar === -1 ? sections.length : firstPillar, 0, { title: "The numbers", lines: [], isMacro: true });
+    }
     sections.forEach((sec, idx) => {
       sec.id = `s-${idx + 1}-${slugify(sec.title) || "lead"}`;
       sec.pillar = /^[1-7]\.\s+/.test(sec.title);
@@ -692,6 +744,8 @@
         if (sec.isLead) return renderLead(issue, sec.title, sec.lines, sec.id);
         if (sec.leadNote) return renderBlocks(sec.lines);
         if (/^at a glance/i.test(sec.title)) return renderGlance(sec.title, sec.lines, sec.id, nav);
+        if (sec.isMacro) return renderMacro(macroRows, sec.id);
+        if (/^the economics/i.test(sec.title)) return renderEconomics(sec.title, sec.lines, sec.id);
         if (sec.pillar) return renderPillar(sec.title, sec.lines, sec.id);
         if (/^quick hits/i.test(sec.title)) return renderRadar(sec.title, sec.lines, sec.id);
         if (/calendar/i.test(sec.title)) return renderCalendar(sec.title, sec.lines, sec.id);
@@ -817,7 +871,7 @@
     const q = el.searchInput.value.trim().toLowerCase();
     clearMarks(el.article);
     const secs = el.article.querySelectorAll(".brief-section");
-    const rowSel = ".entry, .ledger-row, .radar-row, .cal-row";
+    const rowSel = ".entry, .ledger-row, .radar-row, .cal-row, .macro-row";
     const rows = el.article.querySelectorAll(rowSel);
     if (!q) {
       secs.forEach((s) => s.classList.remove("section-is-hidden"));

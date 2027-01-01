@@ -10,11 +10,12 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import generate_brief as g  # noqa: E402
+import macro  # noqa: E402
 
 NOW = datetime(2027, 1, 1, 12, 30, tzinfo=g.IST)
 RATES = [{"id": "rbi_repo", "label": "RBI policy repo rate", "value": "6.00%", "note": "raised on 04 Dec 2026"}]
 PART_A = "\n".join(
-    ["## At a Glance", "## Deep-Dive Spotlight: X", "## 1. Macro", "## 2. Markets", "## 3. Tax", "## 4. GST", "word " * 450]
+    ["## At a Glance", "## Deep-Dive Spotlight: X", "## The Economics: Y", "## 1. Macro", "## 2. Markets", "## 3. Tax", "## 4. GST", "word " * 450]
 )
 
 
@@ -53,6 +54,13 @@ class Verifier(unittest.TestCase):
     def test_invented_notification_number(self):
         self.assertEqual(check("Notification No. 41/2026-Customs", "Notification No. 41/2026-Customs")["flags"], [])
         self.assertEqual(check("Notification No. 99/2026-Customs", "customs cut")["flags"][0]["figure"], "No. 99/2026")
+
+    def test_hypothetical_example_amounts_are_not_flagged(self):
+        def flags(intro):
+            md = f"## The Economics: X\n\n### The Idea\n{intro} factory sells for ₹100 and prices rise 9.9%."
+            return [f["figure"] for f in g.verify_brief_integrity(md, [{"items": [item("t")]}], "", RATES)["flags"]]
+        self.assertEqual(flags("A hypothetical"), ["9.9%"])
+        self.assertEqual(flags("One"), ["₹100", "9.9%"])
 
     def test_repo_rate_conflict(self):
         self.assertEqual(len(g.find_rate_conflicts("RBI to keep its policy repo rate at 6.25%.", RATES)), 1)
@@ -111,6 +119,109 @@ class Inputs(unittest.TestCase):
         repo = [r["id"] for r in g.load_reference("2027-02-04")["rates"]]
         self.assertIn("rbi_repo", repo)
         self.assertNotIn("rbi_repo", [r["id"] for r in g.load_reference("2027-02-05")["rates"]])
+
+
+class Listings(unittest.TestCase):
+    RBI = ('''<span aria-hidden="true" class="card__date"> December 31, 2026 </span><!----><a x class="card__link" href="/press-releases/data-invisibles-645758">'''
+           '''<span class="sr-only">December 31, 2026, </span><span>Data on Invisibles for Second Quarter <span aria-hidden="true">(</span><span aria-hidden="true">July-September</span>'''
+           '''<span class="sr-only">July <span class="to"></span> September</span><span aria-hidden="true">)</span></span></a>''')
+    SEBI = ('''<tr><td>Dec 24, 2026</td><td><a href="https://www.sebi.gov.in/reports-and-statistics/reports/dec-2026/paper_1.html" title="Paper.<a href='https://x/y'> Click here </a>" class="points">'''
+            ''' Consultation paper on trading window closure.<a href='https://x/y'> Click here to provide your comments </a></a></tr>''')
+
+    def test_rbi_and_sebi_listings(self):
+        rbi = g.parse_listing(self.RBI, "https://www.rbi.org.in/press-releases", r"/press-releases/[\w-]+-\d{5,}$")
+        self.assertEqual([(e["title"], e["published_parsed"][:3]) for e in rbi],
+                         [("Data on Invisibles for Second Quarter (July-September)", (2026, 12, 31))])
+        self.assertEqual(rbi[0]["link"], "https://www.rbi.org.in/press-releases/data-invisibles-645758")
+        sebi = g.parse_listing(self.SEBI, "https://www.sebi.gov.in/", r"/reports/.+\.html$")
+        self.assertEqual([(e["title"], e["published_parsed"][:3]) for e in sebi],
+                         [("Consultation paper on trading window closure", (2026, 12, 24))])
+
+    def test_noise_and_routine_filters(self):
+        for title in ("Stock to buy in 2027: Brokerage gives a buy rating", "Jeena Sikho Lifecare shares surge 38% in 2 days", "Dixon share price target: How to trade"):
+            self.assertTrue(g.NOISE_TITLE_PAT.search(title), title)
+        for title in ("India bonds extend losses into 2027, track US Treasury yields", "Zepto raises ₹444 crore from existing backers", "Supreme Court on taxation of shares in amalgamation"):
+            self.assertFalse(g.NOISE_TITLE_PAT.search(title), title)
+        self.assertTrue(g.ROUTINE_RELEASE_PAT.search("Money Market Operations as on December 31, 2026"))
+        self.assertFalse(g.ROUTINE_RELEASE_PAT.search("Review of Ways and Means Advances to State Governments"))
+
+    def test_full_text_must_be_the_same_story(self):
+        title = "Gross GST collections rise 24% to ₹2.16 lakh crore in December"
+        self.assertTrue(g.matches_headline(title, "GST collections up in December", "Gross GST collections rise 24% to Rs 2.16 lakh crore."))
+        self.assertFalse(g.matches_headline(title, "GST collections in November", "Gross GST collections rise 27.2% to Rs 2.16 lakh crore in November, December data due."))
+
+    def test_bing_fallback(self):
+        url = g.bing_news_url("https://news.google.com/rss/search?q=(CBDT+OR+%22Income+Tax%22)+India+when:3d&hl=en-IN")
+        self.assertIn("q=%28CBDT+OR+%22Income+Tax%22%29+India&", url)
+        self.assertEqual(g.unwrap_bing_link("http://www.bing.com/news/apiclick.aspx?ref=x&url=https%3a%2f%2fa.in%2fb&c=1"), "https://a.in/b")
+        self.assertEqual(g.unwrap_bing_link("https://a.in/b"), "https://a.in/b")
+
+
+    def test_importance_beats_position_in_a_long_feed(self):
+        titles = [f"ITAT order number {i} on section 68" for i in range(20)] + ["Dividends from Malaysia not taxable in India: Supreme Court"]
+        rss = "<rss><channel>" + "".join(f"<item><title>{t}</title><link>https://e.com/{i}</link></item>" for i, t in enumerate(titles)) + "</channel></rss>"
+        feed = {"name": "X", "url": "https://e.com/feed", "region": "India", "pillar": "direct_tax", "limit": 3}
+        reply = mock.Mock(status_code=200, content=rss.encode(), url="https://e.com/feed")
+        with mock.patch.object(g.requests, "get", return_value=reply):
+            got = g._fetch_single_feed(0, feed)["items"]
+        self.assertEqual(len(got), 3)
+        self.assertIn("Supreme Court", got[0]["title"])
+
+    def test_supreme_court_ruling_is_named_in_the_prompt(self):
+        court = {**item("Dividends from Malaysia Not Taxable in India - Supreme Court"), "source_id": "S7"}
+        secs = [{"pillar": "direct_tax", "group": "A", "items": [court, {**item("ITAT order"), "source_id": "S8"}]}]
+        self.assertIn("[S7]", g.format_must_cover(secs, "A"))
+        self.assertNotIn("[S8]", g.format_must_cover(secs, "A"))
+        self.assertEqual(g.format_must_cover(secs, "B"), "")
+
+    def test_refusal_is_retried(self):
+        rss = b"<rss><channel><item><title>India growth data released today</title><link>https://e.com/1</link></item></channel></rss>"
+        replies = [mock.Mock(status_code=415), mock.Mock(status_code=200, content=rss, url="u")]
+        with mock.patch.object(g.requests, "get", side_effect=replies), mock.patch.object(g.time, "sleep"):
+            self.assertEqual(len(g._fetch_single_feed(0, {"name": "X", "url": "https://e.com/f", "region": "India"})["items"]), 1)
+
+
+class MacroTable(unittest.TestCase):
+    PAGE = "".join(
+        f"<tr><td><a href='/india/{p}'> {n} </a></td><td>{a}</td><td>{b}</td><td>1</td><td><span>-1</span></td><td>{u} </td><td>{d}</td></tr>"
+        for p, n, a, b, u, d in [
+            ("inflation-cpi", "Inflation Rate", "6.17", "6.09", "percent", "Nov/26"),
+            ("industrial-production", "Industrial Production", "2.8", "14.2", "percent", "Jun/26"),
+            ("balance-of-trade", "Balance of Trade", "-49.63", "-39.88", "USD Billion", "Nov/26"),
+            ("government-budget-value", "Government Budget Value", "-1071399", "-954370", "INR Tens of Million", "Nov/26"),
+            ("loan-growth", "Loan Growth", "19.5", "20.3", "INR Billion", "Dec/26"),
+        ])
+
+    def rows(self):
+        calendar = [{"date": "2027-01-12", "event": "India CPI for December 2026"}]
+        return {r["id"]: r for r in macro.te_rows(macro.INDIA_ROWS, macro.parse_te_table(self.PAGE), calendar, NOW.date())}
+
+    def test_units_periods_and_next_release(self):
+        rows = self.rows()
+        self.assertEqual((rows["in_cpi"]["value"], rows["in_cpi"]["previous"], rows["in_cpi"]["period"], rows["in_cpi"]["next"]),
+                         ("6.17%", "6.09%", "Nov 2026", "12 Jan"))
+        self.assertEqual(rows["in_trade"]["value"], "−$49.6 billion")
+        self.assertEqual(rows["in_fiscal"]["value"], "−₹10.71 lakh crore")
+        self.assertEqual(macro.format_value(4.0, "pct", "percent"), "4.0%")
+
+    def test_old_figures_and_changed_units_are_dropped(self):
+        rows = self.rows()
+        self.assertNotIn("in_iip", rows)  # June figure in January
+        self.assertNotIn("in_credit", rows)  # unit is no longer percent
+
+    def test_figures_in_the_table_count_as_sourced(self):
+        block = macro.format_macro_block(list(self.rows().values()))
+        self.assertEqual(check("CPI at 6.17% and a gap of ₹10.71 lakh crore", "", market=block)["flags"], [])
+        self.assertEqual(len(check("CPI at 6.71%", "", market=block)["flags"]), 1)
+
+    def test_valuation_and_spreads(self):
+        csv_text = "Index Name,Index Date,P/E,P/B,Div Yield\nNifty 50,31-12-2026,20.65,3.11,1.35\n"
+        today = macro.parse_nse_valuations(csv_text)
+        fred = {"DGS2": macro.parse_fred("d,v\n2026-12-01,4.70\n2026-12-30,4.83"), "DGS10": macro.parse_fred("d,v\n2026-12-01,4.91\n2026-12-25,.\n2026-12-30,5.06")}
+        rows = {r["id"]: r for r in macro.market_rows(NOW.date(), (today, "u"), None, fred, 7.33)}
+        self.assertEqual(rows["equity_gap"]["value"], "−249 bps")
+        self.assertEqual((rows["us_curve"]["value"], rows["us_curve"]["previous"]), ("23 bps", "21 bps a month ago"))
+        self.assertEqual(rows["in_us_10y"]["value"], "227 bps")
 
 
 class Output(unittest.TestCase):
