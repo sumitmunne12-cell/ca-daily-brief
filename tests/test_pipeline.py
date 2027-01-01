@@ -176,6 +176,15 @@ class Listings(unittest.TestCase):
         self.assertEqual(len(got), 3)
         self.assertIn("Supreme Court", got[0]["title"])
 
+    def test_old_weighty_entries_do_not_crowd_out_fresh_ones(self):
+        import email.utils, time
+        def entry(title, days):
+            return f"<item><title>{title}</title><link>https://e.com/{days}</link><pubDate>{email.utils.formatdate(time.time() - days * 86_400)}</pubDate></item>"
+        rss = "<rss><channel>" + entry("India raises import duty on steel", 30) + entry("India extends anti-dumping duty on copper", 20) + entry("Cement makers add plants in Gujarat", 1) + "</channel></rss>"
+        feed = {"name": "X", "url": "https://e.com/feed", "region": "India", "pillar": "industry", "limit": 2}
+        with mock.patch.object(g.requests, "get", return_value=mock.Mock(status_code=200, content=rss.encode(), url="u")):
+            self.assertEqual([i["title"] for i in g._fetch_single_feed(0, feed)["items"]], ["Cement makers add plants in Gujarat"])
+
     def test_supreme_court_ruling_is_named_in_the_prompt(self):
         court = {**item("Dividends from Malaysia Not Taxable in India - Supreme Court"), "source_id": "S7"}
         secs = [{"pillar": "direct_tax", "group": "A", "items": [court, {**item("ITAT order"), "source_id": "S8"}]}]

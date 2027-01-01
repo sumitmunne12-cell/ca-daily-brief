@@ -215,10 +215,8 @@ RSS_FEEDS: list[dict[str, Any]] = [
     {"name": "BusinessLine Banking", "publisher": "BusinessLine", "pillar": "markets", "url": "https://www.thehindubusinessline.com/money-and-banking/feeder/default.rss", "region": "India", "group": "A", "limit": 10},
     # Industries: what changes costs, demand, prices or rules for listed companies
     {"name": "Economic Times Industry", "publisher": "Economic Times", "pillar": "industry", "url": "https://economictimes.indiatimes.com/industry/rssfeeds/13352306.cms", "region": "India", "group": "A", "limit": 14},
-    {"name": "Economic Times Autos", "publisher": "Economic Times", "pillar": "industry", "url": "https://economictimes.indiatimes.com/industry/auto/rssfeeds/13359412.cms", "region": "India", "group": "A", "limit": 6},
     {"name": "Economic Times Industrial Goods", "publisher": "Economic Times", "pillar": "industry", "url": "https://economictimes.indiatimes.com/industry/indl-goods/svs/rssfeeds/13357688.cms", "region": "India", "group": "A", "limit": 8},
     {"name": "Economic Times Energy", "publisher": "Economic Times", "pillar": "industry", "url": "https://economictimes.indiatimes.com/industry/energy/rssfeeds/13358350.cms", "region": "India", "group": "A", "limit": 8},
-    {"name": "Economic Times Healthcare", "publisher": "Economic Times", "pillar": "industry", "url": "https://economictimes.indiatimes.com/industry/healthcare/biotech/rssfeeds/13358050.cms", "region": "India", "group": "A", "limit": 6},
     {"name": "Economic Times Telecom", "publisher": "Economic Times", "pillar": "industry", "url": "https://economictimes.indiatimes.com/industry/telecom/rssfeeds/13354103.cms", "region": "India", "group": "A", "limit": 5},
     {"name": "BusinessLine Companies", "publisher": "BusinessLine", "pillar": "industry", "url": "https://www.thehindubusinessline.com/companies/feeder/default.rss", "region": "India", "group": "A", "limit": 14},
     {"name": "BusinessLine Policy", "publisher": "BusinessLine", "pillar": "industry", "url": "https://www.thehindubusinessline.com/economy/policy/feeder/default.rss", "region": "India", "group": "A", "limit": 12},
@@ -266,6 +264,12 @@ RSS_FEEDS: list[dict[str, Any]] = [
         "pillar": "industry",
         "url": "https://news.google.com/rss/search?q=India+(%22anti-dumping%22+OR+%22import+duty%22+OR+%22export+duty%22+OR+PLI+OR+%22price+cap%22+OR+NPPA+OR+%22export+ban%22+OR+%22safeguard+duty%22+OR+%22Cabinet+approves%22)+when:3d&hl=en-IN&gl=IN&ceid=IN:en",
         "region": "India", "group": "A", "limit": 12,
+    },
+    {
+        "name": "News: Pharma, IT & Telecom",
+        "pillar": "industry",
+        "url": "https://news.google.com/rss/search?q=India+(USFDA+OR+%22drug+prices%22+OR+%22pharma+exports%22+OR+%22IT+services%22+OR+TCS+OR+Infosys+OR+TRAI+OR+%22telecom+tariff%22+OR+ARPU)+when:3d&hl=en-IN&gl=IN&ceid=IN:en",
+        "region": "India", "group": "A", "limit": 10,
     },
     {
         "name": "News: Direct Tax, CBDT, TDS & ITR",
@@ -514,7 +518,7 @@ NOISE_TITLE_PAT = re.compile(
     r"stocks? to (?:buy|sell|watch)|top picks|technical picks|share price target|target price|price target|check (?:target|record|rate)|"
     r"multibagger|do you own|should you (?:buy|sell|invest)|best .{0,20}stock|buy,? sell or hold|RSI |marubozu|\bGMP\b|"
     r"(?:shares?|stock) (?:price )?(?:jumps?|surges?|zooms?|rall(?:y|ies)|soars?|tanks?|slumps?|crash(?:es)?|rebounds?|hits? .{0,12}circuit)|"
-    r"dividend, bonus|gold (?:and silver )?(?:price|rate)s? today|petrol.{0,12}price.{0,12}today|horoscope|vacancy|moot court|internship",
+    r"dividend, bonus|gold (?:and silver )?(?:price|rate)s? today|petrol.{0,12}price.{0,12}today|horoscope|vacancy|moot court|internship|strong sell|key financial ratios|allotment status|share price (?:falls|rises|live)|cricket|world cup|\brecruitment\b|\d+% returns",
     re.IGNORECASE,
 )
 
@@ -544,7 +548,7 @@ def parse_listing(page: str, base_url: str, link_pattern: str) -> list[dict[str,
             day = (int(dated[3]), LISTING_MONTHS[dated[1].lower()], int(dated[2]))
         else:
             continue
-        title = re.sub(r"Click here to .*$|\s+New$", "", text)
+        title = re.sub(r"Click here to .*$|\s+New$|\.?\s*PDF \([\d.]+ [KM]B\)\s*$", "", text)
         title = re.sub(r"\(\s+", "(", re.sub(r"\s+([,.)])", r"\1", title)).strip(" ,.|-")
         if len(title) < 12:
             continue
@@ -1496,6 +1500,9 @@ def _fetch_single_feed(feed_idx: int, feed: dict[str, Any]) -> dict[str, Any]:
                 entries = feedparser.parse(resp.content).entries
             if feed.get("pillar") in RANKED_PILLARS:
                 # These feeds list far more than the limit, so a Supreme Court ruling must not lose its place to the clock.
+                # Old entries go first, or a weighty story from last month would take a fresh one's place.
+                oldest = time.time() - 86_400 * (feed.get("max_age_days") or MAX_ITEM_AGE_DAYS)
+                entries = [e for e in entries if not entry_sort_ts(e) or entry_sort_ts(e) >= oldest]
                 entries = sorted(entries, key=lambda e: -headline_weight(strip_html(str(e.get("title", "")))))
             effective_feed = {**feed, "url": candidate_url}
             required = re.compile(feed["require"], re.IGNORECASE) if feed.get("require") else None
