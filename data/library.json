@@ -2,6 +2,38 @@
   {
     "id": "2027-01-01-1",
     "date_key": "2027-01-01",
+    "title": "ITAT Jaipur: a higher authority's approval cannot save a reassessment",
+    "bodies": [
+      "ITAT"
+    ],
+    "statutes": [
+      "Income-tax Act"
+    ],
+    "refs": [],
+    "section": "3. Direct Tax & Litigation",
+    "url": "https://taxguru.in/income-tax/higher-authoritys-approval-cannot-cure-invalid-reassessment-section-148-itat-jaipur.html",
+    "primary_url": "",
+    "publisher": "taxguru.in"
+  },
+  {
+    "id": "2027-01-01-2",
+    "date_key": "2027-01-01",
+    "title": "Gujarat High Court: a portal alert alone cannot reopen an assessment",
+    "bodies": [
+      "High Court"
+    ],
+    "statutes": [
+      "Income-tax Act"
+    ],
+    "refs": [],
+    "section": "3. Direct Tax & Litigation",
+    "url": "https://www.livelawbiz.com/income-tax/income-tax-reassessment-cannot-be-based-solely-on-unverified-insight-portal-data-564411",
+    "primary_url": "",
+    "publisher": "livelawbiz.com"
+  },
+  {
+    "id": "2027-01-01-3",
+    "date_key": "2027-01-01",
     "title": "Supreme Court reported to hold Malaysian dividends not taxable in India",
     "bodies": [
       "Supreme Court"
@@ -16,43 +48,9 @@
     "publisher": "CAclubindia"
   },
   {
-    "id": "2027-01-01-2",
-    "date_key": "2027-01-01",
-    "title": "ITAT Bangalore: Section 292BC does not cure approval by the wrong authority",
-    "bodies": [
-      "ITAT"
-    ],
-    "statutes": [
-      "Income-tax Act"
-    ],
-    "refs": [
-      "Section 292BC"
-    ],
-    "section": "3. Direct Tax & Litigation",
-    "url": "https://taxguru.in/income-tax/section-292bc-cannot-cure-reassessment-approval-jurisdictional-defects-itat-bangalore.html",
-    "primary_url": "",
-    "publisher": "taxguru.in"
-  },
-  {
-    "id": "2027-01-01-3",
-    "date_key": "2027-01-01",
-    "title": "Gujarat High Court: an Insight Portal flag alone cannot support reassessment",
-    "bodies": [
-      "High Court"
-    ],
-    "statutes": [
-      "Income-tax Act"
-    ],
-    "refs": [],
-    "section": "3. Direct Tax & Litigation",
-    "url": "https://www.livelawbiz.com/income-tax/income-tax-reassessment-cannot-be-based-solely-on-unverified-insight-portal-data-564411",
-    "primary_url": "",
-    "publisher": "livelawbiz.com"
-  },
-  {
     "id": "2027-01-01-4",
     "date_key": "2027-01-01",
-    "title": "Revised-return deadline moves to 31 March 2027",
+    "title": "Revised-return window now runs to 31 March 2027",
     "bodies": [],
     "statutes": [
       "Income-tax Act"
@@ -66,21 +64,35 @@
   {
     "id": "2027-01-01-5",
     "date_key": "2027-01-01",
-    "title": "December gross GST collections rise 24% to over ₹2.16 lakh crore",
+    "title": "GST amendment Acts become law, redrawing platform liability",
     "bodies": [],
     "statutes": [
       "GST / Indirect Tax"
     ],
     "refs": [],
     "section": "4. Indirect Tax, GST & Customs",
-    "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPMEJPdmxfRFdCRjd4U3J6aFVVc3Zkb3RhOW4ydzlWa0hmcG5rUVo1aFFrYjRXY1Iycng3N1JCLWw5dzd0Z2VDc3Z2ZGFjc0R5ek1SdDh4U1VtT21oVUVYcl9aSTMxUmhPQ3NyTkJUT05tMEhKNUh3U1dnd25PcUZuMXFZdkphdlJwekE1SFV0N2dtZm91S0hIdXBKUGt2M2ZYY1hhWHVwX3Znazk4N2Rn0gGzAUFVX3lxTE9KVDUydERzbmd6MUJUZmRjVU9ZYm1YTXdNSG5qS19MS1FnSWJXaDdMWkJDNTFsVjFvZTBDOTBoOExnY0RFWmh1RlJLd0pXZUZleU4zb3pYY3Qtb0F3S3ppemE1TDFqWUZnTmswWkI3RXBfS21veUU4V1lxVU15TVBrSlpaZHE3a2J4Y1k5Q2xQRlItMldKVV8yeGRZdE8yck9IeElZR2N2RXRiX2REUVB5TURR?oc=5",
+    "url": "https://taxguru.in/goods-and-service-tax/central-goods-services-tax-amendment-act-2026-key-gst-amendments.html",
     "primary_url": "",
-    "publisher": "The Tribune"
+    "publisher": "TaxGuru"
   },
   {
     "id": "2027-01-01-6",
     "date_key": "2027-01-01",
-    "title": "Tariff cuts from 1 January extend beyond the UK to Australia and New Zealand",
+    "title": "December gross GST collections rise 24%",
+    "bodies": [],
+    "statutes": [
+      "GST / Indirect Tax"
+    ],
+    "refs": [],
+    "section": "4. Indirect Tax, GST & Customs",
+    "url": "https://news.google.com/rss/articles/CBMizwFBVV95cUxQbUI1alZKR2MxTnhpM2xnd2hVTHRVOURQMnFJVEhiVzlPOGhIWjJsUTR3bUVUVHNqaVcxS2h0X2s1OVYxYWNCdk1qM2E3VFlTWmN3Vy1FQzJrSEpBa3RWZ1p1ZHF0Y3ZrY3QyZjNYa2tYeGtOSGtlQ19ILTVzeGV4X1dSTXh5bFMwejlQZ3pLUTZGZm85VTVUQjJFNzdvbnZURVFyRXA4R2VLX1pnMkY2NEdlRXgzeTg3TkxRbWxjekNCMnRIZTlZeFNra0p2V1XSAdQBQVVfeXFMTm81NGFMYy1saWFVN08xZ1JyU1ZqZ2UzclBLTUNGUGwwMDRwQ1NoaHYwTmcxWEhvUnI1dnBLa0V1cHZFZUNvWTA3eUU5OFpfMVZmVHRXTENuakdBcy1VS1E0aWNYb3VUQWhJOFE1U0lZcmk4c3F2TzQwdnhyNWo0QjhxZ2hZV1ZjbENUbnFySkhQeUd1cEVqMGdpeW9PX1A5WmJGWm5kbGVmSkpFR2ZfV19ndDlxNTY5clRrQnNraTFiSGdNX3MxbzR4NkJkRHMxMEI5VkM?oc=5",
+    "primary_url": "",
+    "publisher": "ET Government"
+  },
+  {
+    "id": "2027-01-01-7",
+    "date_key": "2027-01-01",
+    "title": "New-year duty cuts extend beyond the UK agreement",
     "bodies": [],
     "statutes": [
       "GST / Indirect Tax"
@@ -92,9 +104,117 @@
     "publisher": "Mint"
   },
   {
-    "id": "2027-01-01-7",
+    "id": "2027-01-01-8",
     "date_key": "2027-01-01",
-    "title": "Supreme Court allows appeals on adding royalty to import value",
+    "title": "Cotton import duty exemption extended to 30 June 2027",
+    "bodies": [],
+    "statutes": [
+      "GST / Indirect Tax"
+    ],
+    "refs": [],
+    "section": "4. Indirect Tax, GST & Customs",
+    "url": "https://taxguru.in/custom-duty/customs-duty-exemption-cotton-imports-extended-30-june-2027.html",
+    "primary_url": "",
+    "publisher": "TaxGuru"
+  },
+  {
+    "id": "2027-01-01-9",
+    "date_key": "2027-01-01",
+    "title": "Ind AS 118 may affect covenants and pay targets as well as presentation",
+    "bodies": [],
+    "statutes": [
+      "Ind AS / Audit / GAAP"
+    ],
+    "refs": [
+      "Ind AS 118"
+    ],
+    "section": "6. Accounting, Audit & ESG Reporting",
+    "url": "https://cfo.economictimes.indiatimes.com/news/governance-risk-compliance/dpdp-gst-ind-as-118-cfos-see-high-compliance-costs-and-ops-hurdles-in-2027/137163354",
+    "primary_url": "",
+    "publisher": "ET CFO"
+  },
+  {
+    "id": "2027-01-01-10",
+    "date_key": "2027-01-01",
+    "title": "Customs: The Central Board of Indirect Taxes and Customs (CBIC) revised tariff values for edible oils, brass scrap, gold and silver from 1 January 2027 through Notification No. 111/2026-Customs (N.T.)",
+    "bodies": [
+      "CBIC"
+    ],
+    "statutes": [
+      "GST / Indirect Tax"
+    ],
+    "refs": [
+      "Notification No. 111/2026-Customs"
+    ],
+    "section": "Radar",
+    "url": "https://taxguru.in/custom-duty/cbic-revises-customs-tariff-values-edible-oils-brass-scrap-gold-silver-1-january-2027.html",
+    "primary_url": "",
+    "publisher": "TaxGuru"
+  },
+  {
+    "id": "2027-01-01-11",
+    "date_key": "2027-01-01",
+    "title": "Insolvency: The NCLT replaced a suspended resolution professional in the Nimitaya Hotel case and flagged prolonged delay in approval",
+    "bodies": [
+      "NCLT"
+    ],
+    "statutes": [
+      "IBC / Insolvency"
+    ],
+    "refs": [],
+    "section": "Radar",
+    "url": "https://news.google.com/rss/articles/CBMihAJBVV95cUxQZUlkN2o0R0I2QXJocW1lYnZPMFY1RXNQc2V3RTFxN0xwX18wTzhVeEM0VEYtNkd5aEZUbmplWkQ4V19MeVl6VzVmLWhwR294TFUzanI1aFNkbWlTT0V1bE1oTUt3VmNzMmhqVUk3TzV3bFJqREhERGN1cGRtNkRYYlEwTENwSHZUS2k1R3FnSGdhNWFCVFhDXzJlcWZPTndISXFqRTRqaUh4eEF4YzRub1MtRFFvTFV4TWlmRTJ1dmRBWEZvRFhSN0hTSkNVV2hGdmxMVWl5SXlkN0FVLTFpdW1fOVZKbHhkN2p4clNxZWg0blBjZkxIeTE1bmkyakV6LWJSLQ?oc=5",
+    "primary_url": "",
+    "publisher": "ANI News"
+  },
+  {
+    "id": "2027-01-01-12",
+    "date_key": "2027-01-01",
+    "title": "Direct tax: The Karnataka High Court was reported to allow deductions for banking software expenses, ESOP costs and operational losses",
+    "bodies": [
+      "High Court"
+    ],
+    "statutes": [],
+    "refs": [],
+    "section": "Radar",
+    "url": "https://taxguru.in/income-tax/banking-software-expenses-esop-costs-operational-losses-deductible-karnataka-hc.html",
+    "primary_url": "",
+    "publisher": "TaxGuru"
+  },
+  {
+    "id": "2027-01-01-13",
+    "date_key": "2027-01-01",
+    "title": "Direct tax: ITAT Bangalore was reported to hold that a money-lending licence is not mandatory for a bad debt deduction",
+    "bodies": [
+      "ITAT"
+    ],
+    "statutes": [],
+    "refs": [],
+    "section": "Radar",
+    "url": "https://taxguru.in/income-tax/money-lending-licence-not-mandatory-bad-debt-deduction-itat-bangalore.html",
+    "primary_url": "",
+    "publisher": "TaxGuru"
+  },
+  {
+    "id": "2027-01-01-14",
+    "date_key": "2027-01-01",
+    "title": "Direct tax: ITAT Indore was reported to hold that late filing of Form 10E cannot defeat Section 89 relief",
+    "bodies": [
+      "ITAT"
+    ],
+    "statutes": [],
+    "refs": [
+      "Section 89"
+    ],
+    "section": "Radar",
+    "url": "https://taxguru.in/income-tax/belated-form-10e-cannot-defeat-section-89-relief-itat-indore.html",
+    "primary_url": "",
+    "publisher": "TaxGuru"
+  },
+  {
+    "id": "2027-01-01-15",
+    "date_key": "2027-01-01",
+    "title": "Customs litigation: The Supreme Court was reported to uphold a whey protein classification while sending the customs valuation question back",
     "bodies": [
       "Supreme Court"
     ],
@@ -102,160 +222,10 @@
       "GST / Indirect Tax"
     ],
     "refs": [],
-    "section": "4. Indirect Tax, GST & Customs",
-    "url": "https://news.google.com/rss/articles/CBMi8gFBVV95cUxPdTlHR1ZsSEEyaUljTTVEN2tHVllPUlJreng5QzRQSHYxZUdIYm4tSDU1WTEtaDJscG1MaF9MWldNb1N1R2w0alVweTN3ajAyYkV5TzB6TW94cDktaXdNSktFZTZDVkFDREZLeVNjak5JRV9FY2tHcUVDVTdoSU5MSmVjT0xvWVZaSUFRV3VvUVg3RUQza0NEYXV1LW44M01yN3Ywb0phZVYxdl9BNTBaMlNMR3ZCWnZ0dWw3Qzh3MnZaWFFkSmFLZEdwQ05wY2luU3ZqV0pYUzdmRUo1RFZHOVR2dW9oSFQtSXM2QWNKVktzZw?oc=5",
-    "primary_url": "",
-    "publisher": "CAclubindia"
-  },
-  {
-    "id": "2027-01-01-8",
-    "date_key": "2027-01-01",
-    "title": "Bombay High Court upholds GST circulars on credit reversal for exempt supplies",
-    "bodies": [
-      "High Court"
-    ],
-    "statutes": [
-      "GST / Indirect Tax"
-    ],
-    "refs": [],
-    "section": "4. Indirect Tax, GST & Customs",
-    "url": "https://lawtext.in/judgement.php?bid=45674",
-    "primary_url": "",
-    "publisher": "lawtext.in"
-  },
-  {
-    "id": "2027-01-01-9",
-    "date_key": "2027-01-01",
-    "title": "Fast-track mergers average 37 days, MCA review shows",
-    "bodies": [
-      "MCA"
-    ],
-    "statutes": [
-      "Companies Act / MCA"
-    ],
-    "refs": [],
-    "section": "5. Corporate Law, SEBI, IBC & FEMA",
-    "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2357617&lang=1&reg=3",
-    "primary_url": "",
-    "publisher": "pib.gov.in"
-  },
-  {
-    "id": "2027-01-01-10",
-    "date_key": "2027-01-01",
-    "title": "IBC has rescued 4,356 companies, but fewer than half through resolution plans",
-    "bodies": [],
-    "statutes": [
-      "IBC / Insolvency"
-    ],
-    "refs": [],
-    "section": "5. Corporate Law, SEBI, IBC & FEMA",
-    "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2357617&lang=1&reg=3",
-    "primary_url": "",
-    "publisher": "pib.gov.in"
-  },
-  {
-    "id": "2027-01-01-11",
-    "date_key": "2027-01-01",
-    "title": "Over 300 Japanese companies to report operating profit under new rules",
-    "bodies": [],
-    "statutes": [
-      "Ind AS / Audit / GAAP"
-    ],
-    "refs": [],
-    "section": "6. Accounting, Audit & ESG Reporting",
-    "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOVk1yblYzZnVpMkwyWG9jenVheEZlQkhKSXF6VUw2RHFUV3A3VjhiSzBnWl9uTzdoNTdfV2FSaEZSVGJSUkYzRjM5WmpRRGdTQmZkNE51OGhBOGdLRlM1VFg0aGlDZVM4UTNab0x4S0pJUE5FNElETGtFMzRnV0pZZGIxYWxhTlVmUDkzaXAtVGhhdTNXZm9ERWZtRVdILUlUWFBvOW5JVmpEejRxX1Zz?oc=5",
-    "primary_url": "",
-    "publisher": "Nikkei Asia"
-  },
-  {
-    "id": "2027-01-01-12",
-    "date_key": "2027-01-01",
-    "title": "Wider BRSR coverage is among the reporting changes due in 2027",
-    "bodies": [],
-    "statutes": [
-      "ESG / BRSR"
-    ],
-    "refs": [],
-    "section": "6. Accounting, Audit & ESG Reporting",
-    "url": "https://cfo.economictimes.indiatimes.com/news/governance-risk-compliance/dpdp-gst-ind-as-118-cfos-see-high-compliance-costs-and-ops-hurdles-in-2027/137163354",
-    "primary_url": "",
-    "publisher": "ET CFO"
-  },
-  {
-    "id": "2027-01-01-13",
-    "date_key": "2027-01-01",
-    "title": "Insolvency: NCLAT Delhi upheld the restoration of Kanara Consumer Products' insolvency plea against India Green Reality",
-    "bodies": [
-      "NCLAT"
-    ],
-    "statutes": [
-      "IBC / Insolvency"
-    ],
-    "refs": [],
     "section": "Radar",
-    "url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxNRFFRd3NqTTRIaGtTRHFsZWRBWmU2VWJhV2dkUEtJVXphWndRRE5vTlF4dkY0Z2U4aVp3NUdXM0YxMVVyVk5DWVpuczl6SG1JcXp3Q1VqQjhrbjZnSnBYdW5seXk1VEtQMF9aQjVieW5DRXhYb3J3WGRFLTVjYy1MNzU2cXR5RXBmdmFteUxyV0J2YWU5dVNMbG04elB4UDMxU2pJQVBBdVN3c2NFV0N3ZkFzNWRvN3daWWlRbS0tVmtROW9jSWxyZUhBUGttc2tmTjNIT3dB0gHbAUFVX3lxTE4yWC1ISzByMnhpREZzdE51MjFnSTVKR0tGRnNaVU96eVhFekF4YzdCXy0wYzhuUVctWFFDZGZ6dDFQYVVVSElNSDBVWXZsRDJfUERGWWpiakI3R3lHR1FnRkIwTTZhSlR5QjhLOFZLRkxMZEJnakwwS3E0ZzFKTEhhcDZMN0NBMzVjdFdMVFE3dFI2a1Uxbk1RNW5xZ3I2WDBGci1FSnY2bHp5WmVCTnFWbEVHOGhyMmtGcEJYQzdjR3RMam1YbDRJd2wzSlV0elVDZ0d3cTU4N2xsdw?oc=5",
-    "primary_url": "",
-    "publisher": "LiveLawBiz"
-  },
-  {
-    "id": "2027-01-01-14",
-    "date_key": "2027-01-01",
-    "title": "Insolvency: NCLAT has reserved its order on Asier Metals' appeal involving Polycab India, after a hearing on 15 October",
-    "bodies": [
-      "NCLAT"
-    ],
-    "statutes": [
-      "IBC / Insolvency"
-    ],
-    "refs": [],
-    "section": "Radar",
-    "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxPTDVUN0ZsVmc5ajVuWVBYa0JIenJRalJEcWVzaURQUVJPT0NWTUw2Y1JQQ04wbFRidVhreXR4a1Fmc1kwYm81bmllclZQQk13M25uajdIU3dGN2paV3dhbEx0WVk0SDMxLV80aC15S1otVFliQVJzX1FXa1dKRm1uVnNzTjktbXpqd24xTlh4QUJMa2NlbDVBX0JHY0cxQVZWcTFBZ2VXQUdfVDg5d3pwaGM4M0JEMTNlaEhUamtCQkQ?oc=5",
-    "primary_url": "",
-    "publisher": "scanx.trade"
-  },
-  {
-    "id": "2027-01-01-15",
-    "date_key": "2027-01-01",
-    "title": "Banking regulation: The RBI revised its digital banking authorisation directions for local area banks",
-    "bodies": [
-      "RBI"
-    ],
-    "statutes": [],
-    "refs": [],
-    "section": "Radar",
-    "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxNMkZVWXFXMUNMOXhYd1gxc3VmSDJyZnRNQlY1RURtOHdfbVJYRVhRczhQSUd0RmpDdnhVMExFT3gxNVBfM2pfMHpPc0NUYXlnVFRBNURUek9RUnI4eHdzeXFpTWpyNlc0VjF1dFBRU1VxSVlHV1VJaGU3OF9rWHg5dVFrTWxrZENmbTIwRWlmbFhHaFg0enphOVFCVk5CQQ?oc=5",
+    "url": "https://taxguru.in/custom-duty/whey-protein-classification-upheld-customs-valuation-remanded-supreme-court.html",
     "primary_url": "",
     "publisher": "TaxGuru"
-  },
-  {
-    "id": "2027-01-01-16",
-    "date_key": "2027-01-01",
-    "title": "Audit: ICAI released the draft bank branch auditors' panel for 2026-27",
-    "bodies": [
-      "ICAI"
-    ],
-    "statutes": [],
-    "refs": [],
-    "section": "Radar",
-    "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxOa2ZYMURKRW5ZR1lCUEpzNy1NRlFCV2NfNElNZng3VEZlVkZtTS1jbjIzQUNsbEI5MTlIMlgxRDJUUzR5U1A0UnlnY1dUSFdyaTBBUjhndTdBeU1yNXRNR3QzN3JSZzJHeFNUZ2hqWXNxckRhZU9CS1VjQWlWYS1lM3pGX2lidTZ3SWdtLVI3NklHQ0FIdlNscjVuUDlhUTZ1MEc0?oc=5",
-    "primary_url": "",
-    "publisher": "CAclubindia"
-  },
-  {
-    "id": "2027-01-01-17",
-    "date_key": "2027-01-01",
-    "title": "Global reporting: Detection Technology published unaudited IFRS comparatives showing operating profit above the figure under Finnish standards",
-    "bodies": [
-      "IASB / IFRS"
-    ],
-    "statutes": [
-      "Ind AS / Audit / GAAP"
-    ],
-    "refs": [],
-    "section": "Radar",
-    "url": "https://news.google.com/rss/articles/CBMi1gJBVV95cUxPQWp3TkRTbWktRGg1ZEpiaDRBV0RLYUlQOTdla1ktT2hENE9TWWQzZ0VJSU5rSTZNVXZFWl95X3k5REtZU3E1R2tuUVhMZC1HS0ZMQ3JPNWVBcXJhMG9scVNjZDBuYTJCVmZ6QVVuaDlrY2Y1M2wxOEIxbUpOMVRYd3ZjQVlyOFpKaExtcnR1Yi1HaEpuUGd1a010ZnlEWWZabU1JMVFtbC15Y2F4b3VRT0ZiY3VrQTNBdUsxdVI1VXluWnJnWW1YOENPMUJYTWJQdHlpRXYtX0gxMmdMM0pIc3ZveTNSZG5jZEtfZVYxNHBvRjZlX3ZYTWRhaDhORURCd0h3UGZRLVBvRzZ1N2lkZC14VkhpaThzNXV2eTJERTdhR0doVzFuOGN1OU5WRzAxdmp6Y1IxdkJDVFNWb3ZLVjF4WHAzandfdGxXVkQ5QnMycndNVVE?oc=5",
-    "primary_url": "",
-    "publisher": "www.marketscreener.com"
   },
   {
     "id": "2026-12-31-1",

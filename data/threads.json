@@ -22,9 +22,9 @@
       },
       {
         "date_key": "2027-01-01",
-        "title": "December gross GST collections rise 24% to over ₹2.16 lakh crore",
+        "title": "December gross GST collections rise 24%",
         "section": "4. Indirect Tax, GST & Customs",
-        "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPMEJPdmxfRFdCRjd4U3J6aFVVc3Zkb3RhOW4ydzlWa0hmcG5rUVo1aFFrYjRXY1Iycng3N1JCLWw5dzd0Z2VDc3Z2ZGFjc0R5ek1SdDh4U1VtT21oVUVYcl9aSTMxUmhPQ3NyTkJUT05tMEhKNUh3U1dnd25PcUZuMXFZdkphdlJwekE1SFV0N2dtZm91S0hIdXBKUGt2M2ZYY1hhWHVwX3Znazk4N2Rn0gGzAUFVX3lxTE9KVDUydERzbmd6MUJUZmRjVU9ZYm1YTXdNSG5qS19MS1FnSWJXaDdMWkJDNTFsVjFvZTBDOTBoOExnY0RFWmh1RlJLd0pXZUZleU4zb3pYY3Qtb0F3S3ppemE1TDFqWUZnTmswWkI3RXBfS21veUU4V1lxVU15TVBrSlpaZHE3a2J4Y1k5Q2xQRlItMldKVV8yeGRZdE8yck9IeElZR2N2RXRiX2REUVB5TURR?oc=5"
+        "url": "https://news.google.com/rss/articles/CBMizwFBVV95cUxQbUI1alZKR2MxTnhpM2xnd2hVTHRVOURQMnFJVEhiVzlPOGhIWjJsUTR3bUVUVHNqaVcxS2h0X2s1OVYxYWNCdk1qM2E3VFlTWmN3Vy1FQzJrSEpBa3RWZ1p1ZHF0Y3ZrY3QyZjNYa2tYeGtOSGtlQ19ILTVzeGV4X1dSTXh5bFMwejlQZ3pLUTZGZm85VTVUQjJFNzdvbnZURVFyRXA4R2VLX1pnMkY2NEdlRXgzeTg3TkxRbWxjekNCMnRIZTlZeFNra0p2V1XSAdQBQVVfeXFMTm81NGFMYy1saWFVN08xZ1JyU1ZqZ2UzclBLTUNGUGwwMDRwQ1NoaHYwTmcxWEhvUnI1dnBLa0V1cHZFZUNvWTA3eUU5OFpfMVZmVHRXTENuakdBcy1VS1E0aWNYb3VUQWhJOFE1U0lZcmk4c3F2TzQwdnhyNWo0QjhxZ2hZV1ZjbENUbnFySkhQeUd1cEVqMGdpeW9PX1A5WmJGWm5kbGVmSkpFR2ZfV19ndDlxNTY5clRrQnNraTFiSGdNX3MxbzR4NkJkRHMxMEI5VkM?oc=5"
       }
     ]
   },
@@ -49,55 +49,28 @@
         "date_key": "2027-01-01",
         "title": "Iran Risk Lifts Oil and US Yields Together, Squeezing Indian Bonds and the Rupee",
         "section": "Spotlight",
-        "url": "https://www.barchart.com/story/news/9495397/dollar-jumps-with-crude-prices-and-t-note-yields"
+        "url": "https://www.rttnews.com/content/marketanalysis.aspx"
       }
     ]
   },
   {
-    "id": "forecasters-split-on-the-rbi-s-end-point-f",
-    "label": "Forecasters split on the RBI's end-point, from 6.25% to 6.5% or higher",
+    "id": "forecasters-disagree-on-where-the-repo-rat",
+    "label": "Forecasters disagree on where the repo rate peaks",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "end",
+      "disagree",
       "forecasters",
-      "higher",
-      "point",
-      "rbi",
-      "split"
+      "peaks",
+      "rate",
+      "repo"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "Forecasters split on the RBI's end-point, from 6.25% to 6.5% or higher",
+        "title": "Forecasters disagree on where the repo rate peaks",
         "section": "1. Macroeconomics (India & Global)",
         "url": "https://economictimes.indiatimes.com/news/economy/finance/india-gdp-growth-may-moderate-to-7-in-2027-as-inflation-eases-to-455-by-december-hsbc-mutual-fund/articleshow/137215655.cms"
-      }
-    ]
-  },
-  {
-    "id": "us-house-prices-post-their-steepest-monthl",
-    "label": "US house prices post their steepest monthly fall since 2011 as the job…",
-    "first_seen": "2027-01-01",
-    "last_seen": "2027-01-01",
-    "tokens": [
-      "fall",
-      "firm",
-      "hold",
-      "house",
-      "job",
-      "monthly",
-      "post",
-      "prices",
-      "since",
-      "steepest"
-    ],
-    "events": [
-      {
-        "date_key": "2027-01-01",
-        "title": "US house prices post their steepest monthly fall since 2011 as the job market holds firm",
-        "section": "1. Macroeconomics (India & Global)",
-        "url": "https://www.troweprice.com/financial-intermediary/ca/en/thinking/articles/global-markets-weekly-update.html"
       }
     ]
   },
@@ -127,53 +100,72 @@
     ]
   },
   {
-    "id": "us-law-bars-chinese-made-cars-for-15-years",
-    "label": "US law bars Chinese-made cars for 15 years",
+    "id": "us-bars-chinese-made-cars-for-15-years",
+    "label": "US bars Chinese-made cars for 15 years",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
       "bars",
       "cars",
       "chinese",
-      "law",
       "made",
       "years"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "US law bars Chinese-made cars for 15 years",
+        "title": "US bars Chinese-made cars for 15 years",
         "section": "1. Macroeconomics (India & Global)",
         "url": "https://www.livemint.com/economy/trump-signs-15-year-chinese-car-ban-how-will-it-affect-billions-in-auto-trade-between-us-and-china-11798737766257.html"
       }
     ]
   },
   {
-    "id": "indian-equities-steady-despite-a-weak-us-c",
-    "label": "Indian equities steady despite a weak US close and higher oil",
+    "id": "drought-contingency-plans-cover-263-distri",
+    "label": "Drought contingency plans cover 263 districts",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "close",
-      "despite",
-      "equities",
-      "higher",
-      "hold",
-      "oil",
-      "weak"
+      "contingency",
+      "cover",
+      "districts",
+      "drought",
+      "plans"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "Indian equities steady despite a weak US close and higher oil",
+        "title": "Drought contingency plans cover 263 districts",
+        "section": "1. Macroeconomics (India & Global)",
+        "url": "https://economictimes.indiatimes.com/news/economy/agriculture/contingency-plans-prepared-for-263-districts-across-15-states-for-el-nino-related-drought-risk-says-agriculture-minister/articleshow/137164667.cms"
+      }
+    ]
+  },
+  {
+    "id": "indian-shares-slip-while-us-equities-end-t",
+    "label": "Indian shares slip while US equities end the year weaker",
+    "first_seen": "2027-01-01",
+    "last_seen": "2027-01-01",
+    "tokens": [
+      "end",
+      "equities",
+      "shares",
+      "slip",
+      "weaker",
+      "while"
+    ],
+    "events": [
+      {
+        "date_key": "2027-01-01",
+        "title": "Indian shares slip while US equities end the year weaker",
         "section": "2. Markets, FII/DII & Corporate Deals",
         "url": ""
       }
     ]
   },
   {
-    "id": "zepto-raises-444-crore-before-its-ipo-at-a",
-    "label": "Zepto raises ₹444 crore before its IPO at a 19% lower valuation",
+    "id": "zepto-raises-444-36-crore-before-its-ipo-a",
+    "label": "Zepto raises ₹444.36 crore before its IPO at a lower valuation",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
@@ -185,57 +177,80 @@
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "Zepto raises ₹444 crore before its IPO at a 19% lower valuation",
+        "title": "Zepto raises ₹444.36 crore before its IPO at a lower valuation",
         "section": "2. Markets, FII/DII & Corporate Deals",
         "url": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxONUpBNG1sVkU2YnlJeTByR2RGSVRCcng3X0dXNHBWQVhlZUZiVUNfUVYzcTQwbGJlSjVCMVVxcHktcm1xZFZ4V29JbS1Ga1R2dzBEb1N6QTRudlQtOE9iNmsxX2xaWDdrTlNwRzMxTVlybWVxNHN5X0ZYXzR4VlpTbngyUXdibkhWX3pJOVZpTDY3VjB3TzV1OTBXbUNNUElGVkRIMFJmLXVTellWYng2dTdwZ0lKTEUya3NGVUg3MVNya21rY2czbi1weGNBaXNmeDJZRzJnTnJNSXBZSkx5N9IB5gFBVV95cUxQWk8tNENMMHc5eXFaWmU5UTB1ak9HNzdxeGhnSWkzVzU0TWpvbEZ3SGpMSVduNEd0VmUtN0pVTUhwdmhkeGhtN1JkNElDVDlSWlZ5VGU0UVp1VWhEZ01JUF81NVNSZG9CQXVSczJGemdVVVRTTUdURVk3Q3JYMUJRT0doMUNwLWhabFFnZWRUb2pwYllRVUg4YmV1MGpBeHdkdHJUazVQTUltSEhnREpBSWtPMkpkdEdEeFp5dGJTLWw0bTVRNkpKR2pGTHIzNW9pdG1MWEpnZFFsc2VxUG4xa2ZvcGFVUQ?oc=5"
       }
     ]
   },
   {
-    "id": "2026-gains-lay-outside-the-nifty-while-mos",
-    "label": "2026 gains lay outside the Nifty, while most SME listings lost ground",
-    "first_seen": "2027-01-01",
-    "last_seen": "2027-01-01",
-    "tokens": [
-      "gains",
-      "ground",
-      "lay",
-      "listings",
-      "lost",
-      "most",
-      "nifty",
-      "outside",
-      "sme",
-      "while"
-    ],
-    "events": [
-      {
-        "date_key": "2027-01-01",
-        "title": "2026 gains lay outside the Nifty, while most SME listings lost ground",
-        "section": "2. Markets, FII/DII & Corporate Deals",
-        "url": "https://www.livemint.com/market/stock-market-news/nse-market-cap-rises-by-6-to-rs-501-lakh-crore-in-2026-despite-niftys-3-fall-key-highlights-11798781285337.html"
-      }
-    ]
-  },
-  {
-    "id": "gold-s-fall-triggers-margin-calls-on-gold-",
-    "label": "Gold's fall triggers margin calls on gold loans",
+    "id": "falling-gold-prices-trigger-margin-calls-o",
+    "label": "Falling gold prices trigger margin calls on gold loans",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
       "calls",
-      "fall",
+      "falling",
       "gold",
       "loans",
       "margin",
-      "triggers"
+      "prices",
+      "trigger"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "Gold's fall triggers margin calls on gold loans",
+        "title": "Falling gold prices trigger margin calls on gold loans",
         "section": "2. Markets, FII/DII & Corporate Deals",
         "url": "https://www.livemint.com/economy/gold-prices-set-for-biggest-slump-since-2013-gold-loan-borrowers-face-margin-calls-could-you-lose-pledged-jewellery-11798688633593.html"
+      }
+    ]
+  },
+  {
+    "id": "itat-jaipur-a-higher-authority-s-approval-",
+    "label": "ITAT Jaipur: a higher authority's approval cannot save a reassessment",
+    "first_seen": "2027-01-01",
+    "last_seen": "2027-01-01",
+    "tokens": [
+      "approval",
+      "authority",
+      "cannot",
+      "higher",
+      "itat",
+      "jaipur",
+      "reassessment",
+      "save"
+    ],
+    "events": [
+      {
+        "date_key": "2027-01-01",
+        "title": "ITAT Jaipur: a higher authority's approval cannot save a reassessment",
+        "section": "3. Direct Tax & Litigation",
+        "url": "https://taxguru.in/income-tax/higher-authoritys-approval-cannot-cure-invalid-reassessment-section-148-itat-jaipur.html"
+      }
+    ]
+  },
+  {
+    "id": "gujarat-high-court-a-portal-alert-alone-ca",
+    "label": "Gujarat High Court: a portal alert alone cannot reopen an assessment",
+    "first_seen": "2027-01-01",
+    "last_seen": "2027-01-01",
+    "tokens": [
+      "alert",
+      "alone",
+      "assessment",
+      "cannot",
+      "court",
+      "gujarat",
+      "portal",
+      "reopen"
+    ],
+    "events": [
+      {
+        "date_key": "2027-01-01",
+        "title": "Gujarat High Court: a portal alert alone cannot reopen an assessment",
+        "section": "3. Direct Tax & Litigation",
+        "url": "https://www.livelawbiz.com/income-tax/income-tax-reassessment-cannot-be-based-solely-on-unverified-insight-portal-data-564411"
       }
     ]
   },
@@ -264,285 +279,227 @@
     ]
   },
   {
-    "id": "itat-bangalore-section-292bc-does-not-cure",
-    "label": "ITAT Bangalore: Section 292BC does not cure approval by the wrong…",
+    "id": "revised-return-window-now-runs-to-31-march",
+    "label": "Revised-return window now runs to 31 March 2027",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "292bc",
-      "approval",
-      "authority",
-      "bangalore",
-      "cure",
-      "does",
-      "itat",
-      "not",
-      "section",
-      "wrong"
-    ],
-    "events": [
-      {
-        "date_key": "2027-01-01",
-        "title": "ITAT Bangalore: Section 292BC does not cure approval by the wrong authority",
-        "section": "3. Direct Tax & Litigation",
-        "url": "https://taxguru.in/income-tax/section-292bc-cannot-cure-reassessment-approval-jurisdictional-defects-itat-bangalore.html"
-      }
-    ]
-  },
-  {
-    "id": "gujarat-high-court-an-insight-portal-flag-",
-    "label": "Gujarat High Court: an Insight Portal flag alone cannot support…",
-    "first_seen": "2027-01-01",
-    "last_seen": "2027-01-01",
-    "tokens": [
-      "alone",
-      "cannot",
-      "court",
-      "flag",
-      "gujarat",
-      "insight",
-      "portal",
-      "reassessment",
-      "support"
-    ],
-    "events": [
-      {
-        "date_key": "2027-01-01",
-        "title": "Gujarat High Court: an Insight Portal flag alone cannot support reassessment",
-        "section": "3. Direct Tax & Litigation",
-        "url": "https://www.livelawbiz.com/income-tax/income-tax-reassessment-cannot-be-based-solely-on-unverified-insight-portal-data-564411"
-      }
-    ]
-  },
-  {
-    "id": "revised-return-deadline-moves-to-31-march-",
-    "label": "Revised-return deadline moves to 31 March 2027",
-    "first_seen": "2027-01-01",
-    "last_seen": "2027-01-01",
-    "tokens": [
-      "deadline",
       "march",
-      "moves",
+      "now",
       "return",
-      "revised"
+      "revised",
+      "runs",
+      "window"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "Revised-return deadline moves to 31 March 2027",
+        "title": "Revised-return window now runs to 31 March 2027",
         "section": "3. Direct Tax & Litigation",
         "url": "https://news.google.com/rss/articles/CBMi3ANBVV95cUxPY3hid1NBLUlfWDBUd054TV9MTG1acDdPd3BVblVUd01fR1lkSE1lWFdZNXlYVGdLWDVXbFJJYU9BRFQ5NGl6YkVtd19kbm4yclhNRzJVUVBBVXY5NnQwWTMzdTAtYjFCT3ZyTzYwMmhwdDRHakZJakNXSXNQOVNDMVhLZGM2OUJDWWItd3lGQ3lhbUl6djBhdGQxS0Rob2c1THJwQUV0a1lBX2Nxb0o2V0hYWkFRMTRFd1lGQzd6anZVRmMyaWp5c0VlQXZ6aGYtSFdyT085Zk1ZU25QT01NM0FlS3I2MTA0YU9yT2ZvOVQyS1FfVFRtMFN4cmtDYjRvUEZodHlvNC01SzFKekgzcTFDTEZ0cEpnQzhhbEFQRVZkUGZNZTVseGpReDdrdmp6dWFhbmhELVBOUVNHeWlhNDdGd3ZiSFJEYVJPc1FTc1M2U2FxNUUwNFpGQWVPMVE2VTNvYUJEa0Q2UnB3WE85U182UC00aFRVd3JMU290Ym5mUUpTeVd4ckNnckhvRmJfQTZsMGRwc2IzMENxc0x1c1R0UTBJU1NiVHhMMEh1aVZPOWstYW1fVEdQMjJBOWhRRHV6cFFkSmFyNmhMLXBWc21pMGpwQzg3UldVY9IB4gNBVV95cUxQc2laTjllU19TZDBLbXhWSHB4Y1NfR0wtaC1RSjY1QkVTdjhnTnU1TndKTEdGMi0tdTA4M193T2ZPUjAyR1pxQ29Kd0x5UTlCUlljem9QVnhvUmp4Qk02RVhRSjhMaGtncFgySGRSbTIyLTBiZ0ZNZjlHaW1jOGo3OU9lUXVDZlNaTXJ2ckJKYk04aTJveUJvUlBoT2hQd0RHY3VLemdIeGlBNGJhQ1BvVWRpN2ZUZmxjbFpTd1dkRklYQklkRlNXanpjZzhOWnhzUEFqVXBBS21VbVNqRm0xMkpId3ppaXV5M3NXTTgwODkweHo2Qmg1NFJwQ3VGZERHNU56R0swOU1XNVRxMEdxTmRZNFlLWWZWQUFlYlJfM2tWamVzSVBGemF2N0lxS3lLOWY0TEJ3cGY2YnEzVGVZWF9QNTR6ZVZuNTFLMzFreG8xQUFLNUdsaEg1N1FjN3UydklqZG9xZmNDckx0d01hSEFOMmFlWVVHTl9FUXpkUHVrOTQ5elpCcjhiMTkxRDFHd245QTdrQWlPNGFTUjd4aGpGSmhDZll1S0EwVGhwWEN0d0xXRm5XWTB4STdFTW9YejNwMnhhUFBBV29lZ3BrNEt1ZHl4X0ltdDVEZk9ZM011UQ?oc=5"
       }
     ]
   },
   {
-    "id": "tariff-cuts-from-1-january-extend-beyond-t",
-    "label": "Tariff cuts from 1 January extend beyond the UK to Australia and New…",
+    "id": "gst-amendment-acts-become-law-redrawing-pl",
+    "label": "GST amendment Acts become law, redrawing platform liability",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "australia",
-      "beyond",
-      "cut",
-      "extend",
-      "tariff",
-      "zealand"
+      "acts",
+      "amendment",
+      "become",
+      "gst",
+      "law",
+      "liability",
+      "platform",
+      "redrawing"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "Tariff cuts from 1 January extend beyond the UK to Australia and New Zealand",
+        "title": "GST amendment Acts become law, redrawing platform liability",
+        "section": "4. Indirect Tax, GST & Customs",
+        "url": "https://taxguru.in/goods-and-service-tax/central-goods-services-tax-amendment-act-2026-key-gst-amendments.html"
+      }
+    ]
+  },
+  {
+    "id": "new-year-duty-cuts-extend-beyond-the-uk-ag",
+    "label": "New-year duty cuts extend beyond the UK agreement",
+    "first_seen": "2027-01-01",
+    "last_seen": "2027-01-01",
+    "tokens": [
+      "agreement",
+      "beyond",
+      "cut",
+      "duty",
+      "extend"
+    ],
+    "events": [
+      {
+        "date_key": "2027-01-01",
+        "title": "New-year duty cuts extend beyond the UK agreement",
         "section": "4. Indirect Tax, GST & Customs",
         "url": "https://www.livemint.com/economy/scheduled-tariff-concessions-under-uk-australia-and-nz-trade-pacts-take-effect-from-january-1-alcohol-cars-in-focus-11798728180475.html"
       }
     ]
   },
   {
-    "id": "supreme-court-allows-appeals-on-adding-roy",
-    "label": "Supreme Court allows appeals on adding royalty to import value",
+    "id": "cotton-import-duty-exemption-extended-to-3",
+    "label": "Cotton import duty exemption extended to 30 June 2027",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "adding",
-      "allows",
-      "appeals",
-      "court",
+      "cotton",
+      "duty",
+      "exemption",
+      "extended",
       "import",
-      "royalty",
-      "supreme",
-      "value"
+      "june"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "Supreme Court allows appeals on adding royalty to import value",
+        "title": "Cotton import duty exemption extended to 30 June 2027",
         "section": "4. Indirect Tax, GST & Customs",
-        "url": "https://news.google.com/rss/articles/CBMi8gFBVV95cUxPdTlHR1ZsSEEyaUljTTVEN2tHVllPUlJreng5QzRQSHYxZUdIYm4tSDU1WTEtaDJscG1MaF9MWldNb1N1R2w0alVweTN3ajAyYkV5TzB6TW94cDktaXdNSktFZTZDVkFDREZLeVNjak5JRV9FY2tHcUVDVTdoSU5MSmVjT0xvWVZaSUFRV3VvUVg3RUQza0NEYXV1LW44M01yN3Ywb0phZVYxdl9BNTBaMlNMR3ZCWnZ0dWw3Qzh3MnZaWFFkSmFLZEdwQ05wY2luU3ZqV0pYUzdmRUo1RFZHOVR2dW9oSFQtSXM2QWNKVktzZw?oc=5"
+        "url": "https://taxguru.in/custom-duty/customs-duty-exemption-cotton-imports-extended-30-june-2027.html"
       }
     ]
   },
   {
-    "id": "bombay-high-court-upholds-gst-circulars-on",
-    "label": "Bombay High Court upholds GST circulars on credit reversal for exempt…",
-    "first_seen": "2027-01-01",
-    "last_seen": "2027-01-01",
-    "tokens": [
-      "bombay",
-      "circular",
-      "court",
-      "credit",
-      "exempt",
-      "gst",
-      "reversal",
-      "supplies",
-      "upholds"
-    ],
-    "events": [
-      {
-        "date_key": "2027-01-01",
-        "title": "Bombay High Court upholds GST circulars on credit reversal for exempt supplies",
-        "section": "4. Indirect Tax, GST & Customs",
-        "url": "https://lawtext.in/judgement.php?bid=45674"
-      }
-    ]
-  },
-  {
-    "id": "fast-track-mergers-average-37-days-mca-rev",
-    "label": "Fast-track mergers average 37 days, MCA review shows",
+    "id": "fast-track-mergers-are-being-cleared-in-37",
+    "label": "Fast-track mergers are being cleared in 37 days on average",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
       "average",
+      "cleared",
       "days",
       "fast",
-      "mca",
       "mergers",
-      "shows",
       "track"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "Fast-track mergers average 37 days, MCA review shows",
+        "title": "Fast-track mergers are being cleared in 37 days on average",
         "section": "5. Corporate Law, SEBI, IBC & FEMA",
         "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2357617&lang=1&reg=3"
       }
     ]
   },
   {
-    "id": "ibc-has-rescued-4-356-companies-but-fewer-",
-    "label": "IBC has rescued 4,356 companies, but fewer than half through…",
+    "id": "corporate-laws-amendment-bill-is-still-pen",
+    "label": "Corporate Laws (Amendment) Bill is still pending after the committee…",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "companies",
-      "fewer",
-      "half",
-      "ibc",
-      "plans",
-      "rescued",
-      "resolution",
-      "than",
-      "through"
+      "amendment",
+      "bill",
+      "committee",
+      "corporate",
+      "laws",
+      "pending",
+      "still"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "IBC has rescued 4,356 companies, but fewer than half through resolution plans",
+        "title": "Corporate Laws (Amendment) Bill is still pending after the committee report",
         "section": "5. Corporate Law, SEBI, IBC & FEMA",
         "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2357617&lang=1&reg=3"
       }
     ]
   },
   {
-    "id": "hedging-costs-make-overseas-borrowing-dear",
-    "label": "Hedging costs make overseas borrowing dearer than domestic funds for…",
+    "id": "insurance-regulator-to-consult-on-policy-w",
+    "label": "Insurance regulator to consult on policy wording, claims and grievances",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "borrowing",
-      "costs",
-      "dearer",
-      "domestic",
-      "funds",
-      "hedging",
-      "lender",
-      "make",
-      "one",
-      "overseas",
-      "than"
+      "claims",
+      "consult",
+      "grievances",
+      "insurance",
+      "regulator",
+      "wording"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "Hedging costs make overseas borrowing dearer than domestic funds for one lender",
+        "title": "Insurance regulator to consult on policy wording, claims and grievances",
         "section": "5. Corporate Law, SEBI, IBC & FEMA",
-        "url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxPVWVyWHQ4UllETzV0b2dpNnNlcDlOYk9iQ2JGTkpXdXY5ZXdMenI3NHpQTWZBaWE5Z1dUdUlHOThLYUt4QXVEWW5Eb2ZoUkVxMFlXM2VibDVuNDduMkIxUG95QzY0eUMtZGxRc0Vfc2M2Nlo0a3U5aU5fLXVCQzhEN3NCR1VNeVdOZGJFT2QwZWZvM1ZlZ0pOUU1LRzYxbk9JQVNsc3pNcmZwSnQ0Tll1QnRXWktHdHBONGRNckVvNF9SOVlOZUU1VVhnSXZlZl9rTzlBYTdPTHc2V1d0UUtfd3hfQXhzMk1XUUxR0gHwAUFVX3lxTE9rSkRYWTAwN0FIbXRabFptVHN0Q1VvaUhrLUJlUndBXzB0TmZsdzQzc3pMOXI1NFE3Y0MzUmo3WU5LT0hqbDhtQk9EQ0RvTDdOLTl0RWtUQ3ctd1drT0kwSFIyWUZpZ0tTN24zRHh3NWRoeUl2REd1a05RWEZqQS1mcHYySm1xTk1WMEJ0OFh4ME43RzFWVG93TS1qTlVZalcxSXFGS3RZTUZJTnoxeUlYYWVjTXBCZDhONnhhREc3NW1OQms2UEpTZUtLd0w0NjdHM2NLUllPZ24zUEdhVnQxb1A0MHcyR2VqSVk5TlpmXw?oc=5"
+        "url": "https://taxguru.in/corporate-law/irdai-proposes-major-reforms-insurance-products-claims-settlement-grievance-redressal.html"
       }
     ]
   },
   {
-    "id": "over-300-japanese-companies-to-report-oper",
-    "label": "Over 300 Japanese companies to report operating profit under new rules",
+    "id": "ind-as-118-may-affect-covenants-and-pay-ta",
+    "label": "Ind AS 118 may affect covenants and pay targets as well as presentation",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "companies",
-      "japanese",
-      "operating",
-      "profit"
+      "affect",
+      "covenants",
+      "indas",
+      "pay",
+      "presentation",
+      "targets",
+      "well"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "Over 300 Japanese companies to report operating profit under new rules",
-        "section": "6. Accounting, Audit & ESG Reporting",
-        "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOVk1yblYzZnVpMkwyWG9jenVheEZlQkhKSXF6VUw2RHFUV3A3VjhiSzBnWl9uTzdoNTdfV2FSaEZSVGJSUkYzRjM5WmpRRGdTQmZkNE51OGhBOGdLRlM1VFg0aGlDZVM4UTNab0x4S0pJUE5FNElETGtFMzRnV0pZZGIxYWxhTlVmUDkzaXAtVGhhdTNXZm9ERWZtRVdILUlUWFBvOW5JVmpEejRxX1Zz?oc=5"
-      }
-    ]
-  },
-  {
-    "id": "wider-brsr-coverage-is-among-the-reporting",
-    "label": "Wider BRSR coverage is among the reporting changes due in 2027",
-    "first_seen": "2027-01-01",
-    "last_seen": "2027-01-01",
-    "tokens": [
-      "among",
-      "brsr",
-      "changes",
-      "coverage",
-      "due",
-      "reporting",
-      "wider"
-    ],
-    "events": [
-      {
-        "date_key": "2027-01-01",
-        "title": "Wider BRSR coverage is among the reporting changes due in 2027",
+        "title": "Ind AS 118 may affect covenants and pay targets as well as presentation",
         "section": "6. Accounting, Audit & ESG Reporting",
         "url": "https://cfo.economictimes.indiatimes.com/news/governance-risk-compliance/dpdp-gst-ind-as-118-cfos-see-high-compliance-costs-and-ops-hurdles-in-2027/137163354"
       }
     ]
   },
   {
-    "id": "office-reits-face-a-harder-2027-says-bagma",
-    "label": "Office REITs face a harder 2027, says Bagmane REIT's CFO",
+    "id": "office-reits-face-a-tougher-2027-as-rates-",
+    "label": "Office REITs face a tougher 2027 as rates rise and supply grows",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "bagmane",
-      "cfo",
       "face",
-      "harder",
+      "grows",
       "office",
-      "reit"
+      "rate",
+      "reit",
+      "rise",
+      "supply",
+      "tougher"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "Office REITs face a harder 2027, says Bagmane REIT's CFO",
+        "title": "Office REITs face a tougher 2027 as rates rise and supply grows",
         "section": "7. Real Estate, REITs & Infrastructure",
         "url": "https://www.moneycontrol.com/news/business/real-estate/india-s-office-reits-face-tougher-growth-test-in-2027-as-rising-rates-ai-reshape-leasing-dynamics-14114645.html"
+      }
+    ]
+  },
+  {
+    "id": "gstat-delhi-drops-a-31-19-lakh-profiteerin",
+    "label": "GSTAT Delhi drops a ₹31.19 lakh profiteering demand against a developer",
+    "first_seen": "2027-01-01",
+    "last_seen": "2027-01-01",
+    "tokens": [
+      "against",
+      "delhi",
+      "demand",
+      "developer",
+      "gstat",
+      "profiteering"
+    ],
+    "events": [
+      {
+        "date_key": "2027-01-01",
+        "title": "GSTAT Delhi drops a ₹31.19 lakh profiteering demand against a developer",
+        "section": "7. Real Estate, REITs & Infrastructure",
+        "url": "https://taxguru.in/goods-and-service-tax/gstat-delhi-drops-rs-31-19-lakh-profiteering-demand-verified-itc-reversal.html"
       }
     ]
   },
