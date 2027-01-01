@@ -63,7 +63,7 @@
               </svg>
             </button>
             <label class="visually-hidden" for="archive-select">Archive date</label>
-            <select id="archive-select" class="ctrl-select" title="Archive (last 60 days)"></select>
+            <select id="archive-select" class="ctrl-select" title="Archive"></select>
             <button
               id="archive-next"
               type="button"
@@ -194,9 +194,19 @@
         </p>
       </div>
 
+      <p id="edition-note" class="edition-note" role="note" hidden></p>
+
       <article id="issue-article" class="article" aria-label="Daily briefing">
         <p class="loading-state">Loading edition…</p>
       </article>
+
+      <details id="checks-drawer" class="sources-drawer" hidden>
+        <summary class="sources-summary">
+          <span>Figures to Double-Check</span>
+          <span id="checks-count" class="sources-count">0</span>
+        </summary>
+        <ul id="checks-list" class="sources-list"></ul>
+      </details>
 
       <details id="sources-drawer" class="sources-drawer" hidden>
         <summary class="sources-summary">
@@ -208,7 +218,7 @@
 
       <details id="library-drawer" class="sources-drawer library-drawer" hidden>
         <summary class="sources-summary">
-          <span>Regulatory &amp; Case-Law Library</span>
+          <span>Tax, Law &amp; Accounting Library</span>
           <span id="library-count" class="sources-count">Browse</span>
         </summary>
         <div class="library-panel">
