@@ -458,6 +458,12 @@ article a:hover,
 .board .month {
   color: var(--muted);
 }
+.on-day {
+  margin-left: 6px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
 .board .sub {
   display: none;
 }

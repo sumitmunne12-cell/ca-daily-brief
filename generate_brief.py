@@ -870,7 +870,7 @@ def parse_yahoo_chart_payload(
         else None
     )
 
-    # Last 30 sessions ending at the current price; the reader draws these as trend lines.
+    # Up to 30 sessions ending at the current price (one month of history gives about 22); the reader draws these as trend lines.
     series = [round(b[2], 2) for b in dedup_bars if b[0] < quote_date][-29:] + [round(price_raw, 2)]
 
     is_yield = item.get("suffix") == "%"

@@ -402,8 +402,9 @@
     const flowRow = (f) => {
       const key = /fii|fpi/i.test(f.category) ? "FII" : "DII";
       const r = flowReg[key];
+      const day = String(f.date || "").replace(/^(\d{1,2})-(\w{3})-\d{4}$/, "$1 $2");
       const run = r && r.days >= 2 ? `${Math.min(5, r.days)} days ${crore(Number(r.net_5d_cr || 0))}` : "";
-      return `<tr title="${escapeHtml(f.date || "")}"><th scope="row">${key} net</th><td class="last">${escapeHtml(crore(Number(f.net_cr || 0)))}</td><td colspan="${hasMonth ? 3 : 2}">${escapeHtml(run)}</td></tr>`;
+      return `<tr title="${escapeHtml(f.date || "")}"><th scope="row">${key} net${day ? `<span class="on-day">${escapeHtml(day)}</span>` : ""}</th><td class="last">${escapeHtml(crore(Number(f.net_cr || 0)))}</td><td colspan="${hasMonth ? 3 : 2}">${escapeHtml(run)}</td></tr>`;
     };
 
     const india = INDIA_IDS.map((id) => pulse.find((m) => m.id === id)).filter(Boolean);
@@ -413,9 +414,9 @@
 
     const nifty = pulse.find((m) => m.id === "nifty");
     const when = nifty?.as_of ? `Nifty ${nifty.session === "live" ? "live at" : "as of"} ${nifty.as_of.replace(/^(\d{2} \w{3}) \d{4}, (.+)$/, "$2, $1")}. ` : "";
-    const key = hasSeries ? "Lines cover the last 30 sessions; a red dot marks a new high or low." : "The dot shows today's level within the last seven sessions; red means it is at the edge.";
+    const key = hasSeries ? "Lines cover the past month; a red dot marks a one-month high or low." : "The dot shows today's level within the last seven sessions; red means it is at the edge.";
 
-    return `<div class="board"><table><caption class="visually-hidden">Market snapshot</caption><thead><tr><th scope="col"><span class="visually-hidden">Market</span></th><th scope="col">Last</th><th scope="col">Day</th>${hasMonth ? '<th scope="col" class="month">30 days</th>' : ""}<th scope="col" class="shape">${hasSeries ? "Trend" : "Range"}</th></tr></thead><tbody>${group("India", india.map(quoteRow).join("") + flows.map(flowRow).join(""))}${group("Global", global.map(quoteRow).join(""))}</tbody></table><p class="board-note">${escapeHtml(when + key)}</p></div>`;
+    return `<div class="board"><table><caption class="visually-hidden">Market snapshot</caption><thead><tr><th scope="col"><span class="visually-hidden">Market</span></th><th scope="col">Last</th><th scope="col">Day</th>${hasMonth ? '<th scope="col" class="month">30 days</th>' : ""}<th scope="col" class="shape">${hasSeries ? "Trend" : "Range"}</th></tr></thead><tbody>${group("India", india.map(quoteRow).join("") + [...flows].sort((a, b) => String(b.category).localeCompare(String(a.category))).map(flowRow).join(""))}${group("Global", global.map(quoteRow).join(""))}</tbody></table><p class="board-note">${escapeHtml(when + key)}</p></div>`;
   }
 
   /* ---------------- Markdown Renderers ---------------- */
