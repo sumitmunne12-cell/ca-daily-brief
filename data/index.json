@@ -1,5 +1,13 @@
 [
   {
+    "date_key": "2027-01-01",
+    "date_label": "Friday, 01 January 2027",
+    "generated_at": "01 Jan 2027, 12:30 PM IST",
+    "word_count": 5224,
+    "spotlight_title": "FOMC Minutes and Oil Shock Trigger Global Rate Reset as US Yields Reach 5.20%",
+    "is_sample": false
+  },
+  {
     "date_key": "2026-12-31",
     "date_label": "Thursday, 31 December 2026",
     "generated_at": "31 Dec 2026, 05:26 PM IST",
