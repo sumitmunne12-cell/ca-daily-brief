@@ -95,7 +95,6 @@
   });
 
   /* ---------------- Sticky offset ---------------- */
-  const narrowMQ = window.matchMedia("(max-width: 1080px)");
   function syncOffsets() {
     document.documentElement.style.setProperty("--nav-h", `${el.navWrap?.offsetHeight || 0}px`);
   }
@@ -702,6 +701,15 @@
     buildNav(nav);
   }
 
+  /* Moves only the link strip. scrollIntoView() would also scroll the page under the reader. */
+  function revealNavLink(link) {
+    const strip = el.pillarNav;
+    const left = link.offsetLeft - strip.offsetLeft;
+    if (left < strip.scrollLeft + 32 || left + link.offsetWidth > strip.scrollLeft + strip.clientWidth - 48) {
+      strip.scrollTo({ left: left - 32 });
+    }
+  }
+
   function buildNav(items) {
     el.pillarNav.innerHTML = items
       .map((n, i) => `<a href="#${n.id}"${i === 0 ? ' aria-current="true"' : ""}>${escapeHtml(n.label)}</a>`)
@@ -722,7 +730,7 @@
         const cur = el.pillarNav.querySelector("a:target-current");
         if (!cur) return;
         links.forEach((l) => l.setAttribute("aria-current", l === cur ? "true" : "false"));
-        if (narrowMQ.matches) cur.scrollIntoView({ behavior: "auto", inline: "nearest", block: "nearest" });
+        revealNavLink(cur);
       };
       // The browser updates :target-current in the frame after scrolling ends
       scrollEndHandler = () => requestAnimationFrame(() => requestAnimationFrame(mark));
@@ -741,7 +749,7 @@
             const on = l.getAttribute("href") === href;
             l.classList.toggle("target-current", on);
             l.setAttribute("aria-current", on ? "true" : "false");
-            if (on && narrowMQ.matches && l.scrollIntoView) l.scrollIntoView({ behavior: "auto", inline: "nearest", block: "nearest" });
+            if (on) revealNavLink(l);
           });
         });
       },

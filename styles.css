@@ -546,6 +546,12 @@ article a:hover,
   color: var(--ink-2);
   font-size: 0.9375rem;
 }
+/* Thumb-sized target without moving the text */
+.ledger-pillar a {
+  display: inline-block;
+  margin-block: -11px;
+  padding-block: 11px;
+}
 .ledger-dev {
   font-size: 1.25rem;
   font-weight: 600;
@@ -919,6 +925,26 @@ blockquote {
   }
   .board .shape {
     padding-left: 10px;
+  }
+}
+
+@media (max-width: 340px) {
+  .wordmark {
+    font-size: 1rem;
+  }
+  .archive-nav .ctrl-select {
+    padding-inline: 2px;
+    font-size: 0.875rem;
+  }
+  .board table {
+    font-size: 0.875rem;
+  }
+  .board .last {
+    font-size: 0.9375rem;
+  }
+  .board th,
+  .board td {
+    padding-left: 6px;
   }
 }
 
