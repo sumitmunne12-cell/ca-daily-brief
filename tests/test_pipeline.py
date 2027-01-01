@@ -177,6 +177,21 @@ class Listings(unittest.TestCase):
         self.assertEqual(len(got), 3)
         self.assertIn("Supreme Court", got[0]["title"])
 
+    def test_rule_changes_are_checked_first(self):
+        for title in ("CBDT amends Income-tax Rules to exempt pre-2017 investments", "GAAR not to apply to older investments", "MCA notifies Companies (Accounts) Amendment Rules"):
+            self.assertTrue(g.MUST_COVER_PAT.search(title), title)
+        for title in ("CBDT chairman takes charge", "MCA Recruitment 2026: 18 posts", "How to read Rule 37BA"):
+            self.assertFalse(g.MUST_COVER_PAT.search(title), title)
+
+    def test_refused_feed_falls_back_to_news_search(self):
+        rss = b"<rss><channel><item><title>ITAT Delhi on Section 69A - TaxGuru</title><link>https://news.google.com/x</link></item></channel></rss>"
+        refused = mock.Mock(status_code=415, raise_for_status=mock.Mock(side_effect=g.requests.HTTPError("415")))
+        feed = next(f for f in g.RSS_FEEDS if f["url"] == "https://taxguru.in/feed/")
+        with mock.patch.object(g.requests, "get", side_effect=lambda url, **k: refused if "taxguru.in/feed" in url else mock.Mock(status_code=200, content=rss, url=url)), \
+             mock.patch.object(g.time, "sleep"):
+            got = g._fetch_single_feed(0, feed)
+        self.assertEqual(len(got["items"]), 1)
+
     def test_old_weighty_entries_do_not_crowd_out_fresh_ones(self):
         import email.utils, time
         def entry(title, days):

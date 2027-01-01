@@ -202,10 +202,10 @@ RSS_FEEDS: list[dict[str, Any]] = [
     {"name": "US Federal Reserve Press Releases", "publisher": "Federal Reserve", "pillar": "official", "url": "https://www.federalreserve.gov/feeds/press_all.xml", "fallback_url": "https://news.google.com/rss/search?q=site:federalreserve.gov+press+release+when:7d&hl=en-US&gl=US&ceid=US:en", "region": "US", "group": "A", "limit": 10},
     {"name": "European Central Bank", "publisher": "ECB", "pillar": "macro", "url": "https://www.ecb.europa.eu/rss/press.html", "region": "Euro area", "group": "A", "limit": 6},
     # Indian tax, legal and financial press
-    {"name": "TaxGuru (Tax, GST, MCA, ITAT)", "publisher": "TaxGuru", "pillar": "direct_tax", "url": "https://taxguru.in/feed/", "region": "India", "group": "B", "limit": 16},
+    {"name": "TaxGuru (Tax, GST, MCA, ITAT)", "publisher": "TaxGuru", "pillar": "direct_tax", "url": "https://taxguru.in/feed/", "fallback_url": "https://news.google.com/rss/search?q=site:taxguru.in+when:2d&hl=en-IN&gl=IN&ceid=IN:en", "region": "India", "group": "B", "limit": 16},
     {"name": "A2Z Taxcorp (GST & Customs)", "publisher": "A2Z Taxcorp", "pillar": "indirect_tax", "url": "https://a2ztaxcorp.net/feed/", "region": "India", "group": "B", "limit": 8},
     {"name": "LiveLaw (Tax & Commercial)", "publisher": "LiveLaw", "pillar": "direct_tax", "url": "https://www.livelaw.in/google_feeds.xml", "require": r"\b(tax|GST|customs|CESTAT|ITAT|excise|IBC|insolvency|NCLA?T|SEBI|arbitra|company|companies|FEMA|PMLA|SARFAESI|RERA)", "region": "India", "group": "B", "limit": 10},
-    {"name": "IBC Laws (Insolvency & Company Law)", "publisher": "IBC Laws", "pillar": "corporate_law", "url": "https://ibclaw.in/feed/", "region": "India", "group": "B", "limit": 8},
+    {"name": "IBC Laws (Insolvency & Company Law)", "publisher": "IBC Laws", "pillar": "corporate_law", "url": "https://ibclaw.in/feed/", "fallback_url": "https://news.google.com/rss/search?q=site:ibclaw.in+when:2d&hl=en-IN&gl=IN&ceid=IN:en", "region": "India", "group": "B", "limit": 8},
     {"name": "Economic Times Economy", "publisher": "Economic Times", "pillar": "macro", "url": "https://economictimes.indiatimes.com/news/economy/rssfeeds/1373380680.cms", "region": "India", "group": "A", "limit": 12},
     {"name": "The Hindu Economy", "publisher": "The Hindu", "pillar": "macro", "url": "https://www.thehindu.com/business/Economy/feeder/default.rss", "region": "India", "group": "A", "limit": 10},
     {"name": "Mint Economy", "publisher": "Mint", "pillar": "macro", "url": "https://www.livemint.com/rss/economy", "region": "India", "group": "A", "limit": 10},
@@ -1708,11 +1708,15 @@ def _format_item(item: dict[str, Any]) -> str:
     return f"- {sid}{item['publisher']} | {item['published']} | {item['title']}{summary}"
 
 
-MUST_COVER_PAT = re.compile(r"supreme court|receives? (?:the )?(?:presidential |president.s )?assent|ordinance promulgated", re.IGNORECASE)
+MUST_COVER_PAT = re.compile(
+    r"supreme court|receives? (?:the )?(?:presidential |president.s )?assent|ordinance promulgated|\bGAAR\b|"
+    r"\b(?:CBDT|CBIC|MCA|government|govt|centre)\b.{0,40}\b(?:amends?|notif(?:y|ies|ied))\b.{0,60}\b(?:rules?|act|regulations)\b",
+    re.IGNORECASE,
+)
 
 
-def must_cover(feed_sections: list[dict[str, Any]], group_letter: str = "", limit: int = 5) -> list[dict[str, Any]]:
-    """New Supreme Court rulings and Acts in the tax and law feeds. The general instruction alone let one slip."""
+def must_cover(feed_sections: list[dict[str, Any]], group_letter: str = "", limit: int = 7) -> list[dict[str, Any]]:
+    """New Supreme Court rulings, Acts and rule changes in the tax and law feeds. The general instruction alone let one slip."""
     found = [
         it for sec in feed_sections if sec.get("pillar") in LAW_PILLARS for it in sec["items"]
         if MUST_COVER_PAT.search(it["title"]) and it.get("source_id")
@@ -1727,7 +1731,7 @@ def format_must_cover(feed_sections: list[dict[str, Any]], group_letter: str) ->
         return ""
     return (
         "\n## Check Each of These First\n"
-        "Each may report a new Supreme Court ruling or a new Act. Give each one that does a full item, ahead of any "
+        "Each may report a new Supreme Court ruling, a new Act or a change to tax or company rules. Give each one that does a full item, ahead of any "
         "High Court or tribunal item. Skip one only if it is commentary, an old ruling or already covered.\n"
         + "\n".join(f"- [{it['source_id']}] {it['title']}" for it in rows) + "\n"
     )
@@ -2049,7 +2053,7 @@ Length: **at most 1,450 words**, so choose few items and keep each under about 1
 A Markdown table: | Pillar | Development | Key Metric / Date | Takeaway |
 One row each for Direct Tax & Litigation, Indirect Tax & GST, Corporate Law & SEBI, Accounting & ESG, Real Estate & Infra, each matching an item below. Omit a row if that pillar has nothing material.
 
-**0–3 items per section and at most 9 in all**, most important first. A single-bench order belongs in the Radar unless its principle matters widely. Accounting & ESG is for financial reporting, audit and sustainability disclosure only.
+**0–3 items per section and at most 9 in all**, most important first: changes to law or rules, then the Supreme Court, High Courts and tribunals. A single-bench order belongs in the Radar unless its principle matters widely. Accounting & ESG is for financial reporting, audit and sustainability disclosure only.
 
 ## 4. Direct Tax & Litigation
 ## 5. Indirect Tax, GST & Customs
@@ -3034,7 +3038,7 @@ def verify_brief_integrity(
                 continue
             checked += 1
             printed = extract_quantities(re.sub(r"[^\d.,]", "", claim[3]).strip(".,"))
-            if _supported(claim, cited if scope else corpus) or (bare and printed and _supported(printed[0], bare)):
+            if _supported(claim, cited if scope else corpus) or (bare and printed and (_supported(printed[0], bare) or ("billion" in claim[3].lower() and _supported(printed[0], bare, 1000)))):
                 traced += 1
             elif scope and claim[0] in ("inr", "usd") and (_supported(claim, cited, 10) or _supported(claim, cited, 0.1)):
                 _flag(claim[3], "may be out by a factor of ten against its source")
