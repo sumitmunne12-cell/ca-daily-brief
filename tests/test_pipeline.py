@@ -262,6 +262,10 @@ class Industries(unittest.TestCase):
         self.assertEqual((got["price"], got["day"], got["month"]), (121.0, 10.0, 21.0))
         self.assertIsNone(macro.parse_input_price(chart(stamp - 20 * day), NOW.date()))
 
+    def test_price_text(self):
+        self.assertEqual(macro.price_text(2608.4, "$/tonne", 0), "$2,608/tonne")
+        self.assertEqual(macro.price_text(84.31, "US cents/lb", 1), "84.3 US cents/lb")
+
     def test_earlier_tests_are_collected(self):
         issue = {"date_key": "2026-12-20", "spotlight_title": "Oil", "markdown": "## The Economics: X\n### What Would Prove It Wrong\n- **CPI:** below 6%.\n\n## 1. Macro\n- other"}
         self.assertEqual(g.earlier_tests([issue, {**issue, "date_key": "2026-10-01"}], "2027-01-01"), ['[2026-12-20, on "Oil"] CPI: below 6%.'])

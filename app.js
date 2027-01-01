@@ -575,7 +575,7 @@
     return renderSection("The numbers", id, "macro", `<div class="macro-groups">${tables}</div><p class="board-note macro-note">Official figures, mostly as compiled by Trading Economics; each name opens its source. Gaps and spreads are calculated.</p>`);
   }
 
-  /* Sector moves and raw-material prices, ahead of the industry stories. */
+  /* Sector moves and raw-material prices, below the industry stories. */
   function renderIndustryTables(data) {
     const pct = (n, digits) => (n === null || n === undefined || !Number.isFinite(Number(n)) ? "–" : signed(Number(n), digits, "%"));
     const moves = (r) => `<td class="moves-day">${pct(r.day, 2)}</td><td>${pct(r.month, 1)}</td>`;
@@ -591,13 +591,13 @@
       out.push(table(`Sectors <span>close of ${escapeHtml(s.date || "")}</span>`, "P/E", rows));
     }
     if (inputs.length) {
-      const rows = inputs.map((r) => `<tr><th scope="row">${escapeHtml(r.label)}<span class="moves-price">${escapeHtml(`${r.price} ${r.unit}`)}</span></th>${moves(r)}</tr>`).join("");
+      const rows = inputs.map((r) => `<tr><th scope="row">${escapeHtml(r.label)}<span class="moves-price">${escapeHtml(r.price)}</span></th>${moves(r)}</tr>`).join("");
       out.push(table("Input prices <span>latest close</span>", "", rows));
     }
     return out.length ? `<div class="moves-grid">${out.join("")}</div><p class="board-note moves-note">Sector indices from NSE. Input prices are front-month futures from Yahoo Finance. P/E is price to earnings.</p>` : "";
   }
 
-  function renderPillar(title, lines, id, intro) {
+  function renderPillar(title, lines, id, after) {
     const items = [];
     let cur = null;
     const hasH3 = lines.some((l) => /^###\s+/.test(l.trim()));
@@ -667,7 +667,7 @@
       })
       .join("");
 
-    return renderSection(title, id, "pillar", (intro || "") + (cards || `<div class="section-quiet">${renderBlocks(lines)}</div>`));
+    return renderSection(title, id, "pillar", (cards || `<div class="section-quiet">${renderBlocks(lines)}</div>`) + (after || ""));
   }
 
   function renderRadar(title, lines, id) {

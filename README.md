@@ -7,8 +7,8 @@ A calm daily briefing on Indian and global macro, markets, tax, corporate law, a
 `generate_brief.py` runs in three stages (or all at once with no flag):
 
 1. `--prepare` fetches market quotes, NSE flows, the macro table, regulators' own listings, the press, research feeds, and optionally Exa and Firecrawl. It then **withholds anything stale or already cited in the last three issues**, so the writer cannot repeat it. Stock tips, auction results and routine penalties are filtered out.
-   - **Regulators:** RBI, SEBI and NFRA releases are read in full, including PDFs. If a regulator redesigns its site, that feed fails loudly in the log and the rest of the run continues.
-   - **Headline-only stories:** the weightiest (a Supreme Court ruling before a tribunal order) are looked up through Exa, up to 12 a day, so the brief can cite the article itself.
+   - **Regulators:** RBI, SEBI, NFRA and IBBI releases are read in full, including PDFs. If a regulator redesigns its site, that feed fails loudly in the log and the rest of the run continues.
+   - **Headline-only stories:** the weightiest (a Supreme Court ruling before a tribunal order) are looked up through Exa, up to 14 a day, so the brief can cite the article itself.
    - **Refusals:** feeds that refuse a request are retried, and Google News searches fall back to Bing News.
 2. `--write` writes the brief in two parts using the first writer that works: **Claude** (your Pro subscription token), then **Gemini** (free tier), then **OpenRouter**. Claude runs as a single completion with no tools, because feed text is untrusted. A draft with missing sections is rejected and the next writer is tried.
 3. `--finalize` turns `[S#]` tags into links, checks figures, adds official dates to the calendar, and saves `data/`.
@@ -23,7 +23,13 @@ It holds the current RBI and Fed policy rates and the official release calendar,
 
 `macro.py` builds the table: growth, prices, credit, external and fiscal data, valuation and yields, the United States, China and the euro area. Each row shows the latest value, the one before, its period and the next release. Figures come from Trading Economics (which compiles the official releases), NSE and FRED; gaps and spreads are calculated. A row that is out of date, or whose unit changes, is dropped instead of shown. **New** marks a release since the last issue, and the writer must cover it.
 
-"The economics" teaches the one concept behind the lead story, argues the strongest opposing view, and names the data that would prove the story wrong. Concepts from the last 60 issues are not repeated.
+"The economics" teaches the one concept behind the lead story, argues the strongest opposing view, and names the data that would prove the story wrong. Concepts from the last 60 issues are not repeated. Those tests are kept for 45 days, so when new data settles one, the brief says which way it went.
+
+### Industries
+
+Three to five stories a day on what changes costs, demand, prices or rules for industries with listed companies, and who is exposed. It never recommends buying or selling. Below them, `macro.py` adds NSE's sector indices (day, month, price to earnings) and futures prices of common raw materials. Weightier stories are read on the publisher's page, because these feeds carry one-line summaries.
+
+Part 1 of the brief covers the economy, markets and industries; part 2 covers tax, law, accounting, real estate, quick hits and the calendar.
 
 ### What the figure check means
 
@@ -34,7 +40,7 @@ Every ₹, $, % and bps figure is compared with the text of the source cited bes
 - `data/issues/YYYY-MM-DD.json`: one file per issue, kept for 180 days. Everything else in `data/` is derived.
 - `data/index.json`, `data/threads.json`, `data/library.json`: archive list, story threads, and the searchable tax, law and accounting library.
 - `data/latest.js`: latest issue, index and library for offline use.
-- `macro.py`: the macro, valuation and credit table.
+- `macro.py`: the macro, valuation and credit table, sector indices and input prices.
 - `index.html`, `styles.css`, `app.js`: the reader. The day's lead story and the market table open the page; the other sections follow in full-width bands. The typeface is bundled in `fonts/` (Open Font License), so the page looks the same offline.
 - `.github/workflows/daily-brief.yml`: runs at 12:47 PM IST, with a backup at 1:47 PM that is skipped if the issue exists. Only runs on `main` publish; a run from another branch prints its issue in the run log instead.
 

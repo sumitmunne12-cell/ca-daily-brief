@@ -346,6 +346,10 @@ def parse_input_price(payload: dict[str, Any], today: date) -> dict[str, Any] | 
     }
 
 
+def price_text(value: float, unit: str, digits: int) -> str:
+    return f"${value:,.{digits}f}{unit[1:]}" if unit.startswith("$") else f"{value:,.{digits}f} {unit}"
+
+
 def fetch_industry_tables(today: date) -> dict[str, Any]:
     """Sector moves from NSE and input prices from Yahoo. Whatever fails is left out."""
     def sectors() -> dict[str, Any]:
@@ -360,7 +364,7 @@ def fetch_industry_tables(today: date) -> dict[str, Any]:
         except Exception as exc:
             print(f"[INFO] Input price {label} unavailable ({type(exc).__name__}).")
             return None
-        return got and {**got, "label": label, "unit": unit, "price": f"{got['price']:,.{digits}f}", "url": f"https://finance.yahoo.com/quote/{symbol}"}
+        return got and {**got, "label": label, "price": price_text(got["price"], unit, digits), "url": f"https://finance.yahoo.com/quote/{symbol}"}
 
     with ThreadPoolExecutor(max_workers=5) as pool:
         table = pool.submit(sectors)
@@ -382,7 +386,7 @@ def format_industry_block(tables: dict[str, Any]) -> str:
         pe = f", P/E {r['pe']:.1f}x" if r["pe"] else ""
         lines.append(f"- {r['label']} ({r['index']}), close of {sectors['date']}: {r['day']:+.2f}% on the day{month}{pe}")
     for r in tables.get("inputs") or []:
-        lines.append(f"- {r['label']}: {r['price']} {r['unit']} ({r['date']}): {r['day']:+.2f}% on the day, {r['month']:+.1f}% in a month")
+        lines.append(f"- {r['label']}: {r['price']} ({r['date']}): {r['day']:+.2f}% on the day, {r['month']:+.1f}% in a month")
     return "\n".join(lines)
 
 

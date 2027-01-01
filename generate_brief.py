@@ -1906,7 +1906,7 @@ def _context_blocks(ctx: dict[str, Any], group_letter: str) -> str:
 def _industry_context(ctx: dict[str, Any]) -> str:
     block = format_industry_block(ctx.get("industry") or {})
     tests = ctx.get("earlier_tests") or []
-    out = f"\n## Sector and Input Price Tables (shown to the reader above section 3)\n{block}\n" if block else ""
+    out = f"\n## Sector and Input Price Tables (shown to the reader below section 3)\n{block}\n" if block else ""
     if tests:
         out += "\n## What Earlier Issues Said Would Prove Them Wrong\n" + "\n".join(f"- {t}" for t in tests) + "\n"
     return out
