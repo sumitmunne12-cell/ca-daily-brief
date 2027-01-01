@@ -14,6 +14,7 @@ Run with no flag to do prepare, write and finalize in one go.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import html
 import io
 import json
@@ -184,10 +185,11 @@ MARKET_SYMBOLS: list[dict[str, str]] = [
 RSS_FEEDS: list[dict[str, Any]] = [
     # Regulators' own listings. `listing` is the link pattern on a page that has no RSS feed.
     {"name": "RBI Press Releases", "publisher": "RBI", "pillar": "official", "url": "https://www.rbi.org.in/press-releases", "listing": r"/press-releases/[\w-]+-\d{5,}$", "region": "India", "group": "AB", "limit": 10},
-    {"name": "RBI Circulars", "publisher": "RBI", "pillar": "official", "url": "https://www.rbi.org.in/notifications/standalone-circulars", "listing": r"/notifications/[\w-]+-\d{5,}$", "region": "India", "group": "AB", "limit": 8},
-    {"name": "RBI Amendment Directions", "publisher": "RBI", "pillar": "official", "url": "https://www.rbi.org.in/notifications/amendment-directions", "listing": r"/notifications/[\w-]+-\d{5,}$", "region": "India", "group": "AB", "limit": 8},
-    {"name": "RBI Draft Directions", "publisher": "RBI", "pillar": "official", "url": "https://www.rbi.org.in/notifications/draft-notifications", "listing": r"/notifications/[\w-]+-\d{5,}$", "region": "India", "group": "AB", "limit": 5},
-    {"name": "RBI Speeches", "publisher": "RBI", "pillar": "official", "url": "https://www.rbi.org.in/speech-and-media/speeches", "listing": r"/speech-and-media/speeches/[\w-]{25,}$", "region": "India", "group": "A", "limit": 4, "max_age_days": 21},
+    {"name": "RBI Notifications", "publisher": "RBI", "pillar": "official", "url": "https://www.rbi.org.in/", "listing": r"/notifications/[\w-]+-\d{5,}$", "region": "India", "group": "AB", "limit": 8},
+    # One direction is issued once per type of bank, so read far enough to get past the copies.
+    {"name": "RBI Amendment Directions", "publisher": "RBI", "pillar": "official", "url": "https://www.rbi.org.in/notifications/amendment-directions", "listing": r"/notifications/[\w-]+-\d{5,}$", "region": "India", "group": "AB", "limit": 30},
+    {"name": "RBI Draft Directions", "publisher": "RBI", "pillar": "official", "url": "https://www.rbi.org.in/notifications/draft-notifications", "listing": r"/(?:notifications|press-releases)/[\w-]+-\d{4,}$", "region": "India", "group": "AB", "limit": 6, "max_age_days": 21},
+    {"name": "RBI Speeches", "publisher": "RBI", "pillar": "official", "url": "https://www.rbi.org.in/speech-and-media/speeches", "listing": r"/speech-and-media/speeches/[\w-]{25,}$", "region": "India", "group": "A", "limit": 4, "max_age_days": 30},
     {"name": "SEBI Circulars", "publisher": "SEBI", "pillar": "official", "url": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=1&ssid=7&smid=0", "listing": r"/legal/circulars/.+\.html$", "region": "India", "group": "AB", "limit": 8},
     {"name": "SEBI Consultation Papers", "publisher": "SEBI", "pillar": "official", "url": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=4&ssid=38&smid=35", "listing": r"/reports-and-statistics/reports/.+\.html$", "region": "India", "group": "AB", "limit": 5},
     {"name": "SEBI Press Releases", "publisher": "SEBI", "pillar": "official", "url": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=6&ssid=23&smid=0", "listing": r"/press-releases/.+\.html$", "region": "India", "group": "AB", "limit": 5},
@@ -495,18 +497,20 @@ def parse_listing(page: str, base_url: str, link_pattern: str) -> list[dict[str,
         url = urljoin(base_url, attrs.get("href", ""))
         if url in seen or not re.search(link_pattern, url.split("?")[0]):
             continue
-        text = strip_html(m[2])
+        # RBI repeats dates and ranges in hidden spans for screen readers.
+        visible = re.sub(r"<span[^>]*class=[\"'][^\"']*sr-only[^>]*>[^<]*</span>", " ", re.sub(r"<span[^>]*>\s*</span>", "", m[2]))
+        text = strip_html(visible)
         before = strip_html(page[max(0, m.start() - 500) : m.start()].partition(">")[2])
         in_url = re.search(r"/uploads/20\d\d/\d\d/(20\d\d)(\d\d)(\d\d)", url)
-        dated = _LISTING_DATE_PAT.search(text) or next(reversed(list(_LISTING_DATE_PAT.finditer(before))), None)
+        dated = next(reversed(list(_LISTING_DATE_PAT.finditer(before))), None) or _LISTING_DATE_PAT.search(text)
         if in_url:
             day = tuple(int(x) for x in in_url.groups())
         elif dated and dated[1].lower() in LISTING_MONTHS:
             day = (int(dated[3]), LISTING_MONTHS[dated[1].lower()], int(dated[2]))
         else:
             continue
-        title = re.sub(r"Click here to .*$", "", _LISTING_DATE_PAT.sub("", text))
-        title = re.sub(r"\s+New$", "", re.sub(r"\s+([,.])", r"\1", title)).strip(" ,.|-")
+        title = re.sub(r"Click here to .*$|\s+New$", "", text)
+        title = re.sub(r"\(\s+", "(", re.sub(r"\s+([,.)])", r"\1", title)).strip(" ,.|-")
         if len(title) < 12:
             continue
         seen.add(url)
@@ -1393,7 +1397,21 @@ def format_reference_block(reference: dict[str, list[dict[str, Any]]]) -> str:
     return "\n## Reference Facts (hand-checked; these override the feeds)\n" + "\n".join(lines) + "\n" if lines else ""
 
 
-_GNEWS_SEM = threading.Semaphore(2)
+_GNEWS_SEM = threading.Semaphore(1)
+RETRY_STATUSES = (408, 415, 429, 500, 502, 503)  # TaxGuru and Google News refuse some runs, then recover
+RETRY_WAITS_SECONDS = (2.0, 6.0)
+
+
+def bing_news_url(gnews_url: str) -> str:
+    """The same search on Bing News, for the runs when Google News refuses the runner."""
+    query = re.sub(r"\s*\bwhen:\d+d\b", "", dict(parse_qsl(urlparse(gnews_url).query)).get("q", "")).strip()
+    return f"https://www.bing.com/news/search?{urlencode({'q': query, 'format': 'rss', 'setmkt': 'en-IN', 'qft': 'interval=\"7\"'})}"
+
+
+def unwrap_bing_link(link: str) -> str:
+    if host_matches(link, ("bing.com",)):
+        return dict(parse_qsl(urlparse(link).query)).get("url", link)
+    return link
 
 
 def _fetch_single_feed(feed_idx: int, feed: dict[str, Any]) -> dict[str, Any]:
@@ -1402,23 +1420,22 @@ def _fetch_single_feed(feed_idx: int, feed: dict[str, Any]) -> dict[str, Any]:
     limit = int(feed.get("limit", 12))
     urls_to_try = [feed["url"]]
     urls_to_try += [str(feed[k]) for k in ("alt_url", "fallback_url") if feed.get(k)]
+    if is_google_news_url(feed["url"]):
+        urls_to_try.append(bing_news_url(feed["url"]))
 
     last_exc: Exception | None = None
     for candidate_url in urls_to_try:
         is_gnews = is_google_news_url(candidate_url)
         try:
             resp = None
-            for attempt in range(2):
-                if is_gnews:
-                    with _GNEWS_SEM:
-                        time.sleep(0.25 if attempt == 0 else 2.0)
-                        resp = requests.get(candidate_url, headers=HTTP_HEADERS, timeout=RSS_TIMEOUT_SECONDS)
-                else:
-                    resp = requests.get(candidate_url, headers=HTTP_HEADERS, timeout=RSS_TIMEOUT_SECONDS)
-                if resp.status_code in (408, 429, 502, 503) and attempt == 0:
-                    time.sleep(1.0)
-                    continue
-                break
+            for wait in (*RETRY_WAITS_SECONDS, None):
+                headers = ARTICLE_HEADERS if feed.get("listing") else HTTP_HEADERS
+                with _GNEWS_SEM if is_gnews else contextlib.nullcontext():
+                    time.sleep(0.25 if is_gnews else 0)
+                    resp = requests.get(candidate_url, headers=headers, timeout=RSS_TIMEOUT_SECONDS)
+                if resp.status_code not in RETRY_STATUSES or wait is None:
+                    break
+                time.sleep(wait)
             assert resp is not None
             resp.raise_for_status()
             if feed.get("listing") and not is_gnews:
@@ -1440,7 +1457,9 @@ def _fetch_single_feed(feed_idx: int, feed: dict[str, Any]) -> dict[str, Any]:
                 if feed.get("pillar") == "official" and ROUTINE_RELEASE_PAT.search(raw_title):
                     continue
                 title, publisher = extract_entry_publisher(entry, effective_feed, raw_title)
-                link = str(entry.get("link", "")).strip()
+                link = unwrap_bing_link(str(entry.get("link", "")).strip())
+                if host_matches(candidate_url, ("bing.com",)):
+                    publisher = clean_publisher_label(str(entry.get("news_source") or ""), link)
                 summary = extract_entry_summary(entry)
                 if title_tokens(summary) <= title_tokens(f"{raw_title} {publisher}"):
                     summary = ""

@@ -86,7 +86,8 @@ def format_value(value: float, kind: str, unit: str) -> str:
     """Value with its unit, or '' when the page reports a unit this row does not expect."""
     sign, size = ("−" if value < 0 else ""), abs(value)
     if kind == "pct" and unit == "percent":
-        return f"{sign}{size:.2f}".rstrip("0").rstrip(".") + "%"
+        text = f"{size:.2f}"
+        return f"{sign}{text[:-1] if text.endswith('0') else text}%"
     if kind == "index" and unit == "points":
         return f"{size:.1f}"
     if kind == "thousand" and unit == "thousand":
