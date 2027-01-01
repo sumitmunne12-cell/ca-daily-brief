@@ -1870,7 +1870,7 @@ ITEM_FORMAT = """**ITEM FORMAT:**
 INDUSTRY_ITEM_FORMAT = """**ITEM FORMAT FOR SECTION 3:**
 - **Industry: short specific headline (DD Mon YYYY · [S#]):**
   - **Numbers & Context:** What happened, with the figures and dates the source gives and the prior position.
-  - **Why It Matters:** 2–3 sentences tracing it to profits through one named channel: input cost, demand, selling price, regulation, competition or funding cost. Say who bears it and whether it is temporary or lasting.
+  - **Why It Matters:** 2–3 sentences tracing it to profits through one named channel: input cost, demand, selling price, regulation, competition or funding cost. Explain it directly; never write "the channel is". Say who bears it and whether it is temporary or lasting.
   - **Exposure:** One sentence on which industries gain and which lose, naming listed companies only where the source names them. This describes exposure; never recommend buying, selling or holding, and never predict a share price."""
 
 
