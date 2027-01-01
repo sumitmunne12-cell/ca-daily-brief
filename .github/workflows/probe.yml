@@ -11,4 +11,4 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v5
-      - run: pip install -q requests feedparser && python probe/probe.py
+      - run: pip install -q -r requirements.txt && python probe/probe.py
