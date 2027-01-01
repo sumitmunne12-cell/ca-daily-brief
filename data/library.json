@@ -2,10 +2,8 @@
   {
     "id": "2027-01-01-1",
     "date_key": "2027-01-01",
-    "title": "CBDT tightens the evidence needed for tax treaty benefits",
-    "bodies": [
-      "CBDT"
-    ],
+    "title": "Treaty claims need more proof under amended Rule 75",
+    "bodies": [],
     "statutes": [
       "Income-tax Act"
     ],
@@ -48,7 +46,23 @@
   {
     "id": "2027-01-01-4",
     "date_key": "2027-01-01",
-    "title": "Supreme Court upholds whey protein classification but remands valuation",
+    "title": "Supreme Court: extended GST limitation needs facts in the notice",
+    "bodies": [
+      "Supreme Court"
+    ],
+    "statutes": [
+      "GST / Indirect Tax"
+    ],
+    "refs": [],
+    "section": "5. Indirect Tax, GST & Customs",
+    "url": "https://lawtext.in/judgement.php?bid=88536",
+    "primary_url": "",
+    "publisher": "lawtext.in"
+  },
+  {
+    "id": "2027-01-01-5",
+    "date_key": "2027-01-01",
+    "title": "Supreme Court keeps whey classification but reopens valuation",
     "bodies": [
       "Supreme Court"
     ],
@@ -62,25 +76,9 @@
     "publisher": "TaxGuru"
   },
   {
-    "id": "2027-01-01-5",
-    "date_key": "2027-01-01",
-    "title": "GSTAT Mumbai: society maintenance taxed only above ₹7,500",
-    "bodies": [
-      "GSTAT"
-    ],
-    "statutes": [
-      "GST / Indirect Tax"
-    ],
-    "refs": [],
-    "section": "5. Indirect Tax, GST & Customs",
-    "url": "https://a2ztaxcorp.net/gst-on-society-maintenance-payable-only-above-%e2%82%b97500-rules-tribunal/",
-    "primary_url": "",
-    "publisher": "A2Z Taxcorp"
-  },
-  {
     "id": "2027-01-01-6",
     "date_key": "2027-01-01",
-    "title": "SEBI widens where clearing corporations can invest",
+    "title": "SEBI removes extra disclosures for foreign portfolio investors",
     "bodies": [
       "SEBI"
     ],
@@ -89,30 +87,14 @@
     ],
     "refs": [],
     "section": "6. Corporate Law, SEBI, IBC & FEMA",
-    "url": "https://www.sebi.gov.in/legal/circulars/dec-2026/framework-for-deployment-of-funds-by-clearing-corporations_106454.html",
-    "primary_url": "https://www.sebi.gov.in/legal/circulars/dec-2026/framework-for-deployment-of-funds-by-clearing-corporations_106454.html",
+    "url": "https://www.sebi.gov.in/legal/circulars/jan-2027/removal-of-additional-disclosure-framework_106609.html",
+    "primary_url": "https://www.sebi.gov.in/legal/circulars/jan-2027/removal-of-additional-disclosure-framework_106609.html",
     "publisher": "SEBI"
   },
   {
     "id": "2027-01-01-7",
     "date_key": "2027-01-01",
-    "title": "SEBI proposes automatic trading freezes for all price-sensitive events",
-    "bodies": [
-      "SEBI"
-    ],
-    "statutes": [
-      "SEBI Regulations"
-    ],
-    "refs": [],
-    "section": "6. Corporate Law, SEBI, IBC & FEMA",
-    "url": "https://www.sebi.gov.in/reports-and-statistics/reports/dec-2026/consultation-paper-on-draft-circular-on-extension-of-automated-trading-window-closure-to-all-upsi-specified-under-sebi-pit-regulations-2015-_106488.html",
-    "primary_url": "https://www.sebi.gov.in/reports-and-statistics/reports/dec-2026/consultation-paper-on-draft-circular-on-extension-of-automated-trading-window-closure-to-all-upsi-specified-under-sebi-pit-regulations-2015-_106488.html",
-    "publisher": "SEBI"
-  },
-  {
-    "id": "2027-01-01-8",
-    "date_key": "2027-01-01",
-    "title": "NFRA staff set out the limits of digital audit confirmations",
+    "title": "NFRA staff set out limits of digital audit confirmations",
     "bodies": [
       "NFRA"
     ],
@@ -126,53 +108,23 @@
     "publisher": "NFRA"
   },
   {
+    "id": "2027-01-01-8",
+    "date_key": "2027-01-01",
+    "title": "Housing societies: GSTAT Mumbai ruled that GST applies only to the part of monthly maintenance above ₹7,500 per member, setting aside a ₹2.74 crore demand",
+    "bodies": [
+      "GSTAT"
+    ],
+    "statutes": [
+      "GST / Indirect Tax"
+    ],
+    "refs": [],
+    "section": "Radar",
+    "url": "https://a2ztaxcorp.net/gst-on-society-maintenance-payable-only-above-%e2%82%b97500-rules-tribunal/",
+    "primary_url": "",
+    "publisher": "A2Z Taxcorp"
+  },
+  {
     "id": "2027-01-01-9",
-    "date_key": "2027-01-01",
-    "title": "Banking: The RBI launched UDGAM 2.0, a central search for unclaimed deposits at 40 banks, and a single Lead Bank Scheme portal replacing 36",
-    "bodies": [
-      "RBI"
-    ],
-    "statutes": [],
-    "refs": [],
-    "section": "Radar",
-    "url": "https://www.rbi.org.in/press-releases/reserve-bank-india-launches-four-key-digital-initiatives-645779",
-    "primary_url": "https://www.rbi.org.in/press-releases/reserve-bank-india-launches-four-key-digital-initiatives-645779",
-    "publisher": "RBI"
-  },
-  {
-    "id": "2027-01-01-10",
-    "date_key": "2027-01-01",
-    "title": "Foreign assets: CBDT extended the FAST-DS 2026 disclosure deadline to 31 January 2027",
-    "bodies": [
-      "CBDT"
-    ],
-    "statutes": [
-      "Income-tax Act"
-    ],
-    "refs": [],
-    "section": "Radar",
-    "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxPR3VRY0hNbjVJbVR4WFdlWHlKUVMyNEN3RlpFbU9yNHpoMmRWNmhNeWZWclJLbGZFSy1rUEUxMmJfdGRWTFlyd0UzYTNyWVpDNnFzNlN0RWh1S09RLU1qZWl4b2Z6STJxSEhjSUpETE5wU0FfeURpZllKOTZ2ZUxIaUs0SXFpTFphWjZ6WHkxU2c2cVNsUEkwQkJVQlVDVUxscHBCQUVBNVE?oc=5",
-    "primary_url": "",
-    "publisher": "TaxGuru"
-  },
-  {
-    "id": "2027-01-01-11",
-    "date_key": "2027-01-01",
-    "title": "Company filings: The MCA extended the FY 2025-26 AOC-4 financial statement deadline to 31 January 2027",
-    "bodies": [
-      "MCA"
-    ],
-    "statutes": [
-      "Companies Act / MCA"
-    ],
-    "refs": [],
-    "section": "Radar",
-    "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPeTVPdzREQlBCWWt0RUhCLUczeVIxeXlnbEdoUk5TYjRMSFk0R085UG4tSmdkUzZUeHF6RklSWnU3RDJYdnhMVGhxR2JzWmw1TXF1N0w0YUp0azU3ZG9lWVcwV2VweDFWeHJVMWsxSjV6MFZ6alZoMlJNQjgtRGM3LXMxcmVyd0l0WTBXSVZuc0xzQW1SY2JKVWpmTWc?oc=5",
-    "primary_url": "",
-    "publisher": "TaxGuru"
-  },
-  {
-    "id": "2027-01-01-12",
     "date_key": "2027-01-01",
     "title": "Reassessment: ITAT Jaipur held that a higher authority's approval cannot replace that of the authority named in the statute, even under retrospective Section 292BC",
     "bodies": [
@@ -186,6 +138,38 @@
     "url": "https://taxguru.in/income-tax/higher-authoritys-approval-cannot-cure-invalid-reassessment-section-148-itat-jaipur.html",
     "primary_url": "",
     "publisher": "taxguru.in"
+  },
+  {
+    "id": "2027-01-01-10",
+    "date_key": "2027-01-01",
+    "title": "Insider trading: SEBI proposed extending automatic PAN-level trading freezes for company insiders from financial results to other price-sensitive events",
+    "bodies": [
+      "SEBI"
+    ],
+    "statutes": [
+      "SEBI Regulations"
+    ],
+    "refs": [],
+    "section": "Radar",
+    "url": "https://www.sebi.gov.in/reports-and-statistics/reports/dec-2026/consultation-paper-on-draft-circular-on-extension-of-automated-trading-window-closure-to-all-upsi-specified-under-sebi-pit-regulations-2015-_106488.html",
+    "primary_url": "https://www.sebi.gov.in/reports-and-statistics/reports/dec-2026/consultation-paper-on-draft-circular-on-extension-of-automated-trading-window-closure-to-all-upsi-specified-under-sebi-pit-regulations-2015-_106488.html",
+    "publisher": "SEBI"
+  },
+  {
+    "id": "2027-01-01-11",
+    "date_key": "2027-01-01",
+    "title": "Foreign assets: The CBDT extended the FAST-DS 2026 foreign asset disclosure window to 31 January 2027",
+    "bodies": [
+      "CBDT"
+    ],
+    "statutes": [
+      "Income-tax Act"
+    ],
+    "refs": [],
+    "section": "Radar",
+    "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxQbGFkZ2lLVDNYVlZPYzFDaVhESGs2bkllTmJJeWNQcDhXbzNCdmstN2tDaHpPNDRwVk9xY0doRlRLWDVyZEYtVTgtMmVUTFdSWHhWWUMtN3h0dF9lQTBtdDE2UWU4OU5HenMyMVo4dmFTQVRaUUNLeWZnNnd2RzFlVTU4Z1B5ZXJpdEI2eXNibVJaS2IxNEVTMGs3amthbjVsVFp6anRIX1BkOEt1UVVlVklKRURydWtLTnZtWVRoY24tTlpJYThfQW0wUEFkX0tS0gHWAUFVX3lxTE5Tc1V6bC1Xa0F5T0daZFB3X1lBUlhBaWU5WGUwaGl2eGlvbnpTWXRJdUlKRmd4cnRlU2JmbnBScE8tMzdsS1ZkTXhpa1p3TUpjOWNpS1l5aFlqcGI1SGJNVC1HaDQ0Z1A0d1Rfa3lYTC1QQmxXRDdwUXBJMkpvajFCMUZubVoybmJlaldmaEVxOExDM2MwcXB1MldtYjY0SHFJamJsazI4UjE0d1NCUHIyYXUyNmdBMHc0U1FpbUl1aHRENUVCemkxY0VxeE1ta3k3LV9Tb2c?oc=5",
+    "primary_url": "",
+    "publisher": "News18"
   },
   {
     "id": "2026-12-31-1",

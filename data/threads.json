@@ -1,324 +1,302 @@
 [
   {
-    "id": "india-gross-gst-collections-surge-27-2-yoy",
-    "label": "India Gross GST Collections Surge 27.2% YoY to ₹2.16 Lakh Crore in…",
-    "first_seen": "2026-12-31",
-    "last_seen": "2027-01-01",
-    "tokens": [
-      "collections",
-      "gross",
-      "gst",
-      "november",
-      "rise",
-      "surge",
-      "yoy"
-    ],
-    "events": [
-      {
-        "date_key": "2026-12-31",
-        "title": "India Gross GST Collections Surge 27.2% YoY to ₹2.16 Lakh Crore in November 2026",
-        "section": "4. Indirect Tax, GST & Customs",
-        "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNWEJLYkVoOWtVOVJpbm9jQ0NLcHp0S19hTWFvTTZjaGk0Y2oyYkwwRUd0Y1NzZkxPdHJXNXdZNGJfSU5xdU4wUjlnamtFelpmSjBZbHFwTG1lWkxTMS14bVFMTUVkNWdDYkFkeHRsU2xwMEJiYzV4aTIxeC1NNjdPZ3ZXTUI4SUxZOFF4dGtKekFjR2VsZTNvTmdDSG1qWm1JdnlKSGxBdFA4a2xLWkk2LTlhSHM5VXgzbVE?oc=5"
-      },
-      {
-        "date_key": "2027-01-01",
-        "title": "December GST collections rise 24%",
-        "section": "1. Macroeconomics (India & Global)",
-        "url": "https://www.thehindu.com/business/Economy/gst-collections-december-data/article71879452.ece"
-      }
-    ]
-  },
-  {
-    "id": "rbi-s-166-88-billion-swap-window-closes-an",
-    "label": "RBI's $166.88 Billion Swap Window Closes, and Reserves Show Only Part…",
+    "id": "rbi-s-swap-window-drew-166-88-billion-and-",
+    "label": "RBI's Swap Window Drew $166.88 Billion, and It Must Be Returned",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "only",
-      "part",
+      "drew",
+      "must",
       "rbi",
-      "reserves",
-      "show",
+      "returned",
       "swap",
       "window"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "RBI's $166.88 Billion Swap Window Closes, and Reserves Show Only Part of It",
+        "title": "RBI's Swap Window Drew $166.88 Billion, and It Must Be Returned",
         "section": "Spotlight",
-        "url": "https://www.rbi.org.in/press-releases/data-forex-inflows-fcnrb-deposits-external-commercial-borrowings-ecbs-and-overseas-foreign-currency-borrowings-ofcbs-under-reserve-banks-swap-facility-645770"
+        "url": "https://www.thehindubusinessline.com/markets/forex/rbi-receives-16688-billion-under-concessional-foreign-exchange-swap-facility/article71880046.ece"
       }
     ]
   },
   {
-    "id": "new-gdp-back-series-shows-a-milder-pandemi",
-    "label": "New GDP back series shows a milder pandemic slump and a stronger rebound",
+    "id": "december-gst-receipts-rise-24",
+    "label": "December GST receipts rise 24%",
+    "first_seen": "2027-01-01",
+    "last_seen": "2027-01-01",
+    "tokens": [
+      "gst",
+      "receipts",
+      "rise"
+    ],
+    "events": [
+      {
+        "date_key": "2027-01-01",
+        "title": "December GST receipts rise 24%",
+        "section": "1. Macroeconomics (India & Global)",
+        "url": "https://www.thehindu.com/business/Economy/gst-collections-december-data/article71879452.ece"
+      }
+    ]
+  },
+  {
+    "id": "new-gdp-back-series-softens-the-pandemic-s",
+    "label": "New GDP back series softens the pandemic slump",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
       "back",
       "gdp",
-      "milder",
       "pandemic",
-      "rebound",
       "series",
-      "shows",
       "slump",
-      "stronger"
+      "softens"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "New GDP back series shows a milder pandemic slump and a stronger rebound",
+        "title": "New GDP back series softens the pandemic slump",
         "section": "1. Macroeconomics (India & Global)",
         "url": "https://theprint.in/economy/as-gdp-back-series-redraws-indias-last-decade-method-behind-mospis-numbers-matters-as-much-as-growth/3141673/"
       }
     ]
   },
   {
-    "id": "dry-reservoirs-and-lower-sowing-threaten-t",
-    "label": "Dry reservoirs and lower sowing threaten the rabi crop",
+    "id": "weak-rabi-sowing-threatens-food-prices",
+    "label": "Weak rabi sowing threatens food prices",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "crop",
-      "dry",
-      "lower",
+      "food",
+      "prices",
       "rabi",
-      "reservoirs",
       "sowing",
-      "threaten"
+      "threatens",
+      "weak"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "Dry reservoirs and lower sowing threaten the rabi crop",
+        "title": "Weak rabi sowing threatens food prices",
         "section": "1. Macroeconomics (India & Global)",
         "url": "https://www.thehindubusinessline.com/economy/agri-business/key-rabi-zaid-crops-at-stake-as-413-indian-reservoirs-are-half-empty/article71869016.ece"
       }
     ]
   },
   {
-    "id": "indian-equities-barely-move-as-us-yields-a",
-    "label": "Indian equities barely move as US yields and oil jump",
+    "id": "indian-shares-slip-as-us-yields-jump",
+    "label": "Indian shares slip as US yields jump",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "barely",
-      "equities",
       "jump",
-      "move",
-      "oil",
+      "shares",
+      "slip",
       "yield"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "Indian equities barely move as US yields and oil jump",
+        "title": "Indian shares slip as US yields jump",
         "section": "2. Markets, FII/DII & Corporate Deals",
         "url": ""
       }
     ]
   },
   {
-    "id": "sebi-removes-the-additional-disclosure-fra",
-    "label": "SEBI removes the Additional Disclosure Framework for foreign investors",
-    "first_seen": "2027-01-01",
-    "last_seen": "2027-01-01",
-    "tokens": [
-      "additional",
-      "disclosure",
-      "foreign",
-      "framework",
-      "investors",
-      "removes",
-      "sebi"
-    ],
-    "events": [
-      {
-        "date_key": "2027-01-01",
-        "title": "SEBI removes the Additional Disclosure Framework for foreign investors",
-        "section": "2. Markets, FII/DII & Corporate Deals",
-        "url": "https://www.sebi.gov.in/legal/circulars/jan-2027/removal-of-additional-disclosure-framework_106609.html"
-      }
-    ]
-  },
-  {
     "id": "fitch-upgrades-oyo-s-parent-on-ipo-funded-",
-    "label": "Fitch upgrades OYO's parent on IPO-funded debt reduction",
+    "label": "Fitch upgrades OYO's parent on IPO-funded repayment",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "debt",
       "fitch",
       "funded",
       "ipo",
       "oyo",
       "parent",
-      "reduction",
+      "repayment",
       "upgrades"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "Fitch upgrades OYO's parent on IPO-funded debt reduction",
+        "title": "Fitch upgrades OYO's parent on IPO-funded repayment",
         "section": "2. Markets, FII/DII & Corporate Deals",
         "url": "https://www.cnbctv18.com/business/companies/fitch-upgrades-oyo-parent-oravel-stays-to-b-on-post-ipo-debt-reduction-plans-20063548.htm"
       }
     ]
   },
   {
-    "id": "companies-return-to-the-bond-market-despit",
-    "label": "Companies return to the bond market despite higher yields",
+    "id": "rbi-stress-test-shows-nbfc-capital-cushion",
+    "label": "RBI stress test shows NBFC capital cushions thinning",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "bond",
-      "companies",
-      "despite",
-      "higher",
-      "return",
-      "yield"
+      "capital",
+      "cushions",
+      "nbfc",
+      "rbi",
+      "shows",
+      "stress",
+      "test",
+      "thinning"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "Companies return to the bond market despite higher yields",
+        "title": "RBI stress test shows NBFC capital cushions thinning",
         "section": "2. Markets, FII/DII & Corporate Deals",
-        "url": "https://www.moneycontrol.com/news/business/banks/corporate-bond-market-turns-to-funding-lifeline-as-liquidity-tightens-borrowing-costs-rise-14114200.html"
+        "url": "https://www.livemint.com/industry/banking/nbfcs-face-rising-asset-quality-risks-liquidity-pressures-rbi-stress-test-non-performing-assets-ratio-rise-total-advance-11798634000159.html"
       }
     ]
   },
   {
-    "id": "aviation-jet-fuel-falls-for-a-second-month",
-    "label": "Aviation: jet fuel falls for a second month",
+    "id": "zepto-raises-444-crore-at-a-lower-valuatio",
+    "label": "Zepto raises ₹444 crore at a lower valuation",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "aviation",
-      "fuel",
-      "jet",
-      "second"
+      "lower",
+      "valuation",
+      "zepto"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "Aviation: jet fuel falls for a second month",
+        "title": "Zepto raises ₹444 crore at a lower valuation",
+        "section": "2. Markets, FII/DII & Corporate Deals",
+        "url": "https://www.livemint.com/companies/zepto-raises-444-crore-from-existing-backers-in-pre-ipo-round-listing-remains-elusive-11798778770354.html"
+      }
+    ]
+  },
+  {
+    "id": "airlines-jet-fuel-price-cut-by-19-68-a-lit",
+    "label": "Airlines: jet fuel price cut by ₹19.68 a litre",
+    "first_seen": "2027-01-01",
+    "last_seen": "2027-01-01",
+    "tokens": [
+      "airlines",
+      "cut",
+      "fuel",
+      "jet",
+      "litre",
+      "price"
+    ],
+    "events": [
+      {
+        "date_key": "2027-01-01",
+        "title": "Airlines: jet fuel price cut by ₹19.68 a litre",
         "section": "3. Industries & Companies",
         "url": "https://www.thehindubusinessline.com/economy/atf-price-cut-by-1968-per-litre-no-change-in-lpg-rates/article71878866.ece"
       }
     ]
   },
   {
-    "id": "natural-gas-petronet-passes-the-qatar-disr",
-    "label": "Natural gas: Petronet passes the Qatar disruption on to buyers",
+    "id": "natural-gas-petronet-extends-force-majeure",
+    "label": "Natural gas: Petronet extends force majeure",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "buyers",
-      "disruption",
+      "extends",
+      "force",
       "gas",
+      "majeure",
       "natural",
-      "passes",
-      "petronet",
-      "qatar"
+      "petronet"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "Natural gas: Petronet passes the Qatar disruption on to buyers",
+        "title": "Natural gas: Petronet extends force majeure",
         "section": "3. Industries & Companies",
         "url": "https://energy.economictimes.indiatimes.com/news/oil-and-gas/petronet-lng-extends-force-majeure-notices-to-gail-iocl-and-bpcl-amid-qatar-supply-disruptions/137216622"
       }
     ]
   },
   {
-    "id": "autos-vehicle-sales-stay-strong-as-tractor",
-    "label": "Autos: vehicle sales stay strong as tractors weaken",
+    "id": "automobiles-december-volumes-grow-led-by-e",
+    "label": "Automobiles: December volumes grow, led by electric models",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "autos",
-      "sales",
-      "stay",
-      "strong",
-      "tractors",
-      "vehicle",
-      "weaken"
+      "automobiles",
+      "electric",
+      "grow",
+      "led",
+      "models",
+      "volumes"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "Autos: vehicle sales stay strong as tractors weaken",
+        "title": "Automobiles: December volumes grow, led by electric models",
         "section": "3. Industries & Companies",
-        "url": "https://auto.economictimes.indiatimes.com/news/industry/mahindras-suv-sales-surge-23-in-december-to-hit-62612-units/137216813"
+        "url": "https://auto.economictimes.indiatimes.com/news/passenger-vehicle/tata-motors-pv-domestic-sales-rise-17-to-58689-units-in-december/137220917"
       }
     ]
   },
   {
-    "id": "steel-255-entities-enter-the-carbon-credit",
-    "label": "Steel: 255 entities enter the carbon credit trading scheme",
+    "id": "coal-coal-india-lifts-supplies-to-power-pl",
+    "label": "Coal: Coal India lifts supplies to power plants",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "carbon",
-      "credit",
-      "enter",
-      "entities",
-      "scheme",
-      "steel",
-      "trading"
+      "coal",
+      "lifts",
+      "plants",
+      "power",
+      "supplies"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "Steel: 255 entities enter the carbon credit trading scheme",
+        "title": "Coal: Coal India lifts supplies to power plants",
         "section": "3. Industries & Companies",
-        "url": "https://www.thehindubusinessline.com/economy/policy/india-brings-255-iron-and-steel-entities-under-carbon-credit-trading-scheme/article71879446.ece"
+        "url": "https://www.thehindu.com/business/Industry/coal-india-output-rises-9-to-822-mt-in-december/article71879737.ece"
       }
     ]
   },
   {
-    "id": "solar-local-sourcing-mandate-extends-to-ce",
-    "label": "Solar: local-sourcing mandate extends to cells",
+    "id": "solar-local-sourcing-rule-now-covers-cells",
+    "label": "Solar: local-sourcing rule now covers cells",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
       "cells",
-      "extends",
+      "covers",
       "local",
-      "mandate",
+      "now",
+      "rule",
       "solar",
       "sourcing"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "Solar: local-sourcing mandate extends to cells",
+        "title": "Solar: local-sourcing rule now covers cells",
         "section": "3. Industries & Companies",
         "url": "https://www.livemint.com/industry/solar-industry-india-localisation-norms-solar-cells-china-imports-11798696919876.html"
       }
     ]
   },
   {
-    "id": "cbdt-tightens-the-evidence-needed-for-tax-",
-    "label": "CBDT tightens the evidence needed for tax treaty benefits",
+    "id": "treaty-claims-need-more-proof-under-amende",
+    "label": "Treaty claims need more proof under amended Rule 75",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "benefits",
-      "cbdt",
-      "evidence",
-      "needed",
-      "tax",
-      "tightens",
+      "amended",
+      "claims",
+      "need",
+      "proof",
+      "rule",
       "treaty"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "CBDT tightens the evidence needed for tax treaty benefits",
+        "title": "Treaty claims need more proof under amended Rule 75",
         "section": "4. Direct Tax & Litigation",
         "url": "https://www.legal500.com/intelligence/india/tax/cbdt-amends-rule-75-additional-safeguards-to-claim-tax-treaty-benefits"
       }
@@ -371,100 +349,103 @@
     ]
   },
   {
-    "id": "supreme-court-upholds-whey-protein-classif",
-    "label": "Supreme Court upholds whey protein classification but remands valuation",
+    "id": "supreme-court-extended-gst-limitation-need",
+    "label": "Supreme Court: extended GST limitation needs facts in the notice",
+    "first_seen": "2027-01-01",
+    "last_seen": "2027-01-01",
+    "tokens": [
+      "court",
+      "extended",
+      "facts",
+      "gst",
+      "limitation",
+      "needs",
+      "notice",
+      "supreme"
+    ],
+    "events": [
+      {
+        "date_key": "2027-01-01",
+        "title": "Supreme Court: extended GST limitation needs facts in the notice",
+        "section": "5. Indirect Tax, GST & Customs",
+        "url": "https://lawtext.in/judgement.php?bid=88536"
+      }
+    ]
+  },
+  {
+    "id": "supreme-court-keeps-whey-classification-bu",
+    "label": "Supreme Court keeps whey classification but reopens valuation",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
       "classification",
       "court",
-      "protein",
-      "remands",
+      "reopens",
       "supreme",
-      "upholds",
       "valuation",
       "whey"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "Supreme Court upholds whey protein classification but remands valuation",
+        "title": "Supreme Court keeps whey classification but reopens valuation",
         "section": "5. Indirect Tax, GST & Customs",
         "url": "https://taxguru.in/custom-duty/whey-protein-classification-upheld-customs-valuation-remanded-supreme-court.html"
       }
     ]
   },
   {
-    "id": "gstat-mumbai-society-maintenance-taxed-onl",
-    "label": "GSTAT Mumbai: society maintenance taxed only above ₹7,500",
+    "id": "sebi-removes-extra-disclosures-for-foreign",
+    "label": "SEBI removes extra disclosures for foreign portfolio investors",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "gstat",
-      "maintenance",
-      "mumbai",
-      "only",
-      "society",
-      "taxed"
+      "disclosures",
+      "extra",
+      "foreign",
+      "investors",
+      "portfolio",
+      "removes",
+      "sebi"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "GSTAT Mumbai: society maintenance taxed only above ₹7,500",
-        "section": "5. Indirect Tax, GST & Customs",
-        "url": "https://a2ztaxcorp.net/gst-on-society-maintenance-payable-only-above-%e2%82%b97500-rules-tribunal/"
-      }
-    ]
-  },
-  {
-    "id": "sebi-widens-where-clearing-corporations-ca",
-    "label": "SEBI widens where clearing corporations can invest",
-    "first_seen": "2027-01-01",
-    "last_seen": "2027-01-01",
-    "tokens": [
-      "clearing",
-      "corporations",
-      "invest",
-      "sebi",
-      "widens"
-    ],
-    "events": [
-      {
-        "date_key": "2027-01-01",
-        "title": "SEBI widens where clearing corporations can invest",
+        "title": "SEBI removes extra disclosures for foreign portfolio investors",
         "section": "6. Corporate Law, SEBI, IBC & FEMA",
-        "url": "https://www.sebi.gov.in/legal/circulars/dec-2026/framework-for-deployment-of-funds-by-clearing-corporations_106454.html"
+        "url": "https://www.sebi.gov.in/legal/circulars/jan-2027/removal-of-additional-disclosure-framework_106609.html"
       }
     ]
   },
   {
-    "id": "sebi-proposes-automatic-trading-freezes-fo",
-    "label": "SEBI proposes automatic trading freezes for all price-sensitive events",
+    "id": "fast-track-mergers-average-37-days-company",
+    "label": "Fast-track mergers average 37 days; company law Bill still pending",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
-      "all",
-      "automatic",
-      "events",
-      "freezes",
-      "price",
-      "proposes",
-      "sebi",
-      "sensitive",
-      "trading"
+      "average",
+      "bill",
+      "company",
+      "days",
+      "fast",
+      "law",
+      "mergers",
+      "pending",
+      "still",
+      "track"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "SEBI proposes automatic trading freezes for all price-sensitive events",
+        "title": "Fast-track mergers average 37 days; company law Bill still pending",
         "section": "6. Corporate Law, SEBI, IBC & FEMA",
-        "url": "https://www.sebi.gov.in/reports-and-statistics/reports/dec-2026/consultation-paper-on-draft-circular-on-extension-of-automated-trading-window-closure-to-all-upsi-specified-under-sebi-pit-regulations-2015-_106488.html"
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2357617&lang=1&reg=3"
       }
     ]
   },
   {
-    "id": "nfra-staff-set-out-the-limits-of-digital-a",
-    "label": "NFRA staff set out the limits of digital audit confirmations",
+    "id": "nfra-staff-set-out-limits-of-digital-audit",
+    "label": "NFRA staff set out limits of digital audit confirmations",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
@@ -480,30 +461,29 @@
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "NFRA staff set out the limits of digital audit confirmations",
+        "title": "NFRA staff set out limits of digital audit confirmations",
         "section": "7. Accounting, Audit & ESG Reporting",
         "url": "https://cdnbbsr.s3waas.gov.in/s3e2ad76f2326fbc6b56a45a56c59fafdb/uploads/2026/12/202612311799847603.pdf"
       }
     ]
   },
   {
-    "id": "office-reits-enter-2027-with-less-help-fro",
-    "label": "Office REITs enter 2027 with less help from cheap debt",
+    "id": "office-reits-lose-the-support-of-cheap-cap",
+    "label": "Office REITs lose the support of cheap capital",
     "first_seen": "2027-01-01",
     "last_seen": "2027-01-01",
     "tokens": [
+      "capital",
       "cheap",
-      "debt",
-      "enter",
-      "help",
-      "less",
+      "lose",
       "office",
-      "reit"
+      "reit",
+      "support"
     ],
     "events": [
       {
         "date_key": "2027-01-01",
-        "title": "Office REITs enter 2027 with less help from cheap debt",
+        "title": "Office REITs lose the support of cheap capital",
         "section": "8. Real Estate, REITs & Infrastructure",
         "url": "https://www.moneycontrol.com/news/business/real-estate/india-s-office-reits-face-tougher-growth-test-in-2027-as-rising-rates-ai-reshape-leasing-dynamics-14114645.html"
       }
@@ -788,6 +768,28 @@
         "title": "SC Invalidates Denial of Video Hearing in Faceless Assessments Over Portal Technicalities",
         "section": "3. Direct Tax & Litigation",
         "url": "https://news.google.com/rss/articles/CBMi_AFBVV95cUxQU2Q0U01DTWFRSGFXdDlmT1oyaVNLZUZ1SFpJZlhHTGlCNHJDd0ctSnd0RnA0ckxwbG1zcm1JVklMSFRCTG1JUFBxb0VkbTFxbE9MeUc3X2VZTUpDcUk1NURQTlgxYzhDTmZfVW0yWDJKTUVpVlJKaERzVk9BTTFNdks5TThvUnJONlhGMHZUWFllQmZCNkppMXAxZzB3NzkzVTNiMlY5V1JOa2piYmhWYjJFaGpUX0k2bEVPOFFwSi10eUVfVnFLNy1BZ1IwNGpQMnVqUUJSdXpJTWJqRXFpaG9HckhuamZsT2tsUjBKa09UWjdsZFI0em1LWkc?oc=5"
+      }
+    ]
+  },
+  {
+    "id": "india-gross-gst-collections-surge-27-2-yoy",
+    "label": "India Gross GST Collections Surge 27.2% YoY to ₹2.16 Lakh Crore in…",
+    "first_seen": "2026-12-31",
+    "last_seen": "2026-12-31",
+    "tokens": [
+      "collections",
+      "gross",
+      "gst",
+      "november",
+      "surge",
+      "yoy"
+    ],
+    "events": [
+      {
+        "date_key": "2026-12-31",
+        "title": "India Gross GST Collections Surge 27.2% YoY to ₹2.16 Lakh Crore in November 2026",
+        "section": "4. Indirect Tax, GST & Customs",
+        "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNWEJLYkVoOWtVOVJpbm9jQ0NLcHp0S19hTWFvTTZjaGk0Y2oyYkwwRUd0Y1NzZkxPdHJXNXdZNGJfSU5xdU4wUjlnamtFelpmSjBZbHFwTG1lWkxTMS14bVFMTUVkNWdDYkFkeHRsU2xwMEJiYzV4aTIxeC1NNjdPZ3ZXTUI4SUxZOFF4dGtKekFjR2VsZTNvTmdDSG1qWm1JdnlKSGxBdFA4a2xLWkk2LTlhSHM5VXgzbVE?oc=5"
       }
     ]
   },
