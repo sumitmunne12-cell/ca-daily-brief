@@ -1,0 +1,12 @@
+name: probe
+on: { push: { branches: [claude/nifty-cori-p3ms61], paths: ['probe/**'] } }
+permissions: { contents: read }
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q -r requirements.txt && python probe/probe.py
