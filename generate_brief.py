@@ -870,6 +870,9 @@ def parse_yahoo_chart_payload(
         else None
     )
 
+    # Last 30 sessions ending at the current price; the reader draws these as trend lines.
+    series = [round(b[2], 2) for b in dedup_bars if b[0] < quote_date][-29:] + [round(price_raw, 2)]
+
     is_yield = item.get("suffix") == "%"
     chg_5d_pct: float | None = None
     chg_30d_pct: float | None = None
@@ -906,6 +909,7 @@ def parse_yahoo_chart_payload(
         "chg_30d_pct": chg_30d_pct,
         "chg_5d_bps": chg_5d_bps,
         "chg_30d_bps": chg_30d_bps,
+        "series": series,
         "session": "live" if is_live else "close",
         "as_of": as_of_ist,
         "as_of_ts": quote_ts,

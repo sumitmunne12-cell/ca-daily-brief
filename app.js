@@ -2,9 +2,7 @@
   "use strict";
 
   const el = {
-    siteHeader: document.getElementById("site-header"),
     navWrap: document.getElementById("pillar-nav-wrap"),
-    progress: document.getElementById("reading-progress"),
     archivePrev: document.getElementById("archive-prev"),
     archiveSelect: document.getElementById("archive-select"),
     archiveNext: document.getElementById("archive-next"),
@@ -15,18 +13,8 @@
     searchClear: document.getElementById("search-clear"),
     themeToggle: document.getElementById("theme-toggle"),
     printBtn: document.getElementById("print-btn"),
-    tickerWrap: document.getElementById("ticker-wrap"),
-    tickerRow: document.getElementById("ticker-row"),
-    regimeStrip: document.getElementById("regime-strip"),
     pillarNav: document.getElementById("pillar-nav"),
-    metaDate: document.getElementById("meta-date"),
-    metaReadtime: document.getElementById("meta-readtime"),
-    metaWords: document.getElementById("meta-words"),
-    metaUpdated: document.getElementById("meta-updated"),
-    sampleBadge: document.getElementById("sample-badge"),
-    heroSubtitle: document.getElementById("hero-subtitle"),
     article: document.getElementById("issue-article"),
-    editionNote: document.getElementById("edition-note"),
     checksDrawer: document.getElementById("checks-drawer"),
     checksCount: document.getElementById("checks-count"),
     checksList: document.getElementById("checks-list"),
@@ -66,8 +54,8 @@
     }
   }
   function syncThemeColor(v) {
-    const lightHex = "#FCFCFB";
-    const darkHex = "#101216";
+    const lightHex = "#E7E4DF";
+    const darkHex = "#171513";
     if (v === "dark") {
       if (themeColorLightMeta) themeColorLightMeta.content = darkHex;
       if (themeColorDarkMeta) themeColorDarkMeta.content = darkHex;
@@ -106,29 +94,12 @@
     if (e.key === "color-scheme") applyScheme(e.newValue);
   });
 
-  /* ---------------- Reading progress & sticky offsets ---------------- */
-  if (!window.CSS || !CSS.supports("animation-timeline", "scroll()")) {
-    const onScroll = () => {
-      const scrollable = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      el.progress.style.transform = `scaleX(${Math.min(1, Math.max(0, window.scrollY / scrollable))})`;
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
-    onScroll();
-  }
-
-  const mobileMQ = window.matchMedia("(max-width: 720px)");
+  /* ---------------- Sticky offset ---------------- */
+  const narrowMQ = window.matchMedia("(max-width: 1080px)");
   function syncOffsets() {
-    const h = mobileMQ.matches ? 0 : el.siteHeader?.offsetHeight || 0;
-    const n = el.navWrap?.offsetHeight || 0;
-    document.documentElement.style.setProperty("--header-h", `${h}px`);
-    document.documentElement.style.setProperty("--scroll-pad", `${h + n + 14}px`);
+    document.documentElement.style.setProperty("--nav-h", `${el.navWrap?.offsetHeight || 0}px`);
   }
-  if (typeof ResizeObserver === "function") {
-    const ro = new ResizeObserver(syncOffsets);
-    if (el.siteHeader) ro.observe(el.siteHeader);
-    if (el.navWrap) ro.observe(el.navWrap);
-  }
+  if (typeof ResizeObserver === "function" && el.navWrap) new ResizeObserver(syncOffsets).observe(el.navWrap);
   window.addEventListener("resize", syncOffsets, { passive: true });
 
   /* ---------------- Safe HTML / Markdown helpers ---------------- */
@@ -219,7 +190,7 @@
       return `\u0001${links.length - 1}\u0001`;
     });
     const date = "(?:\\d{1,2} [A-Z][a-z]{2} \\d{4}\\s*·\\s*)?";
-    const cite = new RegExp(`\\s*(?:\\(${date}\\u0001(\\d+)\\u0001\\)|${date}\\u0001(\\d+)\\u0001)`, "g");
+    const cite = new RegExp(`\\s*(?:·\\s*)?(?:\\(${date}\\u0001(\\d+)\\u0001\\)|${date}\\u0001(\\d+)\\u0001)`, "g");
     return tokenised
       .replace(cite, (match, a, b, offset) => {
         const i = Number(a ?? b);
@@ -367,78 +338,85 @@
   }
 
   function shortNavLabel(heading) {
-    if (/^at a glance/i.test(heading)) return "Overview";
-    if (/^deep-dive spotlight/i.test(heading)) return "Spotlight";
+    if (/^at a glance/i.test(heading)) return "At a glance";
+    if (/^deep-dive spotlight/i.test(heading)) return "Lead story";
     if (/^1\.\s*macro/i.test(heading)) return "Macro";
     if (/^2\.\s*(micro|markets)/i.test(heading)) return "Markets";
-    if (/^3\.\s*direct tax/i.test(heading)) return "Direct Tax";
-    if (/^3\.\s*ca regulatory/i.test(heading)) return "Tax & Reg";
-    if (/^4\.\s*indirect tax/i.test(heading)) return "GST & Customs";
+    if (/^3\.\s*direct tax/i.test(heading)) return "Direct tax";
+    if (/^3\.\s*ca regulatory/i.test(heading)) return "Tax & regulation";
+    if (/^4\.\s*indirect tax/i.test(heading)) return "GST & customs";
     if (/^4\.\s*accounting/i.test(heading)) return "Standards";
-    if (/^5\.\s*corporate law/i.test(heading)) return "Corp Law";
+    if (/^5\.\s*corporate law/i.test(heading)) return "Corporate law";
     if (/^6\.\s*accounting/i.test(heading)) return "Accounting";
-    if (/^(5|7)\.\s*real estate/i.test(heading)) return "Real Estate";
-    if (/^quick hits/i.test(heading)) return "Radar";
+    if (/^(5|7)\.\s*real estate/i.test(heading)) return "Real estate";
+    if (/^quick hits/i.test(heading)) return "Quick hits";
     if (/calendar/i.test(heading)) return "Calendar";
     return heading.length > 18 ? heading.slice(0, 16).trim() + "…" : heading;
   }
 
-  /* ---------------- Flat 1-line Market Ticker ---------------- */
-  function renderTicker(issue) {
+  /* ---------------- Market table ---------------- */
+  const INDIA_IDS = ["nifty", "sensex", "indiavix", "in10y", "usdinr"];
+
+  function signed(n, digits, unit) {
+    const fixed = Math.abs(n).toFixed(digits);
+    const sign = Number(fixed) === 0 ? "" : n > 0 ? "+" : "\u2212";
+    return `${sign}${fixed}${unit}`;
+  }
+  function crore(n) {
+    return `${n < 0 ? "\u2212" : "+"}₹${Math.abs(Math.round(n)).toLocaleString("en-IN")} Cr`;
+  }
+
+  /* A trend line when the issue carries price history, else the position in its recent range. */
+  function renderShape(m, hasSeries) {
+    const price = Number(m.price);
+    const series = Array.isArray(m.series) && m.series.length >= 5 ? m.series.map(Number) : null;
+    if (hasSeries ? !series : m.id === "in10y") return "";
+    const lo = series ? Math.min(...series) : Number(m.range_low);
+    const hi = series ? Math.max(...series) : Number(m.range_high);
+    if (!(hi > lo)) return "";
+    const edge = price <= lo || price >= hi ? " edge" : "";
+    const at = (v) => (v - lo) / (hi - lo);
+    const label = `${price} within ${lo} to ${hi}`;
+    if (!series) {
+      return `<span class="shape-box range${edge}" role="img" aria-label="${escapeHtml(label)}"><i style="left:${(at(price) * 100).toFixed(1)}%;top:12px"></i></span>`;
+    }
+    const y = (v) => (22 - at(v) * 20).toFixed(1);
+    const path = series.map((v, i) => `${i ? "L" : "M"}${((i / (series.length - 1)) * 100).toFixed(1)} ${y(v)}`).join("");
+    return `<span class="shape-box${edge}" role="img" aria-label="${escapeHtml(label)}"><svg viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"><path d="${path}"/></svg><i style="left:100%;top:${y(series[series.length - 1])}px"></i></span>`;
+  }
+
+  function renderBoard(issue) {
     const pulse = Array.isArray(issue?.market_pulse) ? issue.market_pulse : [];
     const flows = Array.isArray(issue?.meta?.india_flows) ? issue.meta.india_flows : [];
-    if (!pulse.length && !flows.length) {
-      el.tickerWrap.hidden = true;
-      return;
-    }
-    const items = pulse.map((m) => {
-      const pct = Number(m.change_pct || 0);
-      const sign = pct > 0 ? "+" : "";
-      const bps = Math.round(Number(m.change || 0) * 100);
-      const move = m.suffix === "%" ? `${bps > 0 ? "+" : ""}${bps} bps` : `${sign}${pct.toFixed(2)}%`;
-      const cls = Math.abs(pct) < 0.01 ? "is-flat" : pct > 0 ? "is-up" : "is-down";
-      const val = `${m.prefix || ""}${Number(m.price).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}${m.suffix || ""}`;
-      return `<span class="ticker-item" title="${escapeHtml(m.as_of || "")}"><span class="ticker-name">${escapeHtml(m.label)}</span><span class="ticker-val">${escapeHtml(val)}</span><span class="ticker-chg ${cls}">${move}</span></span>`;
-    });
-    flows.forEach((f) => {
-      const net = Number(f.net_cr || 0);
-      const cls = Math.abs(net) < 0.01 ? "is-flat" : net > 0 ? "is-up" : "is-down";
-      const label = /fii|fpi/i.test(f.category) ? "FII" : /dii/i.test(f.category) ? "DII" : String(f.category || "Flow");
-      const val = `${net >= 0 ? "+" : "-"}₹${Math.abs(Math.round(net)).toLocaleString("en-IN")} Cr`;
-      items.push(`<span class="ticker-item"><span class="ticker-name">${escapeHtml(label)}</span><span class="ticker-chg ${cls}">${escapeHtml(val)}</span></span>`);
-    });
-    el.tickerRow.innerHTML = items.join("");
-    el.tickerWrap.hidden = false;
+    if (!pulse.length) return "";
+    const hasSeries = pulse.some((m) => Array.isArray(m.series) && m.series.length >= 5);
+    const hasMonth = pulse.some((m) => m.chg_30d_pct != null || m.chg_30d_bps != null);
 
-    if (el.regimeStrip) {
-      const regParts = [];
-      const nifty = pulse.find((m) => m.id === "nifty");
-      if (nifty?.as_of) regParts.push(`Nifty ${nifty.session === "live" ? "live" : "as of"} ${nifty.as_of.replace(/^(\d{2} \w{3}) \d{4}/, "$1")}`);
-      pulse.forEach((m) => {
-        const short = m.label.replace(" (oz)", "").replace(" Yield", "").replace(" Index", "");
-        if (m.chg_30d_bps != null) {
-          const s = m.chg_30d_bps > 0 ? "+" : "";
-          regParts.push(`${short} 30d ${s}${m.chg_30d_bps} bps`);
-        } else if (m.chg_30d_pct != null && ["nifty", "sp500", "usdinr", "brent", "gold"].includes(m.id)) {
-          const s = m.chg_30d_pct > 0 ? "+" : "";
-          regParts.push(`${short} 30d ${s}${Number(m.chg_30d_pct).toFixed(1)}%`);
-        }
-      });
-      const flowReg = issue?.meta?.regime || {};
-      ["FII", "DII"].forEach((k) => {
-        const r = flowReg[k];
-        if (r && r.days >= 2) {
-          const v = Number(r.net_5d_cr || 0);
-          regParts.push(`${k} ${Math.min(5, r.days)}d ${v >= 0 ? "+" : "-"}₹${Math.abs(Math.round(v)).toLocaleString("en-IN")} Cr`);
-        }
-      });
-      if (regParts.length) {
-        el.regimeStrip.innerHTML = regParts.map((t) => `<span class="ticker-item">${escapeHtml(t)}</span>`).join("");
-        el.regimeStrip.hidden = false;
-      } else {
-        el.regimeStrip.hidden = true;
-      }
-    }
+    const quoteRow = (m) => {
+      const val = `${m.prefix || ""}${Number(m.price).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}${m.suffix || ""}`;
+      const day = m.suffix === "%" ? signed(Math.round(Number(m.change || 0) * 100), 0, " bps") : signed(Number(m.change_pct || 0), 2, "%");
+      const month = m.chg_30d_bps != null ? signed(m.chg_30d_bps, 0, " bps") : m.chg_30d_pct != null ? signed(Number(m.chg_30d_pct), 1, "%") : "";
+      const name = String(m.label || "").replace(" (oz)", "").replace("India 10Y G-Sec", "10-year G-Sec").replace("US 10Y Yield", "US 10-year").replace("DXY Index", "Dollar index").replace("Brent Crude", "Brent").replace("USD / INR", "USD/INR");
+      return `<tr title="${escapeHtml(m.as_of || "")}"><th scope="row">${escapeHtml(name)}</th><td class="last">${escapeHtml(val)}</td><td>${escapeHtml(day)}${month ? `<span class="sub">30d ${escapeHtml(month)}</span>` : ""}</td>${hasMonth ? `<td class="month">${escapeHtml(month)}</td>` : ""}<td class="shape">${renderShape(m, hasSeries)}</td></tr>`;
+    };
+    const flowReg = issue?.meta?.regime || {};
+    const flowRow = (f) => {
+      const key = /fii|fpi/i.test(f.category) ? "FII" : "DII";
+      const r = flowReg[key];
+      const run = r && r.days >= 2 ? `${Math.min(5, r.days)} days ${crore(Number(r.net_5d_cr || 0))}` : "";
+      return `<tr title="${escapeHtml(f.date || "")}"><th scope="row">${key} net</th><td class="last">${escapeHtml(crore(Number(f.net_cr || 0)))}</td><td colspan="${hasMonth ? 3 : 2}">${escapeHtml(run)}</td></tr>`;
+    };
+
+    const india = INDIA_IDS.map((id) => pulse.find((m) => m.id === id)).filter(Boolean);
+    const global = pulse.filter((m) => !india.includes(m));
+    const cols = hasMonth ? 5 : 4;
+    const group = (name, rows) => (rows ? `<tr class="group"><th colspan="${cols}" scope="colgroup">${name}</th></tr>${rows}` : "");
+
+    const nifty = pulse.find((m) => m.id === "nifty");
+    const when = nifty?.as_of ? `Nifty ${nifty.session === "live" ? "live at" : "as of"} ${nifty.as_of.replace(/^(\d{2} \w{3}) \d{4}, (.+)$/, "$2, $1")}. ` : "";
+    const key = hasSeries ? "Lines cover the last 30 sessions; a red dot marks a new high or low." : "The dot shows today's level within the last seven sessions; red means it is at the edge.";
+
+    return `<div class="board"><table><caption class="visually-hidden">Market snapshot</caption><thead><tr><th scope="col"><span class="visually-hidden">Market</span></th><th scope="col">Last</th><th scope="col">Day</th>${hasMonth ? '<th scope="col" class="month">30 days</th>' : ""}<th scope="col" class="shape">${hasSeries ? "Trend" : "Range"}</th></tr></thead><tbody>${group("India", india.map(quoteRow).join("") + flows.map(flowRow).join(""))}${group("Global", global.map(quoteRow).join(""))}</tbody></table><p class="board-note">${escapeHtml(when + key)}</p></div>`;
   }
 
   /* ---------------- Markdown Renderers ---------------- */
@@ -495,48 +473,59 @@
     return out.join("");
   }
 
-  function renderGlance(title, lines, id) {
+  /* A full-width band: section name on the left, content on the right. */
+  function renderSection(title, id, cls, body) {
+    const name = title.replace(/^\d+\.\s*/, "").replace(/\s*\([^)]*\)\s*$/, "");
+    return `<section id="${id}" class="brief-section band ${cls}" tabindex="-1"><div class="wrap split"><h2>${escapeHtml(name)}</h2><div>${body}</div></div></section>`;
+  }
+
+  function renderGlance(title, lines, id, nav) {
     const tbl = extractTable(lines);
-    if (!tbl) {
-      return `<section id="${id}" class="brief-section" tabindex="-1"><h2 class="section-heading">${escapeHtml(title)}</h2><div class="brief-prose">${renderBlocks(lines)}</div></section>`;
-    }
-    const heads = tbl.headers.map((h) => `<div>${escapeHtml(h)}</div>`).join("");
+    if (!tbl) return renderSection(title, id, "inverse", `<div class="prose">${renderBlocks(lines)}</div>`);
     const rows = tbl.rows
       .map((c) => {
         const [pillar = "", dev = "", metric = "", note = ""] = c;
-        return `<div class="ledger-row"><div class="ledger-pillar">${escapeHtml(stripBold(pillar))}</div><div class="ledger-dev">${renderInline(dev)}</div><div class="ledger-metric">${renderInline(metric)}</div><div class="ledger-note">${renderInline(note)}</div></div>`;
+        const name = stripBold(pillar);
+        const target = nav.find((n) => n.pillar && n.title.toLowerCase().startsWith(name.toLowerCase().split(/[\s,]/)[0]));
+        const link = target ? `<a href="#${target.id}">${escapeHtml(name)}</a>` : escapeHtml(name);
+        return `<div class="ledger-row"><div class="ledger-pillar">${link}</div><div><p class="ledger-dev">${renderInline(dev)}</p><p class="ledger-note">${renderInline(note)}</p></div><div class="ledger-metric">${renderInline(metric)}</div></div>`;
       })
       .join("");
-    return `<section id="${id}" class="brief-section" tabindex="-1"><h2 class="section-heading">${escapeHtml(title)}</h2><div class="ledger-row ledger-head" aria-hidden="true">${heads}</div>${rows}</section>`;
+    return renderSection("At a glance", id, "inverse", rows);
   }
 
-  function renderSpotlight(title, lines, id) {
+  function renderLead(issue, title, lines, id) {
     const subs = [];
     let cur = { heading: "", lines: [] };
+    const push = () => cur.lines.some((x) => x.trim()) && subs.push(cur);
     for (const raw of lines) {
       if (isHr(raw.trim())) continue;
       const m = raw.trim().match(/^###\s+(.+)$/);
       if (m) {
-        if (cur.heading || cur.lines.some((x) => x.trim())) subs.push(cur);
+        push();
         cur = { heading: m[1].trim(), lines: [] };
       } else {
         cur.lines.push(raw);
       }
     }
-    if (cur.heading || cur.lines.some((x) => x.trim())) subs.push(cur);
+    push();
+    // Older issues carried a "CA Playbook" section; this reader is not in practice
+    const parts = subs.filter((s) => !/playbook/i.test(s.heading));
+    const body = (s) => renderBlocks(s.lines.map((l) => tidyCitations(l, false)));
+    const [facts, ...rest] = parts;
 
-    // Strip any legacy "CA Playbook" section from older issues for a non-practicing reader
-    const analyticalSubs = subs.filter((s) => s.heading && !/playbook/i.test(s.heading));
-    const displayTitle = title.replace(/^Deep-Dive Spotlight:\s*/i, "").trim();
+    const words = Number(issue.word_count) || String(issue.markdown || "").trim().split(/\s+/).length;
+    const time = String(issue.generated_at || "").replace(/^\d{2} \w{3} \d{4}, /, "");
+    const meta = [`<strong>${escapeHtml(issue.date_label || issue.date_key || "Latest")}</strong>`, `${Math.max(1, Math.round(words / 225))} min read`];
+    if (time) meta.push(`updated ${escapeHtml(time)}`);
+    if (issue.is_sample) meta.push("sample");
+    const conflicts = issue?.meta?.verification?.conflicts || [];
+    const note = conflicts.length ? `<p class="edition-note" role="note">Check: ${escapeHtml(conflicts.join(" "))}</p>` : "";
+    const headline = title.replace(/^Deep-Dive Spotlight:\s*/i, "").trim() || "India and global financial brief";
 
-    const blocks = analyticalSubs
-      .map((s) => {
-        const isLead = /what happened|key numbers/i.test(s.heading);
-        return `<div class="spot-sub ${isLead ? "spot-lead" : ""}"><h3>${escapeHtml(s.heading)}</h3>${renderBlocks(s.lines.map((l) => tidyCitations(l, false)))}</div>`;
-      })
-      .join("");
-
-    return `<section id="${id}" class="brief-section section-spotlight" tabindex="-1"><span class="spot-label">Spotlight</span><h2 class="section-heading">${escapeHtml(keepAcronyms(displayTitle))}</h2><div class="spot-grid">${blocks}</div></section>`;
+    return `<section id="${id}" class="brief-section band lead" tabindex="-1"><div class="wrap"><div class="lead-grid"><div class="lead-head"><p class="issue-meta">${meta.join(" · ")}</p><h1>${escapeHtml(keepAcronyms(headline))}</h1>${note}</div>${renderBoard(issue)}<div class="lead-facts prose">${facts ? body(facts) : ""}</div></div>${
+      rest.length ? `<div class="lead-more">${rest.map((s) => `<div><h2>${escapeHtml(s.heading)}</h2><div class="prose">${body(s)}</div></div>`).join("")}</div>` : ""
+    }</div></section>`;
   }
 
   function renderPillar(title, lines, id) {
@@ -587,9 +576,9 @@
             if (m) {
               const label = m[1].replace(/:$/, "").trim();
               if (/actionable|playbook/i.test(label)) return "";
-              return `<p class="entry-facet"><span class="facet-label">${escapeHtml(label)}:</span> ${renderInline(tidyCitations(m[2].trim(), onlyHeadSource))}</p>`;
+              return `<div class="entry-facet prose${/why|matters|impact/i.test(label) ? " is-why" : ""}"><h4>${escapeHtml(label)}</h4><p>${renderInline(tidyCitations(m[2].trim(), onlyHeadSource))}</p></div>`;
             }
-            return `<p class="entry-facet">${renderInline(tidyCitations(b, onlyHeadSource))}</p>`;
+            return `<div class="entry-facet prose"><p>${renderInline(tidyCitations(b, onlyHeadSource))}</p></div>`;
           })
           .filter(Boolean)
           .join("");
@@ -597,7 +586,7 @@
         const hKey = String(hTitle || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
         const priors = (activeIssue && activeIssue.threads && activeIssue.threads[hKey]) || [];
         const priorHtml = priors.length
-          ? `<span class="entry-prior">Prior: ${priors
+          ? `<span class="entry-prior"> · Earlier: ${priors
               .map((p) => {
                 const label = formatShortDate(p).replace(/^\w+, | \d{4}$/g, "");
                 return `<a href="?date=${escapeHtml(p.date_key)}" data-jump-date="${escapeHtml(p.date_key)}">${escapeHtml(label)}</a>`;
@@ -609,7 +598,7 @@
       })
       .join("");
 
-    return `<section id="${id}" class="brief-section" tabindex="-1"><h2 class="section-heading">${escapeHtml(title)}</h2>${cards || `<div class="brief-prose section-quiet">${renderBlocks(lines)}</div>`}</section>`;
+    return renderSection(title, id, "pillar", cards || `<div class="section-quiet">${renderBlocks(lines)}</div>`);
   }
 
   function renderRadar(title, lines, id) {
@@ -621,25 +610,36 @@
       const cm = line.match(/^\*\*([^*]+?):?\*\*:?\s*(.*)$/);
       items.push(
         cm
-          ? `<div class="radar-row"><span class="radar-cat">${escapeHtml(stripBold(cm[1]).replace(/:$/, ""))}:</span> ${renderInline(cm[2].trim())}</div>`
+          ? `<div class="radar-row"><span class="radar-cat">${escapeHtml(stripBold(cm[1]).replace(/:$/, ""))}</span> ${renderInline(cm[2].trim())}</div>`
           : `<div class="radar-row">${renderInline(line)}</div>`
       );
     }
-    return `<section id="${id}" class="brief-section" tabindex="-1"><h2 class="section-heading">${escapeHtml(title)}</h2><div class="radar-list">${items.join("")}</div></section>`;
+    return renderSection("Quick hits", id, "radar", `<div class="radar-list">${items.join("")}</div>`);
+  }
+
+  /* "07 Jan 2027" becomes a large date with its weekday and distance from the issue. */
+  function renderCalDate(raw) {
+    const text = stripBold(raw);
+    const when = /^\d{1,2} [A-Za-z]{3,9} \d{4}$/.test(text) ? new Date(`${text} 00:00`) : null;
+    if (!when || Number.isNaN(when.getTime())) return `<div class="cal-date">${escapeHtml(text)}</div>`;
+    const short = when.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+    const weekday = when.toLocaleDateString("en-GB", { weekday: "short" });
+    const days = Math.round((when - new Date(`${activeIssue.date_key}T00:00`)) / 864e5);
+    const away = days > 0 ? `, ${days} day${days === 1 ? "" : "s"}` : "";
+    return `<div class="cal-date"><b>${escapeHtml(short)}</b>${escapeHtml(weekday + away)}</div>`;
   }
 
   function renderCalendar(title, lines, id) {
     const tbl = extractTable(lines);
-    if (!tbl) {
-      return `<section id="${id}" class="brief-section" tabindex="-1"><h2 class="section-heading">${escapeHtml(title)}</h2><div class="brief-prose">${renderBlocks(lines)}</div></section>`;
-    }
+    if (!tbl) return renderSection("Calendar", id, "calendar", `<div class="prose">${renderBlocks(lines)}</div>`);
     const rows = tbl.rows
       .map((c) => {
         const [dt = "", org = "", ev = "", why = ""] = c;
-        return `<div class="cal-row"><div class="cal-date">${escapeHtml(stripBold(dt))}</div><div class="cal-org">${escapeHtml(stripBold(org))}</div><div><div class="cal-event">${renderInline(ev)}</div>${why ? `<div class="cal-why">${renderInline(why)}</div>` : ""}</div></div>`;
+        const policy = /policy decision|monetary policy|union budget/i.test(ev) ? " is-policy" : "";
+        return `<div class="cal-row${policy}">${renderCalDate(dt)}<div><p class="cal-event">${renderInline(ev)}</p><p class="cal-org">${escapeHtml(stripBold(org))}</p>${why ? `<p class="cal-why">${renderInline(why)}</p>` : ""}</div></div>`;
       })
       .join("");
-    return `<section id="${id}" class="brief-section" tabindex="-1"><h2 class="section-heading">${escapeHtml(title)}</h2><div class="cal-row cal-head" aria-hidden="true"><div>Date</div><div>Body</div><div>Event</div></div>${rows}</section>`;
+    return renderSection("Dates ahead", id, "calendar", `<div class="cal-list">${rows}</div>`);
   }
 
   function stripFencedBlocks(rawLines) {
@@ -655,8 +655,8 @@
     return out;
   }
 
-  function renderBrief(markdown) {
-    const lines = stripFencedBlocks(String(markdown || "").replace(/\r\n/g, "\n").split("\n"));
+  function renderBrief(issue) {
+    const lines = stripFencedBlocks(String(issue.markdown || "").replace(/\r\n/g, "\n").split("\n"));
     const sections = [];
     let cur = null;
     for (const line of lines) {
@@ -674,20 +674,31 @@
     }
     if (cur) sections.push(cur);
 
-    const nav = [];
-    const html = sections.map((sec, idx) => {
-      const id = `s-${idx + 1}-${slugify(sec.title) || "sec"}`;
-      if (sec.leadNote) return renderBlocks(sec.lines);
-      nav.push({ id, label: shortNavLabel(sec.title) });
-      if (/^at a glance/i.test(sec.title)) return renderGlance(sec.title, sec.lines, id);
-      if (/^deep-dive spotlight/i.test(sec.title)) return renderSpotlight(sec.title, sec.lines, id);
-      if (/^[1-7]\.\s+/.test(sec.title)) return renderPillar(sec.title, sec.lines, id);
-      if (/^quick hits/i.test(sec.title)) return renderRadar(sec.title, sec.lines, id);
-      if (/calendar/i.test(sec.title)) return renderCalendar(sec.title, sec.lines, id);
-      return `<section id="${id}" class="brief-section" tabindex="-1"><h2 class="section-heading">${escapeHtml(sec.title)}</h2><div class="brief-prose">${renderBlocks(sec.lines)}</div></section>`;
+    // The day's lead story opens the page, ahead of the summary of every pillar
+    const leadAt = sections.findIndex((sec) => /^deep-dive spotlight/i.test(sec.title));
+    const lead = leadAt === -1 ? { title: "", lines: [] } : sections.splice(leadAt, 1)[0];
+    lead.isLead = true;
+    sections.unshift(lead);
+    sections.forEach((sec, idx) => {
+      sec.id = `s-${idx + 1}-${slugify(sec.title) || "lead"}`;
+      sec.pillar = /^[1-7]\.\s+/.test(sec.title);
     });
 
-    el.article.innerHTML = html.join("");
+    const nav = sections
+      .filter((sec) => !sec.leadNote)
+      .map((sec) => ({ id: sec.id, pillar: sec.pillar, title: sec.title.replace(/^\d+\.\s*/, ""), label: sec.isLead ? "Lead story" : shortNavLabel(sec.title) }));
+
+    el.article.innerHTML = sections
+      .map((sec) => {
+        if (sec.isLead) return renderLead(issue, sec.title, sec.lines, sec.id);
+        if (sec.leadNote) return renderBlocks(sec.lines);
+        if (/^at a glance/i.test(sec.title)) return renderGlance(sec.title, sec.lines, sec.id, nav);
+        if (sec.pillar) return renderPillar(sec.title, sec.lines, sec.id);
+        if (/^quick hits/i.test(sec.title)) return renderRadar(sec.title, sec.lines, sec.id);
+        if (/calendar/i.test(sec.title)) return renderCalendar(sec.title, sec.lines, sec.id);
+        return renderSection(sec.title, sec.id, "", `<div class="prose">${renderBlocks(sec.lines)}</div>`);
+      })
+      .join("");
     buildNav(nav);
   }
 
@@ -707,12 +718,14 @@
     const secs = items.map((n) => document.getElementById(n.id)).filter(Boolean);
 
     if (window.CSS && CSS.supports("scroll-target-group", "auto")) {
-      scrollEndHandler = () => {
+      const mark = () => {
         const cur = el.pillarNav.querySelector("a:target-current");
         if (!cur) return;
         links.forEach((l) => l.setAttribute("aria-current", l === cur ? "true" : "false"));
-        if (mobileMQ.matches && cur.scrollIntoView) cur.scrollIntoView({ behavior: "auto", inline: "nearest", block: "nearest" });
+        if (narrowMQ.matches) cur.scrollIntoView({ behavior: "auto", inline: "nearest", block: "nearest" });
       };
+      // The browser updates :target-current in the frame after scrolling ends
+      scrollEndHandler = () => requestAnimationFrame(() => requestAnimationFrame(mark));
       scrollEndHandler();
       document.addEventListener("scrollend", scrollEndHandler, { passive: true });
       return;
@@ -728,7 +741,7 @@
             const on = l.getAttribute("href") === href;
             l.classList.toggle("target-current", on);
             l.setAttribute("aria-current", on ? "true" : "false");
-            if (on && mobileMQ.matches && l.scrollIntoView) l.scrollIntoView({ behavior: "auto", inline: "nearest", block: "nearest" });
+            if (on && narrowMQ.matches && l.scrollIntoView) l.scrollIntoView({ behavior: "auto", inline: "nearest", block: "nearest" });
           });
         });
       },
@@ -737,24 +750,12 @@
     secs.forEach((s) => observer.observe(s));
   }
 
-  function initScrollFades() {
-    if (window.CSS && CSS.supports("animation-timeline", "scroll()")) return;
-    [el.tickerRow, el.pillarNav].forEach((scroller) => {
-      if (!scroller) return;
-      const update = () => {
-        const maxScroll = scroller.scrollWidth - scroller.clientWidth;
-        if (maxScroll <= 2) {
-          scroller.classList.remove("more-start", "more-end");
-          return;
-        }
-        scroller.classList.toggle("more-start", scroller.scrollLeft > 2);
-        scroller.classList.toggle("more-end", scroller.scrollLeft < maxScroll - 2);
-      };
-      scroller.addEventListener("scroll", update, { passive: true });
-      window.addEventListener("resize", update, { passive: true });
-      update();
-    });
+  function updateNavFade() {
+    const n = el.pillarNav;
+    n.classList.toggle("more-end", n.scrollLeft < n.scrollWidth - n.clientWidth - 2);
   }
+  el.pillarNav.addEventListener("scroll", updateNavFade, { passive: true });
+  window.addEventListener("resize", updateNavFade, { passive: true });
 
   /* ---------------- Search ---------------- */
   function clearMarks(root) {
@@ -808,7 +809,7 @@
     const q = el.searchInput.value.trim().toLowerCase();
     clearMarks(el.article);
     const secs = el.article.querySelectorAll(".brief-section");
-    const rowSel = ".entry, .ledger-row:not(.ledger-head), .radar-row, .cal-row:not(.cal-head)";
+    const rowSel = ".entry, .ledger-row, .radar-row, .cal-row";
     const rows = el.article.querySelectorAll(rowSel);
     if (!q) {
       secs.forEach((s) => s.classList.remove("section-is-hidden"));
@@ -831,7 +832,7 @@
       }
     });
     const hits = highlight(el.article, q);
-    el.searchCount.textContent = `${hits} match${hits === 1 ? "" : "es"}`;
+    el.searchCount.textContent = `${hits} match${hits === 1 ? "" : "es"}${hits ? ", Enter for next" : ""}`;
   }
 
   function openSearch() {
@@ -854,6 +855,17 @@
   el.searchInput.addEventListener("input", () => {
     clearTimeout(st);
     st = setTimeout(applySearch, 70);
+  });
+  // Enter steps through the matches
+  el.searchInput.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter") return;
+    const hits = [...el.article.querySelectorAll("mark.search-hit")];
+    if (!hits.length) return;
+    const at = hits.findIndex((h) => h.classList.contains("is-at"));
+    hits[at]?.classList.remove("is-at");
+    const next = hits[(at + (e.shiftKey ? hits.length - 1 : 1) + (at === -1 && e.shiftKey ? 1 : 0)) % hits.length];
+    next.classList.add("is-at");
+    next.scrollIntoView({ block: "center" });
   });
   document.addEventListener("keydown", (e) => {
     const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "");
@@ -898,9 +910,9 @@
       return;
     }
     const buckets = [
-      { key: "cited", label: "Cited in This Edition", items: valid.filter((s) => s.group === "cited") },
-      { key: "official", label: "Official Releases", items: valid.filter((s) => s.group === "official") },
-      { key: "other", label: "Other Headlines", items: valid.filter((s) => s.group !== "cited" && s.group !== "official") },
+      { key: "cited", label: "Cited in this edition", items: valid.filter((s) => s.group === "cited") },
+      { key: "official", label: "Official releases", items: valid.filter((s) => s.group === "official") },
+      { key: "other", label: "Other headlines", items: valid.filter((s) => s.group !== "cited" && s.group !== "official") },
     ].filter((b) => b.items.length > 0);
     el.sourcesList.innerHTML = buckets
       .map(
@@ -913,10 +925,6 @@
 
   function renderChecks(issue) {
     const v = issue?.meta?.verification || {};
-    const conflicts = Array.isArray(v.conflicts) ? v.conflicts : [];
-    el.editionNote.hidden = !conflicts.length;
-    el.editionNote.textContent = conflicts.length ? `Check: ${conflicts.join(" ")}` : "";
-
     const flags = Array.isArray(v.flags)
       ? v.flags
       : (v.unverified_body_claims || []).map((figure) => ({ figure, issue: "not found as written in the source text; it may be a calculation" }));
@@ -957,22 +965,14 @@
       el.sourcesDrawer.hidden = true;
       return;
     }
-    const words = Number(issue.word_count) || String(issue.markdown || "").trim().split(/\s+/).length;
-    const mins = Math.max(1, Math.round(words / 225));
-    el.metaDate.textContent = issue.date_label || issue.date_key || "Latest";
-    el.metaReadtime.textContent = `${mins} min read`;
-    el.metaWords.textContent = `${words.toLocaleString("en-IN")} words`;
-    el.metaUpdated.textContent = issue.generated_at ? `Updated ${issue.generated_at}` : "";
-    el.sampleBadge.hidden = !issue.is_sample;
     el.footerModel.textContent = formatFooterMeta(issue);
 
-    renderTicker(issue);
-    renderBrief(issue.markdown);
+    renderBrief(issue);
     renderChecks(issue);
     renderSources(issue.sources);
     applySearch();
     syncOffsets();
-    initScrollFades();
+    updateNavFade();
   }
 
   function updateArchiveButtons(selected) {
@@ -996,7 +996,7 @@
     list.forEach((entry) => {
       const opt = document.createElement("option");
       opt.value = entry.date_key;
-      opt.textContent = formatShortDate(entry) + (entry.is_sample ? " (Sample)" : "");
+      opt.textContent = formatShortDate(entry).replace(/^\w+, /, "") + (entry.is_sample ? " (Sample)" : "");
       if (opt.value === selected) opt.selected = true;
       el.archiveSelect.appendChild(opt);
     });
@@ -1021,7 +1021,7 @@
       el.article.innerHTML = `<p class="empty-state">Offline mode only includes the latest edition (${escapeHtml(window.CA_BRIEF_LATEST?.date_key || "")}). Open the hosted URL to browse older dates.</p>`;
       return;
     }
-    el.article.innerHTML = `<p class="loading-state">Loading ${escapeHtml(dateKey)} edition…</p>`;
+    el.article.innerHTML = `<p class="empty-state">Loading ${escapeHtml(dateKey)} edition…</p>`;
     fetch(`data/issues/${encodeURIComponent(dateKey)}.json`, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
