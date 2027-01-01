@@ -2,6 +2,22 @@
   {
     "id": "2027-01-01-1",
     "date_key": "2027-01-01",
+    "title": "CBDT tightens the evidence needed for tax treaty benefits",
+    "bodies": [
+      "CBDT"
+    ],
+    "statutes": [
+      "Income-tax Act"
+    ],
+    "refs": [],
+    "section": "4. Direct Tax & Litigation",
+    "url": "https://www.legal500.com/intelligence/india/tax/cbdt-amends-rule-75-additional-safeguards-to-claim-tax-treaty-benefits",
+    "primary_url": "",
+    "publisher": "legal500.com"
+  },
+  {
+    "id": "2027-01-01-2",
+    "date_key": "2027-01-01",
     "title": "Gujarat High Court: a portal alert alone cannot reopen an assessment",
     "bodies": [
       "High Court"
@@ -14,22 +30,6 @@
     "url": "https://www.livelawbiz.com/income-tax/income-tax-reassessment-cannot-be-based-solely-on-unverified-insight-portal-data-564411",
     "primary_url": "",
     "publisher": "livelawbiz.com"
-  },
-  {
-    "id": "2027-01-01-2",
-    "date_key": "2027-01-01",
-    "title": "ITAT Jaipur: a senior officer's approval cannot replace the prescribed one",
-    "bodies": [
-      "ITAT"
-    ],
-    "statutes": [
-      "Income-tax Act"
-    ],
-    "refs": [],
-    "section": "4. Direct Tax & Litigation",
-    "url": "https://taxguru.in/income-tax/higher-authoritys-approval-cannot-cure-invalid-reassessment-section-148-itat-jaipur.html",
-    "primary_url": "",
-    "publisher": "taxguru.in"
   },
   {
     "id": "2027-01-01-3",
@@ -48,7 +48,7 @@
   {
     "id": "2027-01-01-4",
     "date_key": "2027-01-01",
-    "title": "Supreme Court upholds whey protein classification, remands valuation",
+    "title": "Supreme Court upholds whey protein classification but remands valuation",
     "bodies": [
       "Supreme Court"
     ],
@@ -80,7 +80,7 @@
   {
     "id": "2027-01-01-6",
     "date_key": "2027-01-01",
-    "title": "SEBI scraps the additional disclosure framework for foreign investors",
+    "title": "SEBI widens where clearing corporations can invest",
     "bodies": [
       "SEBI"
     ],
@@ -89,8 +89,8 @@
     ],
     "refs": [],
     "section": "6. Corporate Law, SEBI, IBC & FEMA",
-    "url": "https://www.sebi.gov.in/legal/circulars/jan-2027/removal-of-additional-disclosure-framework_106609.html",
-    "primary_url": "https://www.sebi.gov.in/legal/circulars/jan-2027/removal-of-additional-disclosure-framework_106609.html",
+    "url": "https://www.sebi.gov.in/legal/circulars/dec-2026/framework-for-deployment-of-funds-by-clearing-corporations_106454.html",
+    "primary_url": "https://www.sebi.gov.in/legal/circulars/dec-2026/framework-for-deployment-of-funds-by-clearing-corporations_106454.html",
     "publisher": "SEBI"
   },
   {
@@ -112,7 +112,7 @@
   {
     "id": "2027-01-01-8",
     "date_key": "2027-01-01",
-    "title": "NFRA staff: automated confirmations still prove only so much",
+    "title": "NFRA staff set out the limits of digital audit confirmations",
     "bodies": [
       "NFRA"
     ],
@@ -128,7 +128,21 @@
   {
     "id": "2027-01-01-9",
     "date_key": "2027-01-01",
-    "title": "Tax administration: Sunil Kumar Singh took charge as CBDT Chairman, succeeding Ravi Agrawal",
+    "title": "Banking: The RBI launched UDGAM 2.0, a central search for unclaimed deposits at 40 banks, and a single Lead Bank Scheme portal replacing 36",
+    "bodies": [
+      "RBI"
+    ],
+    "statutes": [],
+    "refs": [],
+    "section": "Radar",
+    "url": "https://www.rbi.org.in/press-releases/reserve-bank-india-launches-four-key-digital-initiatives-645779",
+    "primary_url": "https://www.rbi.org.in/press-releases/reserve-bank-india-launches-four-key-digital-initiatives-645779",
+    "publisher": "RBI"
+  },
+  {
+    "id": "2027-01-01-10",
+    "date_key": "2027-01-01",
+    "title": "Foreign assets: CBDT extended the FAST-DS 2026 disclosure deadline to 31 January 2027",
     "bodies": [
       "CBDT"
     ],
@@ -137,55 +151,41 @@
     ],
     "refs": [],
     "section": "Radar",
-    "url": "https://ianslive.in/sunil-kumar-singh-takes-charge-as-cbdt-chief--20270101150431",
-    "primary_url": "",
-    "publisher": "ianslive.in"
-  },
-  {
-    "id": "2027-01-01-10",
-    "date_key": "2027-01-01",
-    "title": "Tax evidence: ITAT Delhi rejected additions resting on third-party WhatsApp chats without corroboration",
-    "bodies": [
-      "ITAT"
-    ],
-    "statutes": [],
-    "refs": [],
-    "section": "Radar",
-    "url": "https://taxguru.in/income-tax/whatsapp-chats-cannot-justify-sections-68-69a-additions-itat-delhi.html",
+    "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxPR3VRY0hNbjVJbVR4WFdlWHlKUVMyNEN3RlpFbU9yNHpoMmRWNmhNeWZWclJLbGZFSy1rUEUxMmJfdGRWTFlyd0UzYTNyWVpDNnFzNlN0RWh1S09RLU1qZWl4b2Z6STJxSEhjSUpETE5wU0FfeURpZllKOTZ2ZUxIaUs0SXFpTFphWjZ6WHkxU2c2cVNsUEkwQkJVQlVDVUxscHBCQUVBNVE?oc=5",
     "primary_url": "",
     "publisher": "TaxGuru"
   },
   {
     "id": "2027-01-01-11",
     "date_key": "2027-01-01",
-    "title": "GST procedure: The Calcutta High Court upheld a single notice covering July 2017 to March 2020, as separate notices would not have been time-barred",
+    "title": "Company filings: The MCA extended the FY 2025-26 AOC-4 financial statement deadline to 31 January 2027",
     "bodies": [
-      "High Court"
+      "MCA"
     ],
     "statutes": [
-      "GST / Indirect Tax"
+      "Companies Act / MCA"
     ],
     "refs": [],
     "section": "Radar",
-    "url": "https://taxguru.in/goods-and-service-tax/gst-notice-covering-multiple-years-valid-limitation-not-breached-calcutta-high-court.html",
+    "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPeTVPdzREQlBCWWt0RUhCLUczeVIxeXlnbEdoUk5TYjRMSFk0R085UG4tSmdkUzZUeHF6RklSWnU3RDJYdnhMVGhxR2JzWmw1TXF1N0w0YUp0azU3ZG9lWVcwV2VweDFWeHJVMWsxSjV6MFZ6alZoMlJNQjgtRGM3LXMxcmVyd0l0WTBXSVZuc0xzQW1SY2JKVWpmTWc?oc=5",
     "primary_url": "",
     "publisher": "TaxGuru"
   },
   {
     "id": "2027-01-01-12",
     "date_key": "2027-01-01",
-    "title": "Market infrastructure: SEBI allowed clearing corporations to put up to 10% of their own funds and core settlement guarantee corpus in gilt funds",
+    "title": "Reassessment: ITAT Jaipur held that a higher authority's approval cannot replace that of the authority named in the statute, even under retrospective Section 292BC",
     "bodies": [
-      "SEBI"
+      "ITAT"
     ],
-    "statutes": [
-      "SEBI Regulations"
+    "statutes": [],
+    "refs": [
+      "Section 292BC"
     ],
-    "refs": [],
     "section": "Radar",
-    "url": "https://www.sebi.gov.in/legal/circulars/dec-2026/framework-for-deployment-of-funds-by-clearing-corporations_106454.html",
-    "primary_url": "https://www.sebi.gov.in/legal/circulars/dec-2026/framework-for-deployment-of-funds-by-clearing-corporations_106454.html",
-    "publisher": "SEBI"
+    "url": "https://taxguru.in/income-tax/higher-authoritys-approval-cannot-cure-invalid-reassessment-section-148-itat-jaipur.html",
+    "primary_url": "",
+    "publisher": "taxguru.in"
   },
   {
     "id": "2026-12-31-1",
