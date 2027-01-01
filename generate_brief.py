@@ -162,8 +162,8 @@ MARKET_SYMBOLS: list[dict[str, str]] = [
 # group="A" feeds Part A (Pillars 1-4 + Spotlight + Glance); group="B" feeds Part B (Pillars 5-7 + Radar + Calendar)
 RSS_FEEDS: list[dict[str, Any]] = [
     # Primary Official Regulatory Feeds
-    {"name": "RBI Press Releases", "publisher": "RBI", "pillar": "official", "url": "https://rbi.org.in/pressreleases_rss.xml", "region": "India", "group": "AB", "limit": 10},
-    {"name": "RBI Notifications", "publisher": "RBI", "pillar": "official", "url": "https://rbi.org.in/notifications_rss.xml", "region": "India", "group": "AB", "limit": 10},
+    {"name": "RBI Press Releases", "publisher": "RBI", "pillar": "official", "url": "https://rbi.org.in/pressreleases_rss.xml", "fallback_url": "https://news.google.com/rss/search?q=site:rbi.org.in/scripts/BS_PressReleaseDisplay+when:3d&hl=en-IN&gl=IN&ceid=IN:en", "region": "India", "group": "AB", "limit": 10},
+    {"name": "RBI Notifications", "publisher": "RBI", "pillar": "official", "url": "https://rbi.org.in/notifications_rss.xml", "fallback_url": "https://news.google.com/rss/search?q=site:rbi.org.in/scripts/NotificationUser+when:5d&hl=en-IN&gl=IN&ceid=IN:en", "region": "India", "group": "AB", "limit": 10},
     {"name": "SEBI Circulars & Orders", "publisher": "SEBI", "pillar": "official", "url": "https://www.sebi.gov.in/sebirss.xml", "region": "India", "group": "AB", "limit": 12},
     {"name": "US Federal Reserve Press Releases", "publisher": "Federal Reserve", "pillar": "official", "url": "https://www.federalreserve.gov/feeds/press_all.xml", "fallback_url": "https://news.google.com/rss/search?q=site:federalreserve.gov+press+release+when:7d&hl=en-US&gl=US&ceid=US:en", "region": "US", "group": "A", "limit": 10},
     # Premier Indian Tax & Financial Press Direct RSS

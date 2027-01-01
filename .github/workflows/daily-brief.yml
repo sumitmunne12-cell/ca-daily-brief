@@ -77,7 +77,7 @@ jobs:
             Follow every instruction and accuracy/citation rule strictly.
             Write ONLY the clean Markdown output for Part 1 to build/part_a.md.
             Do NOT modify any other file and do NOT add preamble or commentary.
-          claude_args: "--max-turns 6 --allowedTools Read,Write --model ${{ vars.CLAUDE_MODEL || 'claude-opus-5-6' }}"
+          claude_args: "--max-turns 14 --allowedTools Read,Write --model ${{ vars.CLAUDE_MODEL || 'claude-opus-5-6' }}"
 
       - name: Prepare Part B prompt (with Part A summary & Radar extras)
         if: steps.guard.outputs.skip != 'true' && steps.creds.outputs.has_claude == 'true'
@@ -107,7 +107,7 @@ jobs:
             Follow every instruction and accuracy/citation rule strictly.
             Write ONLY the clean Markdown output for Part 2 to build/part_b.md.
             Do NOT modify any other file and do NOT add preamble or commentary.
-          claude_args: "--max-turns 6 --allowedTools Read,Write --model ${{ vars.CLAUDE_MODEL || 'claude-opus-5-6' }}"
+          claude_args: "--max-turns 14 --allowedTools Read,Write --model ${{ vars.CLAUDE_MODEL || 'claude-opus-5-6' }}"
 
       - name: Stage 2c — Fallback to Gemini/OpenRouter for any missing part
         if: steps.guard.outputs.skip != 'true'
