@@ -1,5 +1,131 @@
 [
   {
+    "id": "2027-01-02-1",
+    "date_key": "2027-01-02",
+    "title": "Faceless-notice dispute goes back to await the High Court",
+    "bodies": [
+      "High Court"
+    ],
+    "statutes": [
+      "Income-tax Act"
+    ],
+    "refs": [],
+    "section": "4. Direct Tax & Litigation",
+    "url": "https://taxguru.in/income-tax/jao-reassessment-dispute-remanded-pending-section-147a-adjudication-itat-jaipur.html",
+    "primary_url": "",
+    "publisher": "taxguru.in"
+  },
+  {
+    "id": "2027-01-02-2",
+    "date_key": "2027-01-02",
+    "title": "Madras High Court: no acknowledgment, no valid closure of an inspection payment",
+    "bodies": [
+      "High Court"
+    ],
+    "statutes": [
+      "GST / Indirect Tax"
+    ],
+    "refs": [],
+    "section": "5. Indirect Tax, GST & Customs",
+    "url": "https://a2ztaxcorp.net/skipping-drc-04-acknowledgment-after-spot-collection-during-inspection-renders-drc-05-orders-unsustainable/",
+    "primary_url": "",
+    "publisher": "A2Z Taxcorp"
+  },
+  {
+    "id": "2027-01-02-3",
+    "date_key": "2027-01-02",
+    "title": "Government examines a customs amnesty for small taxpayers",
+    "bodies": [],
+    "statutes": [
+      "GST / Indirect Tax"
+    ],
+    "refs": [],
+    "section": "5. Indirect Tax, GST & Customs",
+    "url": "https://www.moneycontrol.com/news/business/budget-2027-28-govt-examining-customs-amnesty-scheme-proposal-for-small-taxpayers-14114507.html",
+    "primary_url": "",
+    "publisher": "moneycontrol.com"
+  },
+  {
+    "id": "2027-01-02-4",
+    "date_key": "2027-01-02",
+    "title": "NCLT Mumbai: development rights cannot be terminated during the moratorium",
+    "bodies": [
+      "NCLT"
+    ],
+    "statutes": [
+      "IBC / Insolvency"
+    ],
+    "refs": [],
+    "section": "6. Corporate Law, SEBI, IBC & FEMA",
+    "url": "https://ibclaw.in/nclt-mumbai-sets-aside-jda-termination-during-ibc-moratorium/",
+    "primary_url": "",
+    "publisher": "IBC Laws"
+  },
+  {
+    "id": "2027-01-02-5",
+    "date_key": "2027-01-02",
+    "title": "Fuel taxation: The CBIC has cut the special additional excise duty on high-speed diesel exports to nil from January 2027, according to a headline-only report",
+    "bodies": [
+      "CBIC"
+    ],
+    "statutes": [
+      "GST / Indirect Tax"
+    ],
+    "refs": [],
+    "section": "Radar",
+    "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxNVG9kRGpxazE4S2VGcXNrb2c5eWdZWXVxTTNmaFN6SWlxOWN6V2hSZHhJN2R3RHd6ZXZVNy1uRnRHMncxMlE0YWx2cG1PYWI4ZTUtNVlueW8zRUpoRjVBYzV2cFV3cy05Mk96aUVVYXNsM0FNSVBzdUdfZi1XOWt5dlc0Nl9ZQ09Bc0V2Uzd6OUxLZEhXMEdKaFI5Q0tLeGlyZlZwcnNvU0ZsRXNNRFBfWmhDbGVrX2VTNjhZMEtRTlBXemMyWFZRbUNrNnZpQQ?oc=5",
+    "primary_url": "",
+    "publisher": "StudyCafe"
+  },
+  {
+    "id": "2027-01-02-6",
+    "date_key": "2027-01-02",
+    "title": "Household debt: The RBI cautioned on rising consumption loans as household debt reached 45.9% of GDP, according to a headline-only report",
+    "bodies": [
+      "RBI"
+    ],
+    "statutes": [],
+    "refs": [],
+    "section": "Radar",
+    "url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxNQ3FsNndXai1jdTdFSzVuQlBiZWZIX0dreFlvUk05TzNyUmVqUkZQTWxHMFdjMnplUEdBTVcxMTc1TWdNcVc4c19ndllxZnpvWlVOc2tVVTdBaHFMamZUaWV3MVQ1WXlteDJLSUtjbDBmdzFET0huV2FKWDNNcnpnNVRDRTcxOHJQeVhDeFIyRjk0RWd3cGdSdTA4b0swSWF6Z05kT2VWeFhaa3Z3Z1NkcW40aG9xN0dScGF5SDJWbUdGdjdVOHRxY3NBZ9IB0AFBVV95cUxNeE5jWmNjMFY0WlBvaXpIVHBnNjc2OVl1eFJHVTFXT0RQX3JDWE1rVjBBUGo1VGNobHd5SDUwYlUtdTQ5NnQybXNWd1RfQ0pSZmdBTDNFZjEtbUpYbHRraW1Fb3V2ZGRnazFHek1JeWlaczY0QVd4WElGdURwWFpLNlJ2ajhOMFhjRXV4SVlKekctdUlsYW1pYWRhWjB4N05UVHZrQlZFdFlBTGJpRVJDWk9ZRGZZanFfX1ZBaWlRMTF3UGtGYmY1TlZreWJUSnRF?oc=5",
+    "primary_url": "",
+    "publisher": "Free Press Journal"
+  },
+  {
+    "id": "2027-01-02-7",
+    "date_key": "2027-01-02",
+    "title": "GST appeals: GSTAT Jalandhar held that a first appeal under Section 107 cannot be dismissed for non-appearance and must be decided on merits with reasons, in a case over a ₹1.24 crore penalty",
+    "bodies": [
+      "GSTAT"
+    ],
+    "statutes": [
+      "GST / Indirect Tax"
+    ],
+    "refs": [
+      "Section 107"
+    ],
+    "section": "Radar",
+    "url": "https://taxguru.in/goods-and-service-tax/gst-appeal-cannot-dismissed-non-prosecution-without-reasons-gstat-jalandhar.html",
+    "primary_url": "",
+    "publisher": "TaxGuru"
+  },
+  {
+    "id": "2027-01-02-8",
+    "date_key": "2027-01-02",
+    "title": "Tax administration: Sunil Kumar Singh, previously the CBDT member for systems and the faceless scheme, took charge as its chairman on 1 January",
+    "bodies": [
+      "CBDT"
+    ],
+    "statutes": [
+      "Income-tax Act"
+    ],
+    "refs": [],
+    "section": "Radar",
+    "url": "https://a2ztaxcorp.net/shri-sunil-kumar-singh-takes-charge-as-chairman-cbdt-department-of-revenue-ministry-of-finance/",
+    "primary_url": "",
+    "publisher": "A2Z Taxcorp"
+  },
+  {
     "id": "2027-01-01-1",
     "date_key": "2027-01-01",
     "title": "Treaty claims need more proof under amended Rule 75",

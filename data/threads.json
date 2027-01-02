@@ -1,5 +1,389 @@
 [
   {
+    "id": "qatar-shuts-its-gas-ports-as-the-gulf-conf",
+    "label": "Qatar Shuts Its Gas Ports as the Gulf Conflict Widens",
+    "first_seen": "2027-01-02",
+    "last_seen": "2027-01-02",
+    "tokens": [
+      "conflict",
+      "gas",
+      "gulf",
+      "ports",
+      "qatar",
+      "shuts",
+      "widens"
+    ],
+    "events": [
+      {
+        "date_key": "2027-01-02",
+        "title": "Qatar Shuts Its Gas Ports as the Gulf Conflict Widens",
+        "section": "Spotlight",
+        "url": "https://energy.economictimes.indiatimes.com/news/oil-and-gas/qatarenergy-suspends-all-port-operations-at-ras-laffan-mesaieed-amid-regional-security-threats/137246045"
+      }
+    ]
+  },
+  {
+    "id": "deposits-shrink-over-the-fortnight-as-cred",
+    "label": "Deposits shrink over the fortnight as credit growth cools to 19.5%",
+    "first_seen": "2027-01-02",
+    "last_seen": "2027-01-02",
+    "tokens": [
+      "cools",
+      "credit",
+      "deposit",
+      "fortnight",
+      "growth",
+      "shrink"
+    ],
+    "events": [
+      {
+        "date_key": "2027-01-02",
+        "title": "Deposits shrink over the fortnight as credit growth cools to 19.5%",
+        "section": "1. Macroeconomics (India & Global)",
+        "url": "https://www.rbi.org.in/press-releases/reserve-bank-india-bulletin-weekly-statistical-supplement-extract-645771"
+      }
+    ]
+  },
+  {
+    "id": "states-plan-to-borrow-4-85-243-crore-this-",
+    "label": "States plan to borrow ₹4,85,243 crore this quarter",
+    "first_seen": "2027-01-02",
+    "last_seen": "2027-01-02",
+    "tokens": [
+      "borrow",
+      "plan",
+      "quarter",
+      "states"
+    ],
+    "events": [
+      {
+        "date_key": "2027-01-02",
+        "title": "States plan to borrow ₹4,85,243 crore this quarter",
+        "section": "1. Macroeconomics (India & Global)",
+        "url": "https://www.rbi.org.in/press-releases/indicative-calendar-market-borrowings-state-governments-union-territories-quarter-january-march-2027-645794"
+      }
+    ]
+  },
+  {
+    "id": "indian-shares-edge-lower-as-both-investor-",
+    "label": "Indian shares edge lower as both investor groups sell",
+    "first_seen": "2027-01-02",
+    "last_seen": "2027-01-02",
+    "tokens": [
+      "both",
+      "edge",
+      "groups",
+      "investor",
+      "lower",
+      "sell",
+      "shares"
+    ],
+    "events": [
+      {
+        "date_key": "2027-01-02",
+        "title": "Indian shares edge lower as both investor groups sell",
+        "section": "2. Markets, FII/DII & Corporate Deals",
+        "url": ""
+      }
+    ]
+  },
+  {
+    "id": "acc-dissolves-into-ambuja-cements-through-",
+    "label": "ACC dissolves into Ambuja Cements through a share swap",
+    "first_seen": "2027-01-02",
+    "last_seen": "2027-01-02",
+    "tokens": [
+      "acc",
+      "ambuja",
+      "cements",
+      "dissolves",
+      "share",
+      "swap",
+      "through"
+    ],
+    "events": [
+      {
+        "date_key": "2027-01-02",
+        "title": "ACC dissolves into Ambuja Cements through a share swap",
+        "section": "2. Markets, FII/DII & Corporate Deals",
+        "url": "https://www.livemint.com/companies/merger-news-acc-ambuja-cements-amalgamation-becomes-effective-check-share-swap-ratio-record-date-11798865708540.html"
+      }
+    ]
+  },
+  {
+    "id": "totalenergies-puts-1-550-crore-more-into-i",
+    "label": "TotalEnergies puts ₹1,550 crore more into its Adani Green venture",
+    "first_seen": "2027-01-02",
+    "last_seen": "2027-01-02",
+    "tokens": [
+      "adani",
+      "green",
+      "puts",
+      "totalenergies",
+      "venture"
+    ],
+    "events": [
+      {
+        "date_key": "2027-01-02",
+        "title": "TotalEnergies puts ₹1,550 crore more into its Adani Green venture",
+        "section": "2. Markets, FII/DII & Corporate Deals",
+        "url": "https://economictimes.indiatimes.com/industry/renewables/totalenergies-inks-pact-to-invest-rs-1550-cr-more-in-adani-green-energy-jv/articleshow/137232744.cms"
+      }
+    ]
+  },
+  {
+    "id": "gic-re-raises-125-million-through-its-firs",
+    "label": "GIC Re raises $125 million through its first catastrophe bond",
+    "first_seen": "2027-01-02",
+    "last_seen": "2027-01-02",
+    "tokens": [
+      "bond",
+      "catastrophe",
+      "first",
+      "gic",
+      "through"
+    ],
+    "events": [
+      {
+        "date_key": "2027-01-02",
+        "title": "GIC Re raises $125 million through its first catastrophe bond",
+        "section": "2. Markets, FII/DII & Corporate Deals",
+        "url": "https://economictimes.indiatimes.com/markets/bonds/gic-re-raises-125-million-via-maiden-cat-bond/articleshow/137238984.cms"
+      }
+    ]
+  },
+  {
+    "id": "textiles-cheaper-cotton-secured-export-ref",
+    "label": "Textiles: cheaper cotton secured, export refunds in doubt",
+    "first_seen": "2027-01-02",
+    "last_seen": "2027-01-02",
+    "tokens": [
+      "cheaper",
+      "cotton",
+      "doubt",
+      "export",
+      "refunds",
+      "secured",
+      "textiles"
+    ],
+    "events": [
+      {
+        "date_key": "2027-01-02",
+        "title": "Textiles: cheaper cotton secured, export refunds in doubt",
+        "section": "3. Industries & Companies",
+        "url": "https://www.thehindubusinessline.com/economy/agri-business/indias-extension-of-duty-free-cotton-import-to-cap-price-rise-ease-raw-material-concerns/article71880370.ece"
+      }
+    ]
+  },
+  {
+    "id": "steel-255-entities-enter-the-carbon-credit",
+    "label": "Steel: 255 entities enter the carbon credit trading scheme",
+    "first_seen": "2027-01-02",
+    "last_seen": "2027-01-02",
+    "tokens": [
+      "carbon",
+      "credit",
+      "enter",
+      "entities",
+      "scheme",
+      "steel",
+      "trading"
+    ],
+    "events": [
+      {
+        "date_key": "2027-01-02",
+        "title": "Steel: 255 entities enter the carbon credit trading scheme",
+        "section": "3. Industries & Companies",
+        "url": "https://www.thehindubusinessline.com/economy/policy/india-brings-255-iron-and-steel-entities-under-carbon-credit-trading-scheme/article71879446.ece"
+      }
+    ]
+  },
+  {
+    "id": "gold-lenders-rbi-seeks-leniency-for-drough",
+    "label": "Gold lenders: RBI seeks leniency for drought-hit farm borrowers",
+    "first_seen": "2027-01-02",
+    "last_seen": "2027-01-02",
+    "tokens": [
+      "borrowers",
+      "drought",
+      "farm",
+      "gold",
+      "hit",
+      "lenders",
+      "leniency",
+      "rbi",
+      "seeks"
+    ],
+    "events": [
+      {
+        "date_key": "2027-01-02",
+        "title": "Gold lenders: RBI seeks leniency for drought-hit farm borrowers",
+        "section": "3. Industries & Companies",
+        "url": "https://www.thehindubusinessline.com/money-and-banking/rbi-asks-regional-offices-to-explore-restructuring-agri-gold-loans-in-drought-hit-states/article71879961.ece"
+      }
+    ]
+  },
+  {
+    "id": "passenger-vehicles-december-dispatches-fel",
+    "label": "Passenger vehicles: December dispatches fell on Maruti's supply problem",
+    "first_seen": "2027-01-02",
+    "last_seen": "2027-01-02",
+    "tokens": [
+      "dispatches",
+      "fell",
+      "maruti",
+      "passenger",
+      "problem",
+      "supply",
+      "vehicles"
+    ],
+    "events": [
+      {
+        "date_key": "2027-01-02",
+        "title": "Passenger vehicles: December dispatches fell on Maruti's supply problem",
+        "section": "3. Industries & Companies",
+        "url": "https://auto.economictimes.indiatimes.com/news/passenger-vehicle/indias-pv-sales-race-past-5-million-in-2026-marutis-supply-woes-help-mahindra-tata-narrow-gap-in-december/137226836"
+      }
+    ]
+  },
+  {
+    "id": "it-services-the-large-renewal-pool-shrinks",
+    "label": "IT services: the large-renewal pool shrinks 8%",
+    "first_seen": "2027-01-02",
+    "last_seen": "2027-01-02",
+    "tokens": [
+      "large",
+      "pool",
+      "renewal",
+      "services",
+      "shrinks"
+    ],
+    "events": [
+      {
+        "date_key": "2027-01-02",
+        "title": "IT services: the large-renewal pool shrinks 8%",
+        "section": "3. Industries & Companies",
+        "url": "https://www.livemint.com/industry/infotech/indias-it-firms-face-shrinking-large-deal-pie-as-ai-reshapes-renewals-11798638441196.html"
+      }
+    ]
+  },
+  {
+    "id": "faceless-notice-dispute-goes-back-to-await",
+    "label": "Faceless-notice dispute goes back to await the High Court",
+    "first_seen": "2027-01-02",
+    "last_seen": "2027-01-02",
+    "tokens": [
+      "await",
+      "back",
+      "court",
+      "dispute",
+      "faceless",
+      "goes",
+      "notice"
+    ],
+    "events": [
+      {
+        "date_key": "2027-01-02",
+        "title": "Faceless-notice dispute goes back to await the High Court",
+        "section": "4. Direct Tax & Litigation",
+        "url": "https://taxguru.in/income-tax/jao-reassessment-dispute-remanded-pending-section-147a-adjudication-itat-jaipur.html"
+      }
+    ]
+  },
+  {
+    "id": "madras-high-court-no-acknowledgment-no-val",
+    "label": "Madras High Court: no acknowledgment, no valid closure of an…",
+    "first_seen": "2027-01-02",
+    "last_seen": "2027-01-02",
+    "tokens": [
+      "acknowledgment",
+      "closure",
+      "court",
+      "inspection",
+      "madras",
+      "payment",
+      "valid"
+    ],
+    "events": [
+      {
+        "date_key": "2027-01-02",
+        "title": "Madras High Court: no acknowledgment, no valid closure of an inspection payment",
+        "section": "5. Indirect Tax, GST & Customs",
+        "url": "https://a2ztaxcorp.net/skipping-drc-04-acknowledgment-after-spot-collection-during-inspection-renders-drc-05-orders-unsustainable/"
+      }
+    ]
+  },
+  {
+    "id": "government-examines-a-customs-amnesty-for-",
+    "label": "Government examines a customs amnesty for small taxpayers",
+    "first_seen": "2027-01-02",
+    "last_seen": "2027-01-02",
+    "tokens": [
+      "amnesty",
+      "customs",
+      "examines",
+      "government",
+      "small",
+      "taxpayers"
+    ],
+    "events": [
+      {
+        "date_key": "2027-01-02",
+        "title": "Government examines a customs amnesty for small taxpayers",
+        "section": "5. Indirect Tax, GST & Customs",
+        "url": "https://www.moneycontrol.com/news/business/budget-2027-28-govt-examining-customs-amnesty-scheme-proposal-for-small-taxpayers-14114507.html"
+      }
+    ]
+  },
+  {
+    "id": "nclt-mumbai-development-rights-cannot-be-t",
+    "label": "NCLT Mumbai: development rights cannot be terminated during the…",
+    "first_seen": "2027-01-02",
+    "last_seen": "2027-01-02",
+    "tokens": [
+      "cannot",
+      "development",
+      "during",
+      "moratorium",
+      "mumbai",
+      "nclt",
+      "rights",
+      "terminated"
+    ],
+    "events": [
+      {
+        "date_key": "2027-01-02",
+        "title": "NCLT Mumbai: development rights cannot be terminated during the moratorium",
+        "section": "6. Corporate Law, SEBI, IBC & FEMA",
+        "url": "https://ibclaw.in/nclt-mumbai-sets-aside-jda-termination-during-ibc-moratorium/"
+      }
+    ]
+  },
+  {
+    "id": "karnataka-high-court-declines-to-quash-a-r",
+    "label": "Karnataka High Court declines to quash a RERA delay-interest order",
+    "first_seen": "2027-01-02",
+    "last_seen": "2027-01-02",
+    "tokens": [
+      "court",
+      "declines",
+      "delay",
+      "interest",
+      "karnataka",
+      "order",
+      "quash",
+      "rera"
+    ],
+    "events": [
+      {
+        "date_key": "2027-01-02",
+        "title": "Karnataka High Court declines to quash a RERA delay-interest order",
+        "section": "8. Real Estate, REITs & Infrastructure",
+        "url": "https://ibclaw.in/karnataka-high-court-upholds-reras-delayed-possession-interest-order/"
+      }
+    ]
+  },
+  {
     "id": "rbi-s-swap-window-drew-166-88-billion-and-",
     "label": "RBI's Swap Window Drew $166.88 Billion, and It Must Be Returned",
     "first_seen": "2027-01-01",
