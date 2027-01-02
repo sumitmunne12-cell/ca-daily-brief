@@ -2,9 +2,9 @@ name: Daily CA Brief
 
 on:
   schedule:
-    # 07:17 UTC = 12:47 PM IST (off-peak); 08:17 UTC = 1:47 PM IST backup
-    - cron: '17 7 * * *'
-    - cron: '17 8 * * *'
+    # GitHub can start scheduled runs many hours late, so one is asked for every hour.
+    # The first to start after 12:30 PM IST (on time: 12:47) publishes; the rest stop at the guard below.
+    - cron: '17 * * * *'
   workflow_dispatch:
 
 concurrency:
@@ -26,13 +26,20 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      - name: Skip scheduled run if today's issue exists
+      - name: Skip scheduled run before 12:30 PM IST or if today's issue exists
         id: guard
         run: |
           ISSUE_DATE=$(TZ="Asia/Kolkata" date +%Y-%m-%d)
-          if [ "${{ github.event_name }}" = "schedule" ] && [ -f "data/issues/${ISSUE_DATE}.json" ]; then
-            echo "Issue for ${ISSUE_DATE} (IST) already exists; skipping scheduled run."
-            echo "skip=true" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            # A run that waited behind another holds an older checkout, so look at main as it is now.
+            git fetch -q --depth=1 origin main
+            if [ "$(TZ="Asia/Kolkata" date +%H%M)" -lt 1230 ]; then
+              echo "Before 12:30 PM IST; skipping scheduled run."
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+            elif git cat-file -e "FETCH_HEAD:data/issues/${ISSUE_DATE}.json" 2>/dev/null; then
+              echo "Issue for ${ISSUE_DATE} (IST) already exists; skipping scheduled run."
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+            fi
           fi
 
       - name: Set up Python 3.12
