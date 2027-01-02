@@ -42,7 +42,7 @@ Every ₹, $, % and bps figure is compared with the text of the source cited bes
 - `data/latest.js`: latest issue, index and library for offline use.
 - `macro.py`: the macro, valuation and credit table, sector indices and input prices.
 - `index.html`, `styles.css`, `app.js`: the reader. The day's lead story and the market table open the page; the other sections follow in full-width bands. The typeface is bundled in `fonts/` (Open Font License), so the page looks the same offline.
-- `.github/workflows/daily-brief.yml`: runs at 12:47 PM IST, with a backup at 1:47 PM that is skipped if the issue exists. Only runs on `main` publish; a run from another branch prints its issue in the run log instead.
+- `.github/workflows/daily-brief.yml`: tries every hour because GitHub can start scheduled runs many hours late. The first to start after 12:30 PM IST (12:47 if on time) publishes; the others stop within seconds. Only runs on `main` publish; a run from another branch prints its issue in the run log instead.
 
 `python generate_brief.py --rebuild` regenerates the derived files without network access. Run the tests with `python -m unittest discover tests`.
 
@@ -77,7 +77,7 @@ Every ₹, $, % and bps figure is compared with the text of the source cited bes
 
 5. **Run your first live briefing**
    - Open **Actions → Daily CA Brief → Run workflow**.
-   - Once complete, your permanent URL (`https://<username>.github.io/<repo>/`) serves today's edition and auto-updates daily (~12:47 PM IST, backup 1:47 PM IST).
+   - Once complete, your permanent URL (`https://<username>.github.io/<repo>/`) serves today's edition and auto-updates each afternoon (from 12:47 PM IST, later if GitHub is running late).
 
 > **Tip (iPhone):** Open your GitHub Pages URL in Safari → **Share → Add to Home Screen**.
 
